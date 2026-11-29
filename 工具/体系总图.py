@@ -2895,8 +2895,30 @@ def _质之二元(根):
     return 出
 
 
+_十项式 = re.compile(r'\*\*稿([一二三四五六七八九])十项\*\*[^\n]*')
+_项分式 = re.compile(r'[①②③④⑤⑥⑦⑧⑨⑩][^｜\d]*?(\d{1,2}(?:\.\d)?)')
+
+
+def _行家之胜(根, n, 选):
+    """〔X194·1129〕段.选 无分（一稿之路：名次唯一稿，无「稿N 分＞」）→ 取 _行家评.md：先其「稿N 分＞」之式，
+    次「**稿N十项**」之行（十项之和·⑩剧情 ×2·满 110）——胜稿＝段.选 所首点之稿，无点即十项之最高。⛔臆补。"""
+    文 = _读(os.path.join(根, '版本', '第%d章' % n, '_行家评.md')) or ''
+    m = _胜式.search(文)
+    if m:
+        return float(m.group(1) or m.group(2))
+    分 = {}
+    for m in _十项式.finditer(文):
+        v = [float(x) for x in _项分式.findall(m.group(0))]
+        if len(v) == 10:
+            分[m.group(1)] = sum(v) + v[9]
+    if not 分:
+        return None
+    点 = re.search(r'稿([一二三四五六七八九])', 选 or '')
+    return 分[点.group(1)] if 点 and 点.group(1) in 分 else max(分.values())
+
+
 def _质之级(根, n):
-    """→ (soft, 胜稿分)：取 段.验、段.选；缺即 None。"""
+    """→ (soft, 胜稿分)：取 段.验、段.选（选无分即 _行家评·X194）；缺即 None。"""
     try:
         s = json.load(open(os.path.join(根, '版本', '第%d章' % n, '_席记.json'), encoding='utf-8')).get('段') or {}
     except Exception:
@@ -2904,7 +2926,7 @@ def _质之级(根, n):
     m = _soft式.search(str(s.get('验', '')))
     soft = (int(m.group(1)) if m.group(1).isdigit() else _汉十[m.group(1)]) if m else None
     m = _胜式.search(str(s.get('选', '')))
-    胜 = float(m.group(1) or m.group(2)) if m else None
+    胜 = float(m.group(1) or m.group(2)) if m else _行家之胜(根, n, str(s.get('选', '')))
     return soft, 胜
 
 
@@ -3970,6 +3992,18 @@ def 自测():
             T('㉒之三〔W921 环7〕一项之格「—」（484「想·致命 —·hard 0」）只令该项 ⚪：致命 ⚪（14）、想与 hard 照算（hard 降 ⚠）',
               _q2['降'][:1] == ['hard'] and '⚪ 致命格缺（14）' in _q2['文'] and 'hard 0.00→1.00' in _q2['文'] and '想' not in _q2['降']
               and '二元格缺' not in _q2['文'], _q2['文'])
+            # 〔X194·1129〕一稿之路：段.选 只书「名次唯稿三……」无分 → 取 _行家评 之十项（⑩×2·满 110）；行家评亦无 → None（⛔臆补）
+            _j = os.path.join(_d, '版本', '第15章', '_席记.json')
+            _old = open(_j, encoding='utf-8').read()
+            json.dump({'段': {'验': 'soft 2', '选': '名次唯稿三，余五稿判致命·缺档'}}, open(_j, 'w', encoding='utf-8'), ensure_ascii=False)
+            _无评 = _质之级(_d, 15)
+            open(os.path.join(_d, '版本', '第15章', '_行家评.md'), 'w', encoding='utf-8').write(
+                '- **稿二十项**（0—10）：①白描与细节 10｜②人物 10｜③节奏 10｜④结构 10｜⑤语言 10｜⑥接续 10｜⑦刻意（反向）10｜⑧好看 10｜⑨立得住 10｜⑩剧情 10（×2）。\n'
+                '- **稿三十项**（0—10）：①白描与细节 9｜②人物与潜台词 9｜③节奏与张力 8｜④结构与那一拍 9｜⑤语言 9｜⑥接续与全书 9｜⑦刻意与造作（反向）8｜⑧好看 9｜⑨立得住 9｜⑩剧情 9（×2）。\n')
+            _有评 = _质之级(_d, 15)
+            T('㉒之四〔X194〕一稿之选无分 → 取 _行家评「稿三十项」（97／110·⑩×2·胜稿照 段.选 所点·⛔取最高之他稿）；无行家评 → 胜稿分 None',
+              _无评 == (2, None) and _有评 == (2, 97.0), '%r %r' % (_无评, _有评))
+            open(_j, 'w', encoding='utf-8').write(_old)
         finally:
             shutil.rmtree(_d, ignore_errors=True)
     except Exception as e:

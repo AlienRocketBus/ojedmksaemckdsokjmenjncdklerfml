@@ -13,8 +13,11 @@
 律（坑68·器守）：凡设定之档（`设定/*构想*.md`、`设定/裁_*.md`）书「书中无／书里没有／正文 0 处／不接／前所未有」之类
 有无之判者，须有「查典：」一行（本器所出）——缺即红（`--验`·全测「查典」之格）。设定索引旧只 ⚠（裁档常由写书之坐新添，⛔拦章）。
 
+律之闸（X196·1129·治「总编辑评构想而未读《气鼎之律》」）：判档论气者（「## 附」前「气」字 ≥ 20）须指律
+（律N／母律／气鼎之律）——缺即红；查词而《气鼎之律》有之，即印其所属之律（「律  气鼎之律.md:行〔律N·题〕」），判者⛔绕律。
+
 用法：
-  python3 工具/查典.py 词 [词…]     # 诸层之数与前三处；末行「查典：…」
+  python3 工具/查典.py 词 [词…]     # 诸层之数与前三处；《气鼎之律》所涉之律；末行「查典：…」
   python3 工具/查典.py --索引        # 重生 设定/设定索引.md
   python3 工具/查典.py --验          # 判档缺「查典：」即红；索引旧只 ⚠
   python3 工具/查典.py --自测
@@ -25,6 +28,31 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 索引档 = os.path.join('设定', '设定索引.md')
 判式 = re.compile(r'书(?:里|中)(?:没有|无)|正文\s*0\s*处|与本书之?时代不接|不接本书|前所未有之设定|无此设定')
 章式 = re.compile(r'(?<![\d.])([1-5]\d{2}):\d+|第([1-5]\d{2})章')
+律档 = os.path.join('设定', '气鼎之律.md')
+律式 = re.compile(r'律[一二三四五六七八九十]+|母律|气鼎之律')
+论气之限 = 20
+_律名式 = re.compile(r'^\s*-\s*\*\*(律[一二三四五六七八九十]+[^*]*?)\*\*')
+
+
+def 律之行(词, root=ROOT, 例=5):
+    """《气鼎之律》中含词之行 → [(行号, 所属之律〔律N·题／母律／节名〕, 文)]——判论气之事先见其律（X196）。"""
+    try:
+        t = open(os.path.join(root, 律档), encoding='utf-8').read()
+    except Exception:
+        return []
+    出, 属 = [], ''
+    for i, l in enumerate(t.split('\n'), 1):
+        if l.startswith('#'):
+            属 = '母律' if '母律' in l else l.lstrip('#').strip()[:24]
+        m = _律名式.match(l)
+        if m:
+            属 = m.group(1)[:24]
+        p = l.find(词)
+        if p >= 0 and not l.startswith('# '):
+            出.append((i, 属, l[max(0, p - 30):p + len(词) + 40].strip()))
+            if len(出) >= 例:
+                break
+    return 出
 
 
 def 层(root=ROOT):
@@ -90,6 +118,8 @@ def 印(词们, root=ROOT):
         for n in 有:
             for f, i, s in 果[n][2]:
                 print('   %s  %s:%d  %s' % (n, f, i, s))
+        for i, 属, s in 律之行(词, root):
+            print('   律  %s:%d〔%s〕  %s' % (律档.replace(os.sep, '/'), i, 属, s))
     print(一行(诸))
     return 诸
 
@@ -140,6 +170,9 @@ def 验(root=ROOT):
         if m and '查典：' not in 体:
             红.append('⛔ %s 有有无之判（「%s」）而无「查典：」一行——跑 `python3 工具/查典.py 词…`，照抄其末行（坑68）'
                      % (os.path.relpath(f, root), m.group(0)))
+        if 体.count('气') >= 论气之限 and not 律式.search(体):
+            红.append('⛔ %s 论气（「气」%d 字）而⛔指律——先读 `设定/气鼎之律.md`，判语书其所据之律（律N／母律）（X196）'
+                     % (os.path.relpath(f, root), 体.count('气')))
     p = os.path.join(root, 索引档)
     旧 = open(p, encoding='utf-8').read() if os.path.exists(p) else None
     if 旧 != 索引文(root):
@@ -184,6 +217,19 @@ def 自测():
         open(os.path.join(d, 索引档), 'w', encoding='utf-8').write(索引文(d))
         T('⑧层⛔相重（裁档⛔入余设定、索引⛔入）', all(not f.endswith('设定索引.md') for _, fs in 层(d) for f in fs)
           and not any('裁_' in f for f in dict(层(d))['余设定']))
+        # 〔X196〕论气之判档须指律；查词即见其律
+        w('设定/气鼎之律.md', '# 气鼎之律\n## 母律\n- 气只在脉里自己走。\n## 一、脉\n- **律三·气乱则水乱**：洪、旱、风。\n')
+        w('设定/气之构想_乙.md', '# 构想\n' + '天气、气数、运气、和气。\n' * 6)
+        红, _ = 验(d)
+        T('⑩论气（气≥20）而⛔指律 → 红；附之後⛔算', len(红) == 1 and '气之构想_乙' in 红[0] and 'X196' in 红[0])
+        w('设定/气之构想_乙.md', '# 构想\n' + '天气、气数、运气、和气。\n' * 6 + '天气即律三之表症。\n')
+        红, _ = 验(d)
+        T('⑩之二 书「律三」→ 无红', not 红)
+        w('设定/气之构想_丙.md', '# 构想\n' + '天气。\n' * 4 + '\n## 附\n' + '气数气数。\n' * 10)
+        红, _ = 验(d)
+        T('⑩之三 气字在附後⛔算（附前 4 字 → ⛔红）', not 红)
+        T('⑪律之行：词「洪」→ 属律三；词「脉里」→ 属母律', 律之行('洪', d)[:1] == [(5, '律三·气乱则水乱', '- **律三·气乱则水乱**：洪、旱、风。')]
+          and 律之行('脉里', d)[0][1] == '母律')
     finally:
         shutil.rmtree(d, ignore_errors=True)
     # 真仓：1128 之踩复演——「安史」须见於裁档
