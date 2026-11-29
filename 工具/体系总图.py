@@ -26,7 +26,7 @@
     被载：迹之所不录）、窗外末见第N章（诸章之迹）、全迹无。
   判：W908「用之审之果」之名单照其判（⛔另立义）——名单唯一份：设定/方案/W908.md 该节之机读之块（```json 用之审：原、件、判、由、环、治），
     本器读之、⛔抄於码；块之「原」与该节上文之列逐判比之，异即析崩（复审改判而块不随即红）。名单外者机判——有跑且有读＝用、
-    有一缺＝半用、俱无＝未用（判之由书於行）；名单判死／未用而仍有本职之跑者书「悖」，判半用而今迹见、机判用者书「候复审」（⛔改其判）；
+    有一缺＝半用、俱无＝未用（判之由书於行）；名单判死／未用而仍有本职之跑者书「悖」，判半用而今迹见、机判用者书「候复审」（⛔改其判；被载之器无迹而其载者有迹者亦同·1129 X195）；
     名单判死／未用、其治＝接入而今机判用者书「治已行——候复审」只 ⚠（治已行，⛔冻於原判而红）。
   用之审之红（器红级）：未用、死者逐件列——入 W908 治单而未逾限者 ⚠「随 W908 环N·限 L（限之源）」：限取 法用册，废之条（去证列其档）先之；
     无则甲批之环（W908「分批」之行）取 待「用之审」之限，乙批之环无专限只 ⚠（⛔借 用之审 之限：乙批俟 W907 入主，限早於其期）；
@@ -320,10 +320,11 @@ def _函名(f):
 
 
 def _节之析(节, 文档):
-    """一节点 → (串〔(行, 列, 文)〕, 载, 所调之名, 印位〔(行, 列)〕)；所遇定义之 docstring 入 文档 而⛔计。
+    """一节点 → (串〔(行, 列, 文)〕, 载, 所调之名, 印位〔(行, 列)〕, 载位〔(行, 列)〕)；所遇定义之 docstring 入 文档 而⛔计。
     印（只印之文，非调）：print() 中之串；或不在列、集、调函之中而非裸名之串（返之语、L.append 之令）——
-      自走「只印一行命令」、封版之封毕之语，其器为「印令」（主环照跑之处方），与 调（列中、器()、subprocess）分书。"""
-    串, 载, 调, 印位 = [], set(), set(), set()
+      自走「只印一行命令」、封版之封毕之语，其器为「印令」（主环照跑之处方），与 调（列中、器()、subprocess）分书。
+    载位（〔1129·X195 #6〕spec_from_file_location 之参中之串·其路）：只记（载）、⛔入调串——旧以其中之 join 计调，被载之器兼书「口·X」而迹由误作「全迹无」。"""
+    串, 载, 调, 印位, 载位 = [], set(), set(), set(), set()
     栈 = [(节, '')]
     while 栈:
         n, 境 = 栈.pop()
@@ -335,7 +336,9 @@ def _节之析(节, 文档):
         elif isinstance(n, ast.Constant):
             if isinstance(n.value, str) and id(n) not in 文档:
                 串.append((n.lineno, n.col_offset, n.value))
-                if 境 == '印' or (境 != '调' and not _裸.fullmatch(n.value)):
+                if 境 == '载':
+                    载位.add((n.lineno, n.col_offset))
+                elif 境 == '印' or (境 != '调' and not _裸.fullmatch(n.value)):
                     印位.add((n.lineno, n.col_offset))
         elif isinstance(n, (ast.Import, ast.ImportFrom)):
             载.update(_载之名(n))
@@ -344,21 +347,21 @@ def _节之析(节, 文档):
             if isinstance(n.func, ast.Name):
                 调.add(n.func.id)
             fn = _函名(n.func)
-            子 = '印' if fn == 'print' else ('调' if 境 != '印' and fn in _调函 else 境)
-        elif isinstance(n, (ast.List, ast.Set)) and 境 != '印':
+            子 = '印' if fn == 'print' else '载' if 境 == '载' or fn == 'spec_from_file_location' else ('调' if 境 != '印' and fn in _调函 else 境)
+        elif isinstance(n, (ast.List, ast.Set)) and 境 not in ('印', '载'):
             子 = '调'
         栈.extend((c, 子) for c in ast.iter_child_nodes(n))
-    return 串, 载, 调, 印位
+    return 串, 载, 调, 印位, 载位
 
 
 def _序串(串):
     return [x for _, _, x in sorted(串, key=lambda t: (t[0], t[1]))]
 
 
-def _分串(串, 印位):
-    """→ (全串, 印串, 调串)（源序）。"""
+def _分串(串, 印位, 载位=frozenset()):
+    """→ (全串, 印串, 调串)（源序）；载位之串（spec_from_file_location 之路）只入全串。"""
     序 = sorted(串, key=lambda t: (t[0], t[1]))
-    return [x for _, _, x in 序], [x for a, b, x in 序 if (a, b) in 印位], [x for a, b, x in 序 if (a, b) not in 印位]
+    return [x for _, _, x in 序], [x for a, b, x in 序 if (a, b) in 印位], [x for a, b, x in 序 if (a, b) not in 印位 and (a, b) not in 载位]
 
 
 def _常(n, 赋, 深=0):
@@ -394,21 +397,22 @@ def 析py(文):
     except (SyntaxError, ValueError):
         return None
     文档 = {id(_文首(树))} if _文首(树) is not None else set()
-    函, 赋, 全串, 全载, 全调, 全印 = {}, {}, [], set(), set(), set()
+    函, 赋, 全串, 全载, 全调, 全印, 全载位 = {}, {}, [], set(), set(), set(), set()
     for n in 树.body:
-        s, l, c, 印 = _节之析(n, 文档)
+        s, l, c, 印, 载位 = _节之析(n, 文档)
         全串 += s
         全载 |= l
         全调 |= c
         全印 |= 印
+        全载位 |= 载位
         if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)):
-            a, b, d = _分串(s, 印)
+            a, b, d = _分串(s, 印, 载位)
             函[n.name] = (a, l, c, b, d)
         elif isinstance(n, ast.Assign):
             for t in n.targets:
                 if isinstance(t, ast.Name):
                     赋[t.id] = n
-    a, b, d = _分串(全串, 全印)
+    a, b, d = _分串(全串, 全印, 全载位)
     return {'函': 函, '全': (a, 全载, 全调, b, d), '赋': 赋, '树': 树, 'doc': ast.get_docstring(树) or '', '驱': _驱(树, 赋)}
 
 
@@ -1286,6 +1290,21 @@ def _机判(v, 账):
 _盲名 = {'GitHub': 'GitHub', '闸後': '封版闸後', '载': '被载'}     # 迹之盲处（一眼之读法释之）
 
 
+def _载者(a):
+    """跑之标 →其载者之器名：「口·X（载）」→ X.py、「封版·…（载）」→ 封版之器；非（载）者 None。
+    〔1129·X195 屯灰之裁 #6〕灯之（随载者之末）与 判之（被载之器之候复审）同一判式——一处书，⛔两份码。"""
+    if not a.endswith('（载）'):
+        return None
+    if a.startswith('封版·'):
+        return '封版' + '.py'
+    return (a[2:-3] + '.py') if a.startswith('口·') else None
+
+
+def _载迹(v, 迹):
+    """件之（载）之跑而其载者有迹（迹：{器名: 末章}）→ [载者]（序）。"""
+    return sorted({者 for 者 in (_载者(a) for a, _ in v['跑']) if 者 and 迹.get(者)})
+
+
 def _迹由(源, k, v):
     """器之无迹（末十章之 _器之迹 不见）之由：其跑俱在迹之盲处（GitHub、封版闸後、被载）→「迹盲」；否则书窗外之末见或「全迹无」。"""
     盲 = set()
@@ -1342,6 +1361,9 @@ def 判之(源, 件):
                 v['悖'] = '悖：%s而仍有跑口（%s）' % (v['判'], _列(本, 3))
             elif not 账 and v['判'] == '半用' and v['末'] and v['机判'] == '用':     # 名单之由多係义判（恒 True、0 对），机⛔驳；唯今迹见之方书
                 v['悖'] = '今迹见第%d章（机判：用）——候复审' % v['末']
+            elif not 账 and v['判'] == '半用' and not v['末'] and v['机判'] == '用' and _载迹(v, 迹):
+                #   〔1129·X195 屯灰之裁 #6〕被载之器不入 _器之迹（_账 只记 __main__）：其载者有迹即同「今迹见」（与 灯之 之随载者一式）
+                v['悖'] = '今载於有迹者 %s（机判：用）——候复审' % '、'.join('%s·第%d章' % (者[:-3], 迹[者]) for 者 in _载迹(v, 迹))
             elif not 账 and v['判'] == '用' and v['机判'] != '用':
                 v['悖'] = '今机判：%s（%s）——候复审' % (v['机判'], v['机由'][3:])
         else:
@@ -2229,7 +2251,7 @@ def 灯之(源, 件, 流, 今):
             continue
         候 = [末们[k]] if 末们[k] else []
         for a, _ in v['跑']:
-            者 = None if not a.endswith('（载）') else ('封版' + '.py') if a.startswith('封版·') else (a[2:-3] + '.py') if a.startswith('口·') else None
+            者 = _载者(a)                                 # 〔1129·X195〕与 判之 之被载候复审同式
             if 者 and 原.get(者):
                 候.append((原[者][0], False, '随载者 %s：%s' % (者[:-3], 原[者][2])))
         末们[k] = _取末(候)
@@ -3402,6 +3424,21 @@ def 自测():
           (件[P(欠)]['悖'] or '').startswith('悖：死而仍有跑口（全测·格丁）') and 件[P(树)]['悖'] == '今迹见第11章（机判：用）——候复审'
           and 件[P('外声闸')]['悖'] is None and '### W908 名单之对照' in 文 and ('| ' + P(树) + ' | 半用') in 文,
           str((件[P(欠)]['悖'], 件[P(树)]['悖'])))
+        # 〔1129·X195 屯灰之裁 #6〕被载之器（不入 _器之迹）：名单判半用、无迹、机判用、其（载）之载者有迹 →「候复审」（与 灯之 随载者同式·_载者）；
+        #   载者无迹 → ⛔书；spec_from_file_location 之路只记（载）、⛔入调串（旧兼书「口·X」而迹由误作「全迹无」）
+        def _载样(载者迹):
+            样 = {P('样被载'): {'类': '器', '跑': [('口·样载者（载）', '存版')], '载': [], '读': [('x', '样载者')]},
+                 P('样载者'): {'类': '器', '跑': [('入口', '主环手跑')], '载': ['样被载'], '读': []}}
+            判之(dict(源, 迹=载者迹, W908=dict(源['W908'], 表={P('样被载'): ('半用', '样之由', None, None, '样被载')})), 样)
+            return 样[P('样被载')]
+        载甲, 载乙 = _载样({P('样载者'): 11}), _载样({})
+        析载 = 析py("import importlib.util as u, os\ndef f():\n    s = u.spec_from_file_location('m', os.path.join('工具', '样被载.py'))\n"
+                   "    run(['工具/样调.py'])\n")
+        T('⑨之三 被载之候复审：载者有迹 →「今载於有迹者 样载者·第11章（机判：用）——候复审」、迹由「迹盲：被载」；载者无迹 ⛔书；'
+          'spec_from_file_location 之路入全串、入载、⛔入调串（列中之串照入调串）',
+          载甲['悖'] == '今载於有迹者 样载者·第11章（机判：用）——候复审' and 载甲['迹由'] == '迹盲：被载' and 载乙['悖'] is None
+          and '样被载.py' in 析载['全'][0] and '样被载' in 析载['全'][1] and '样被载.py' not in 析载['全'][4] and '工具/样调.py' in 析载['全'][4],
+          str((载甲['悖'], 载甲['迹由'], 载乙['悖'], 析载['全'][4])))
         T('⑩机判：格乙＝用、只读器＝半用（有读无跑）、孤器＝未用；子库随甲库随封版有跑＝用；迹器（迹见）＝用；格甲（唯自测而迹见）＝用',
           判('格乙') == '用' and (判('只读器'), 件[P('只读器')]['由']) == ('半用', '机判：有读无跑') and 判('孤器') == '未用'
           and 判('子库') == '用' and 判('迹器') == '用' and 判('格甲') == '用',
@@ -3897,7 +3934,7 @@ def 自测():
         and (k in 文件 or (len(k) - 3 >= 6 and k[:-3] in 文件)) and os.path.join('设定', k) not in [p for _, p in 他读之档]]
     T('⑱之三 本器之文⛔书名单之器之全名、账之全名与长档之干（囤灰闸 之闭包、候退、档之囤灰 ⛔因本器而误认其引）', not 书, str(书[:3]))
     T('⑱之四 真仓：设定/方案/W908.md 之机读之块可读、「原」与上文逐判同、甲乙二批俱得（名单唯此一份）',
-      源R['W908']['在'] and not 源R['W908']['误'] and len(W) >= 40 and set(源R['W908']['批'].values()) == {'甲', '乙'}
+      源R['W908']['在'] and not 源R['W908']['误'] and len(W) >= 20 and set(源R['W908']['批'].values()) == {'甲', '乙'}   # 底 40→20：1129·X195 复审改判删行（51→34 件）
       and not [x for x in 源R['崩'] if 'W908' in x], str((源R['W908']['误'], 源R['W908']['数'])))
     T('⑱之五 真仓：析崩 0（囤灰闸 载得、末章得、诸器之码可析）', not 源R['崩'] and 源R['末章'] > 0, str(源R['崩'][:3]))
     流R = 源R.get('流图') or {'节': {}, '边': [], '失据': []}
