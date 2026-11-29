@@ -3198,6 +3198,11 @@ def chk_zhangxian_neg():
     ⛔此只验其器；限到之欠係 自走 之拦，不入全测之红。"""
     return _自测之项('负测·账限哨', '工具/账限哨.py')
 
+def chk_cundibao():
+    """存底包·自测（1129·X195 屯灰之裁 #9）：`工具/存底包.py --自测`——罕路之兜底（接棒守 候主 rc 2/3 印其令·GitHub 停摆时唯一不经闸之路），
+    常路不跑；旧之自测只及单档、且不入全测——真到要用时或已锈。今於临时小仓真跑 打()：tar、bundle create／verify／clone、分卷拼回（约 0.3 秒）。"""
+    return _自测之项('存底包·自测', '工具/存底包.py')
+
 def chk_seal_proof():
     """负测·封版之凭（2026-09-24 立·见 工具/负测_封版之凭.py）。
 
@@ -4361,6 +4366,7 @@ def 诸项(quick):
         items.append(('负测·改单', chk_gaidan_neg))         # ★W60·X11：施单之守与式段之约
         items.append(('负测·费哨', chk_feishao_neg))       # ★1021 省律：费哨之器
         items.append(('负测·账限哨', chk_zhangxian_neg))   # ★1021：瑕疵总账之限由器催
+        items.append(('存底包·自测', chk_cundibao))       # ★1129·X195 #9：罕路兜底之真跑（⛔只测单档）
         items.append(('器物册·逐章回灌', chk_object_roll_all))
         items.append(('封版留旗', chk_sealed_flags))
         items.append(('负测·开轮六检', chk_open6_gate))

@@ -753,8 +753,8 @@ def 迹之文(n, root=None):
 #   候修：假红多（_器之账.json 红史）、慢（秒均 ≥ 慢之界；无账则读 设定/全测均秒.json）、败多（_器之迹.jsonl rc 非 0 过半）；
 #   候退：①唯自测一路——诸活档（工具/*.py、席 js、钩、.claude、.github，⛔注）引其名者唯 全测 之「--自测」之调（负测_* 本即测，⛔列）；
 #         ②其名见於法用册「废」之名而活引 ≤ 2 档（所对质之流程已废，余用待核）；
-#   档之囤灰：顶层 设定/*.md，⛔有 glob 读者之族（回执_*、裁_*、冷轮_* 等，当场自器码取其前缀），活档（器、总章、README、圣经、canon）
-#         无一字面之引，且末提交逾三十日 → 候汰（canon 旧稿汰前先查圣经是否已收其义；删後入法用册「废」·无档）。
+#   档之囤灰：顶层 设定/*.md，⛔有 glob 读者之族（回执_*、裁_*、冷轮_* 等，当场自器码取其前缀），活档（器、总章、README、圣经、canon、总编辑交接）
+#         无一字面之引，且末提交逾三十日 → 候汰（canon 旧稿汰前先查圣经是否已收其义；删後入法用册「废」·无档）；他读之档其身⛔列。
 #   ⛔拦：普查只报——候者交大审之器审与总编辑之裁（一席审一席驳），⛔自删。
 慢之界 = 30.0          # 秒均 ≥ 此 → 候修·慢
 红多之界 = 0.5         # 红／跑 ≥ 此（跑 ≥3）→ 候修·红多
@@ -859,8 +859,13 @@ def _glob前缀(活):
     return {x for x in 出 if x}
 
 
+# 他读之档：会话与诸席所读之总档（入口之档）——其文算诸档之引；其身⛔列候汰（同 体系总图.他读之档·一尺）。
+#   〔1129·X195 #28〕添 总编辑交接（总编辑之坐之唯一交接·常令引之）：旧不在此，其所指之 施工存、气之构想 俱判未用。
+他读之档 = ('00_总章.md', 'README.md', '设定/00_镇冢秘术_唯一总圣经.md', '设定/canon事实库.json', '设定/总编辑交接.md')
+
+
 def 档之囤灰(root=None, 今=None, 日=None, 末改=None):
-    """→ [(档, 由)]：顶层 设定/*.md 之候汰。末改：{档: 末提交之 epoch}（自测注之；默一回 git log 取之）。"""
+    """→ [(档, 由)]：顶层 设定/*.md 之候汰（他读之档⛔列）。末改：{档: 末提交之 epoch}（自测注之；默一回 git log 取之）。"""
     import subprocess, time as _t
     root = root or ROOT
     今 = 今 or _t.time()
@@ -868,7 +873,7 @@ def 档之囤灰(root=None, 今=None, 日=None, 末改=None):
     活 = _活档(root)
     前缀 = _glob前缀(活)
     他 = []
-    for f in ('00_总章.md', 'README.md', '设定/00_镇冢秘术_唯一总圣经.md', '设定/canon事实库.json'):
+    for f in 他读之档:
         try:
             他.append(open(os.path.join(root, f), encoding='utf-8', errors='ignore').read())
         except Exception:
@@ -888,7 +893,7 @@ def 档之囤灰(root=None, 今=None, 日=None, 末改=None):
     for f in sorted(glob.glob(os.path.join(root, '设定', '*.md'))):
         rel = os.path.relpath(f, root).replace(os.sep, '/')
         名 = os.path.basename(f)
-        if any(名.startswith(p) for p in 前缀):
+        if rel in 他读之档 or any(名.startswith(p) for p in 前缀):
             continue
         干 = 名[:-3]
         if 名 in 全文 or (len(干) >= 6 and 干 in 全文):

@@ -115,6 +115,50 @@ def 打(到处=None):
     return [x[1] for x in 出[:3]] + 卷
 
 
+def _真跑之测():
+    """〔1129·X195 屯灰之裁 #9〕罕路⛔锈：於临时之小仓真跑 打()——tar、git bundle create／verify、分卷（卷之限压至 128 字节令必分），
+    ⛔只测单档（旧之自测只及 单档()，打() 之三路从未跑过）。→ [(名, 合否)]"""
+    import shutil, tarfile, contextlib
+    R = []
+    t, 到, 克 = (tempfile.mkdtemp(prefix='存底包真跑_' + x) for x in ('仓_', '出_', '克_'))
+    _定 = ('GIT_DIR', 'GIT_WORK_TREE', 'GIT_INDEX_FILE', 'GIT_COMMON_DIR', 'GIT_OBJECT_DIRECTORY', 'GIT_ALTERNATE_OBJECT_DIRECTORIES')
+    旧 = (globals()['ROOT'], globals()['卷之限'], {k: os.environ.pop(k) for k in _定 if k in os.environ})   # 钩中跑（GIT_DIR 在）⛔打错仓
+    try:
+        os.makedirs(os.path.join(t, '正文'))
+        for n in ('一', '二', '三'):
+            io.open(os.path.join(t, '正文', '镇冢秘术_第%s章_样.md' % n), 'w', encoding='utf-8').write(('第%s章之文。\n' % n) * 40)
+        g = lambda *a, **k: subprocess.run(['git'] + list(a), capture_output=True, text=True, **k)
+        g('init', '-q', cwd=t)
+        g('add', '-A', cwd=t)
+        g('-c', 'user.name=t', '-c', 'user.email=t@t', '-c', 'commit.gpgsign=false', 'commit', '-qm', '样', cwd=t)
+        globals()['ROOT'], globals()['卷之限'] = t, 128
+        b = io.StringIO()
+        with contextlib.redirect_stdout(b):
+            出 = 打(到)
+        印 = b.getvalue()
+        单, 包, 全 = 出[:3]
+        卷 = 出[3:]
+        R.append(('⑧真跑·三样俱出（单档、正文 tar、全仓 bundle）', all(os.path.isfile(x) and os.path.getsize(x) > 0 for x in (单, 包, 全))))
+        R.append(('⑨真跑·单档三篇、头书其数', '共 3 篇' in io.open(单, encoding='utf-8').read(200)))
+        with tarfile.open(包) as z:
+            名们 = z.getnames()
+        R.append(('⑩真跑·tar 含逐章（3 篇）', sum(1 for x in 名们 if x.startswith('正文/') and x.endswith('.md')) == 3))
+        r = g('clone', '-q', 全, os.path.join(克, 'x'))
+        R.append(('⑪真跑·bundle 验得 complete history、且 git clone 得还原其章',
+                  '✓complete history' in 印 and r.returncode == 0 and os.path.isfile(os.path.join(克, 'x', '正文', '镇冢秘术_第三章_样.md'))))
+        拼 = b''.join(open(x, 'rb').read() for x in 卷)
+        R.append(('⑫真跑·逾限即分卷（%d 卷·每卷 ≤ 限）、拼回与原 bundle 逐字同' % len(卷),
+                  len(卷) >= 2 and all(os.path.getsize(x) <= 128 for x in 卷) and 拼 == open(全, 'rb').read()))
+    except Exception as e:
+        R.append(('⑧真跑崩：%s %s' % (type(e).__name__, str(e)[:80]), False))
+    finally:
+        globals()['ROOT'], globals()['卷之限'] = 旧[0], 旧[1]
+        os.environ.update(旧[2])
+        for x in (t, 到, 克):
+            shutil.rmtree(x, ignore_errors=True)
+    return R
+
+
 def 自测():
     R = []
     fs = 诸章()
@@ -136,6 +180,7 @@ def 自测():
               卷之限 == 28 * 1024 * 1024))
     import shutil
     shutil.rmtree(d, ignore_errors=True)
+    R.extend(_真跑之测())
     for 名, o in R:
         print(('  ✓ ' if o else '  ⛔ ') + 名)
     过 = sum(1 for _, o in R if o)
