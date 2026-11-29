@@ -3329,6 +3329,15 @@ def chk_jinhuashu():
                                      ('｜⚠ %d' % 警) if 警 else '')
 
 
+def chk_chadian():
+    """查典（1128 立·坑68·器红级）：判书之有无先查诸层——自测须过；设定之判档（构想、1128 起之裁）书有无之判而缺「查典：」即红；设定索引旧只 ⚠。见 工具/查典.py。"""
+    import subprocess as _sp
+    a = _sp.run([sys.executable, '工具/查典.py', '--自测'], cwd=ROOT, capture_output=True, text=True)
+    b = _sp.run([sys.executable, '工具/查典.py', '--验'], cwd=ROOT, capture_output=True, text=True)
+    _红 = [l for l in b.stdout.split('\n') if l.startswith('⛔')]
+    return a.returncode == 0 and b.returncode == 0, ('｜'.join(_红) if _红 else (a.stdout.strip().split('\n')[-1] + '｜' + b.stdout.strip().split('\n')[-1]))[:240]
+
+
 def chk_juqing_quantu():
     """剧情全图（W907·1119 作者令「一眼……定位哪里的剧情有问题、哪里还可升级，随书进化」·法用#剧情全图）：
     `工具/剧情全图.py --自测` 全通（标签漂移、源缺、限算、诸析之钉……）——红；`--验`：图不在、结构坏（rc 1）——红；
@@ -4236,7 +4245,8 @@ def 诸项(quick):
         items.append(('负测·自进化环', chk_zijinhua))
         items.append(('体系总图', chk_tixi_zongtu))    # ★1119 作者令·体系总图（法用#体系总图·W909）：一件一行、用之审之红（器红级）；图旧只 ⚠·封版与 --随治 重写（W912）
         items.append(('进化树', chk_jinhuashu))         # ★1119 作者令·进化树（法用#进化树）：谱随三账、截至为 HEAD 之祖（谱旧只 ⚠·唯封版重写）
-        items.append(('剧情全图', chk_juqing_quantu))   # ★1119 W907 作者令（法用#剧情全图）：自测＋验（图旧只 ⚠·唯封版重写·照进化树）；⛔快测（写中之章诸源随轮而变）
+        items.append(('剧情全图', chk_juqing_quantu))
+        items.append(('查典', chk_chadian))             # 〔1128·坑68〕判书之有无先查（器红级）   # ★1119 W907 作者令（法用#剧情全图）：自测＋验（图旧只 ⚠·唯封版重写·照进化树）；⛔快测（写中之章诸源随轮而变）
         items.append(('负测·上瘾四问', chk_shangyin))
         items.append(('负测·造章令', chk_zaozhang_ling))
         items.append(('席令之禁', chk_xiling_jin))

@@ -447,6 +447,25 @@ def 新之缺(root, mb):
     return 出
 
 
+_屯灰式 = re.compile(r'^- 件 \d+＝[^｜\n]*｜用 \d+、半用 (\d+)、未用 (\d+)、死 (\d+)', re.M)
+
+
+def 屯灰之数(文):
+    """体系总图.md 之「一眼」→ 半用＋未用＋死（取不得 → None）。"""
+    m = _屯灰式.search(文 or '')
+    return sum(int(x) for x in m.groups()) if m else None
+
+
+def 屯灰之增(root, mb, 读=None):
+    """〔X195·1129·屯灰之棘轮〕本推之图（HEAD）之半用＋未用＋死 ＞ 主枝分叉点之图 → 由；否（或取不得）→ ''。
+    只许降：总编辑之治⛔添一件无人跑、无人读之物（器、账、档）——添即须同回接其口，或汰一件抵之。读：注之（自测）。"""
+    读 = 读 or (lambda 版: _跑(['git', 'show', '%s:%s' % (版, 图之档)], root).stdout)
+    旧, 新 = 屯灰之数(读(mb)), 屯灰之数(读('HEAD'))
+    if 旧 is None or 新 is None or 新 <= 旧:
+        return ''
+    return '屯灰之棘轮：图之半用＋未用＋死 %d → %d（只许降·X195）——新添之件同回接其口（入真跑之器或必读之档），或汰一件抵之' % (旧, 新)
+
+
 def 图之闸(root=ROOT, 强=False, 基=None, 坐=None, 总=None, 验=None):
     """〔W912 环2②〕交 治-* 前（纸证之闸之後·照其式）→ (rc, 语)：方法一变图即随，只拦总编辑之坐（坐＝接棒守.总编辑）。
     本推（与 origin/<主枝> 分叉以来）改 图之源，而 `体系总图.py --验` 印「⚠ 档旧」（或盘上之图已重画而未提交）→ (3, 语) ⛔交；
@@ -466,6 +485,12 @@ def 图之闸(root=ROOT, 强=False, 基=None, 坐=None, 总=None, 验=None):
         return 0, '⚠ 图之闸：分叉点不得，不辨本推改方法之件否（⛔拦）'
     if any(封版之笔.search(x) for x in _跑(['git', 'log', '--format=%s', mb + '..HEAD'], root).stdout.split('\n')):
         return 0, ''                                     # 写书之坐之推（章-N·封版之笔）：图随封版 --後
+    增 = 屯灰之增(root, mb)
+    if 增:
+        if 强:
+            _记(root, '图之闸越（--强）：%s' % 增)
+            return 0, '⚠ 图之闸·--强 越之（已记 .git/推.log）：%s' % 增
+        return 3, '⛔ 图之闸（X195）：%s\n  先 python3 工具/体系总图.py --随治 再看「未用」「半用」之单；确要越之：python3 工具/推.py --强（越而记）' % 增
     改 = [x for x in _跑(['git', '-c', 'core.quotepath=off', 'diff', '--name-only', mb, 'HEAD', '--'] + list(图之源), root).stdout.split('\n') if x.strip()]
     if not 改:
         return 0, ''
@@ -1071,7 +1096,23 @@ print('✓ 纸证之数 %d（待 %d）（底 %d）｜纸证之数 %d ＝ 底 %d'
     _gy('checkout', '-q', '--', 图之档)
     _无基 = 图之闸(_y, 坐='总甲', 总='总甲', 验=_旧验, 基='refs/remotes/origin/无此枝')
     _落('a.md', '正三', '第478章《某》封版（造式二代·封版#478）'); _封图 = 图之闸(_y, 坐='总甲', 总='总甲', 验=_旧验)
+    # 〔X195〕屯灰之棘轮：图之半用＋未用＋死只许降（总编辑之坐）；写书之坐、封版之笔照放
+    _图样 = lambda a, b, c: '# 图\n- 件 9＝器 5｜用 %d、半用 %d、未用 %d、死 %d｜⛔ 0\n' % (9 - a - b - c, a, b, c)
+    _棘 = {'mb': _图样(2, 1, 0), 'HEAD': _图样(2, 2, 0)}
+    _增 = 屯灰之增(_y, 'mb', 读=lambda v: _棘[v])
+    _棘['HEAD'] = _图样(1, 1, 0); _降 = 屯灰之增(_y, 'mb', 读=lambda v: _棘[v])
+    _棘['HEAD'] = '# 图 无一眼'; _缺 = 屯灰之增(_y, 'mb', 读=lambda v: _棘[v])
+    _落(图之档, _图样(2, 1, 0).strip(), '图甲'); _gy('update-ref', 'refs/remotes/origin/' + 枝, 'HEAD')
+    _落(图之档, _图样(2, 2, 0).strip(), '总编辑之治：添一档无人引')
+    _棘拦 = 图之闸(_y, 坐='总甲', 总='总甲', 验=_鲜验)
+    _棘写 = 图之闸(_y, 坐='写乙', 总='总甲', 验=_鲜验)
+    _棘强 = 图之闸(_y, 强=True, 坐='总甲', 总='总甲', 验=_鲜验)
     _sh.rmtree(_y, ignore_errors=True)
+    _棘细 = {'增': '3 → 4' in _增, '降': _降 == '', '缺': _缺 == '', '拦': _棘拦[0] == 3 and 'X195' in _棘拦[1] and '3 → 4' in _棘拦[1],
+            '写书放': _棘写 == (0, ''), '强': _棘强[0] == 0 and '越之' in _棘强[1]}
+    if not all(_棘细.values()):
+        print('  ✗ ㉓之二 屯灰之棘轮：%s' % '、'.join(k for k, v in _棘细.items() if not v))
+    共 += 1; ok += all(_棘细.values())
     _旧环 = {k: os.environ.get(k) for k in ('CLAUDE_CODE_REMOTE_SESSION_ID', 'CLAUDE_SESSION_ID', 'CLAUDE_CODE_SESSION_ID')}
     try:
         for k in _旧环:
