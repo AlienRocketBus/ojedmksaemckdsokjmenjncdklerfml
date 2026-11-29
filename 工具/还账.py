@@ -928,17 +928,6 @@ if __name__ == '__main__':
         for x in 黄:
             print('  ⚠', x)
         动 = {章: sum(1 for i in range(len(v[1])) if v[1][i] != v[2][i]) for 章, v in 文.items()}
-        import 欠账闸
-        def 模白(n):
-            if n in 文:
-                t2 = '\n'.join(文[n][2]); i = t2.find('【本章亮点】')
-                return t2[:i] if i >= 0 else t2
-            return 欠账闸.白文(n)
-        所涉 = sorted({o.get('G') for _, o in 读单们([x for x in a[1:] if x != '--全']) if re.fullmatch(r'G\d+', o.get('G') or '') and o.get('G') != 'G56'}, key=lambda g: int(g[1:]))   # ★1014 W30 逮：「大审387·…」之号⛔入欠账之判（旧 int(g[1:]) 即崩）
-        判们 = {}
-        for 号, 处, 式, 原, 改, 由 in 欠账闸.行们(open(os.path.join(ROOT, 主案), encoding='utf-8').read()):
-            if 号 in 所涉:
-                判们.setdefault(欠账闸.判一(处, 式, 原, 改, 模白)[0], []).append(号)
         if '--全' in a:                       # G56 之全：每一表行之「新数」在模拟後之行里在不在（零 token）
             未 = []
             for (章, 行), 条们 in sorted(规['表'].items()):
@@ -956,7 +945,6 @@ if __name__ == '__main__':
                     if 1 <= 行 <= len(文[章][2]) and 片 not in 文[章][2][行 - 1]:
                         未.append('%d:%d（%s）「%s」' % (章, 行, 出处, 片[:16]))
             print('表之全（G56·模拟施後）：表行之新数未落 %d 处%s' % (len(未), ('：' + '；'.join(未[:60])) if 未 else ''))
-        print('欠账闸（模拟施後·单所涉之号）：%s' % '｜'.join('%s %d%s' % (k, len(v), '' if k == '已执行' else '（%s）' % '、'.join(v)) for k, v in 判们.items()))
         print('还账·验：%s｜动 %d 章 %d 行｜红 %d｜黄 %d' % ('、'.join('%s %d' % kv for kv in 计.items()) or '无单', sum(1 for v in 动.values() if v), sum(动.values()), len(红), len(黄)))
         if a[0] == '--窗':
             os.makedirs(os.path.join(ROOT, 草), exist_ok=True)

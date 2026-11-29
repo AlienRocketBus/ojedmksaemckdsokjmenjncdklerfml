@@ -521,28 +521,6 @@ def chk_net_weight_table():
     return True, (ln[0] if ln else '全绿') + '｜W35：负测_净重对表已退（其格由 --自测 管）'
 
 
-def chk_line_limit():
-    """线限哨（2026-09-17 立·见 工具/线限哨.py）——**一笔账之限，落在它那条线到不了的章上。**
-    ★其立之由：本书两线相间而行，而到期账之「到期章」係按章号排的，**没有一处问过那一章在哪条线上**；
-    　**於是一笔挂在主线之物上的账，其限可以落在一个暗线之章**——**那一章碰它即破线**
-    　（第333章之席逐字判过：「其物係他那一头柄上之器，**暗线之章碰它即破线**」），
-    　**故那个限从头一天起就办不到。**
-    ★★**0917 之实**：自书其线者三笔，**三笔之限尽落在暗线之章**（341／345／345）。
-    　⛔**其中 CHAR-332A 最见其必要**：**334 之席已就同一形判过一回**（「三三五碰他即破线」），
-    　**而其限後来改挂的是 345——仍是一个暗线之章**；今其账面自书「第九度顺延」。
-    ★★★⛔**本项只报不拦**：**改一笔账之限是一庭的事，不是一道器的事**；
-    　**其红只有一样：那个器自己坏了**（自测不过／跑不起来）。"""
-    neg = run('线限哨·自测', ['工具/线限哨.py', '--自测'])
-    if neg is None or '8/8' not in neg:
-        return False, (neg or '').strip().split('\n')[-1] or '自测运行失败'
-    out = run('线限哨', ['工具/线限哨.py'])
-    if out is None:
-        return False, '运行失败'
-    bad = [x.strip() for x in out.split('\n') if '⛔' in x and '限' in x and '本器' not in x]
-    return True, ('自书其线者之限，今有 %d 笔落在到不了的章上（只报不拦，交其庭）' % len(bad)
-                  if bad else '凡自书其线者，其限皆落在到得了的章上') + '｜自测 8/8'
-
-
 def chk_presc_flag():
     """处方旗哨（2026-09-17 立·见 工具/处方旗哨.py）——**处方里点名的「--旗」，那个器认不认得。**
     ★与 `死处方哨` 同族而不同路：那一道问「器在不在」，本器问「旗认不认得」。
@@ -3097,8 +3075,6 @@ def chk_zhangliao():
     席只读此档、⛔自己搜料——其节之取、人物与 canon 之择须自测通过。见 工具/章料.py。"""
     import subprocess as _sp
     a = _sp.run([sys.executable, '工具/章料.py', '--自测'], cwd=ROOT, capture_output=True, text=True)
-    # ★1014 并验 欠账闸（主案 G 号落没落正文；取白文用 章料.章档）——只验自测（1027：D6 之 G 号 70/70 已落，坑㉙ 汰）
-    b = _sp.run([sys.executable, '工具/欠账闸.py', '--自测'], cwd=ROOT, capture_output=True, text=True)
     # ★1014 并验 还账（W26：G 号落正文之译单之验、施；行号不移）
     c = _sp.run([sys.executable, '工具/还账.py', '--自测'], cwd=ROOT, capture_output=True, text=True)
     # ★1015 并验 记料（记席之章料）、剧情链（自测＋链与详记同不同）——作者令「每章精读、串成从头到尾之链」
@@ -3107,7 +3083,7 @@ def chk_zhangliao():
     f = _sp.run([sys.executable, '工具/剧情链.py', '--验'], cwd=ROOT, capture_output=True, text=True)
     # ★1015 并验 人物链（每人之链、每两人之关系，自章记零 token 并；封版重并）
     h = _sp.run([sys.executable, '工具/人物链.py', '--自测'], cwd=ROOT, capture_output=True, text=True)
-    return all(x.returncode == 0 for x in (a, b, c, d, e, f, h)), '｜'.join(x.stdout.strip().split('\n')[-1][:40] for x in (a, b, c, d, e, f, h))
+    return all(x.returncode == 0 for x in (a, c, d, e, f, h)), '｜'.join(x.stdout.strip().split('\n')[-1][:40] for x in (a, c, d, e, f, h))
 
 
 def chk_duizhang_yushai():
@@ -4308,7 +4284,6 @@ def 诸项(quick):
         items.append(('起草闸·乙层之日号', chk_draft_gate_day))
         items.append(('净重对表', chk_net_weight_table))
         items.append(('版档指纹', chk_version_fingerprint))
-        items.append(('线限哨', chk_line_limit))
         items.append(('处方旗哨', chk_presc_flag))
         items.append(('负测·⑲卡口', chk_xiang_kou))
         items.append(('负测·章型连锁', chk_xingchain_neg))
