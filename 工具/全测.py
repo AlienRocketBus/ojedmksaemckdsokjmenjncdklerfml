@@ -3130,7 +3130,7 @@ def chk_kexi():
 
 def chk_chaoxi():
     """抄袭闸（2026-09-25 立·作者令「千万不要抄之前的章节，後果不堪设想」）：
-    凡 0925 以後新封之章，与前 30 章逐字重合 ≥12% 即红；旧章之欠在 设定/抄袭回修账.md，按其限治。"""
+    凡 0925 以後新封之章，与前 30 章逐字重合 ≥12% 即红；旧章之欠在 设定/二稿账.md（抄袭旧欠），按其限治。"""
     import json as _j, subprocess as _sp
     try:
         底 = _j.load(open(os.path.join(ROOT, '设定', '抄袭回修账.json'), encoding='utf-8'))
@@ -3155,7 +3155,7 @@ def chk_chaoxi():
     还欠 = [n for n in 旧欠 if n in 章 and not m.查(n, 印=False)[0]]
     if 红:
         return False, '⛔新章照抄：' + '、'.join(红)
-    return True, '新章无照抄；旧欠 %d 章待回修（账在 设定/抄袭回修账.md）' % len(还欠)
+    return True, '新章无照抄；旧欠 %d 章待回修（账在 设定/二稿账.md（抄袭旧欠））' % len(还欠)
 
 
 def chk_zongbian():
