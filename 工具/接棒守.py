@@ -109,7 +109,7 @@ def 候(n, 限分=30, 隔=60, 读=None, 我=None, 今=time.time, 睡=time.sleep)
 
 
 主枝 = 'claude/the-novel-review-4dtuit'
-总编辑 = 'session_018Kg61wMkRDSZXTWBa5imhH'   # 唯其有 create_session 之器（1106 迁仓：RobotSpa 之迁仓之坐接为总编辑；旧 016Hgfc2）
+总编辑 = 'session_018Kg61wtqSoaBdhwDa2hfzx'   # 唯其有 create_session 之器（1201 作者令：旧总编辑 018Kg61wMk 遭平台之检停而不可用，第502章之坐接为总编辑；前 018Kg61wMk、016Hgfc2）
 def _源():
     """〔W919·X146〕仓之正址（工具/_仓.py 唯一之源）——⛔取 origin：环境重置其机即把 origin 改回旧仓（RobotSpa/the-novel），
     旧之推法（自 origin 推）令【重派】之 create_session 之 source_url 随之指旧仓。"""
@@ -490,7 +490,7 @@ GitHub之迟分 = 15
 兜底之令 = (
     ('甲', 'trig_01Q7EtciYmueJhVgjeNAzrgU', '27 * * * *', '27 * * * *', True),    # 常开；号同 席在跑吗.守书之令（暂停令三令俱停、解停复常——暂停令.守书之诸参 取此表）
     ('乙', 'trig_01TNKutzRmdDGYtauqe2YHx9', '57 * * * *', '47 * * * *', True),    # 常 :57，降级改 :47
-    ('丙', 'trig_014QwEoUV4uaYJXmQrUtHSGh', '7 * * * *', '7 * * * *', False),     # 常停；降级启（:07）
+    ('丙', 'trig_01Qcq2R7ogjS3jksq8YhExGy', '7 * * * *', '7 * * * *', False),     # 常停；降级启（:07）
 )
 兜底之隔分 = 30      # 常之隔（降级二十分）
 

@@ -15,7 +15,14 @@
  },
  "据": "设定/00_作者常令_不停之律.md:604",
  "例外": [],
- "守书已停": null,
+ "守书已停": {
+  "时": "2026-12-01 07:15 UTC",
+  "trigger_id": [
+   "trig_01Q7EtciYmueJhVgjeNAzrgU",
+   "trig_01TNKutzRmdDGYtauqe2YHx9",
+   "trig_014QwEoUV4uaYJXmQrUtHSGh"
+  ]
+ },
  "守书复开": null,
  "旧": [
   {
@@ -172,19 +179,20 @@
    },
    "据": "设定/00_作者常令_不停之律.md:601",
    "例外": [],
-   "守书已停": {
-    "时": "2026-11-27 16:00 UTC",
+   "守书复开": {
+    "时": "2026-11-29 19:25 UTC",
     "trigger_id": [
      "trig_01Q7EtciYmueJhVgjeNAzrgU",
      "trig_01TNKutzRmdDGYtauqe2YHx9",
      "trig_014QwEoUV4uaYJXmQrUtHSGh"
-    ]
+    ],
+    "开": "2026-11-29 19:25 UTC（甲 :27、乙 :57 enabled；丙常停·get_trigger 1201 实核·记补於 502 封前）"
    },
-   "守书复开": null,
    "解": {
     "时": "2026-11-29 18:28 UTC",
     "言": "作者令（1129）：「开始502，开始502，写完502之后暂停」"
-   }
+   },
+   "守书已停": null
   }
  ]
 }
