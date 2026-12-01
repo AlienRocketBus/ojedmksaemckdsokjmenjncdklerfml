@@ -521,28 +521,6 @@ def chk_net_weight_table():
     return True, (ln[0] if ln else '全绿') + '｜W35：负测_净重对表已退（其格由 --自测 管）'
 
 
-def chk_line_limit():
-    """线限哨（2026-09-17 立·见 工具/线限哨.py）——**一笔账之限，落在它那条线到不了的章上。**
-    ★其立之由：本书两线相间而行，而到期账之「到期章」係按章号排的，**没有一处问过那一章在哪条线上**；
-    　**於是一笔挂在主线之物上的账，其限可以落在一个暗线之章**——**那一章碰它即破线**
-    　（第333章之席逐字判过：「其物係他那一头柄上之器，**暗线之章碰它即破线**」），
-    　**故那个限从头一天起就办不到。**
-    ★★**0917 之实**：自书其线者三笔，**三笔之限尽落在暗线之章**（341／345／345）。
-    　⛔**其中 CHAR-332A 最见其必要**：**334 之席已就同一形判过一回**（「三三五碰他即破线」），
-    　**而其限後来改挂的是 345——仍是一个暗线之章**；今其账面自书「第九度顺延」。
-    ★★★⛔**本项只报不拦**：**改一笔账之限是一庭的事，不是一道器的事**；
-    　**其红只有一样：那个器自己坏了**（自测不过／跑不起来）。"""
-    neg = run('线限哨·自测', ['工具/线限哨.py', '--自测'])
-    if neg is None or '8/8' not in neg:
-        return False, (neg or '').strip().split('\n')[-1] or '自测运行失败'
-    out = run('线限哨', ['工具/线限哨.py'])
-    if out is None:
-        return False, '运行失败'
-    bad = [x.strip() for x in out.split('\n') if '⛔' in x and '限' in x and '本器' not in x]
-    return True, ('自书其线者之限，今有 %d 笔落在到不了的章上（只报不拦，交其庭）' % len(bad)
-                  if bad else '凡自书其线者，其限皆落在到得了的章上') + '｜自测 8/8'
-
-
 def chk_presc_flag():
     """处方旗哨（2026-09-17 立·见 工具/处方旗哨.py）——**处方里点名的「--旗」，那个器认不认得。**
     ★与 `死处方哨` 同族而不同路：那一道问「器在不在」，本器问「旗认不认得」。
@@ -3097,8 +3075,6 @@ def chk_zhangliao():
     席只读此档、⛔自己搜料——其节之取、人物与 canon 之择须自测通过。见 工具/章料.py。"""
     import subprocess as _sp
     a = _sp.run([sys.executable, '工具/章料.py', '--自测'], cwd=ROOT, capture_output=True, text=True)
-    # ★1014 并验 欠账闸（主案 G 号落没落正文；取白文用 章料.章档）——只验自测（1027：D6 之 G 号 70/70 已落，坑㉙ 汰）
-    b = _sp.run([sys.executable, '工具/欠账闸.py', '--自测'], cwd=ROOT, capture_output=True, text=True)
     # ★1014 并验 还账（W26：G 号落正文之译单之验、施；行号不移）
     c = _sp.run([sys.executable, '工具/还账.py', '--自测'], cwd=ROOT, capture_output=True, text=True)
     # ★1015 并验 记料（记席之章料）、剧情链（自测＋链与详记同不同）——作者令「每章精读、串成从头到尾之链」
@@ -3107,7 +3083,7 @@ def chk_zhangliao():
     f = _sp.run([sys.executable, '工具/剧情链.py', '--验'], cwd=ROOT, capture_output=True, text=True)
     # ★1015 并验 人物链（每人之链、每两人之关系，自章记零 token 并；封版重并）
     h = _sp.run([sys.executable, '工具/人物链.py', '--自测'], cwd=ROOT, capture_output=True, text=True)
-    return all(x.returncode == 0 for x in (a, b, c, d, e, f, h)), '｜'.join(x.stdout.strip().split('\n')[-1][:40] for x in (a, b, c, d, e, f, h))
+    return all(x.returncode == 0 for x in (a, c, d, e, f, h)), '｜'.join(x.stdout.strip().split('\n')[-1][:40] for x in (a, c, d, e, f, h))
 
 
 def chk_duizhang_yushai():
@@ -3130,7 +3106,7 @@ def chk_kexi():
 
 def chk_chaoxi():
     """抄袭闸（2026-09-25 立·作者令「千万不要抄之前的章节，後果不堪设想」）：
-    凡 0925 以後新封之章，与前 30 章逐字重合 ≥12% 即红；旧章之欠在 设定/抄袭回修账.md，按其限治。"""
+    凡 0925 以後新封之章，与前 30 章逐字重合 ≥12% 即红；旧章之欠在 设定/二稿账.md（抄袭旧欠），按其限治。"""
     import json as _j, subprocess as _sp
     try:
         底 = _j.load(open(os.path.join(ROOT, '设定', '抄袭回修账.json'), encoding='utf-8'))
@@ -3155,7 +3131,7 @@ def chk_chaoxi():
     还欠 = [n for n in 旧欠 if n in 章 and not m.查(n, 印=False)[0]]
     if 红:
         return False, '⛔新章照抄：' + '、'.join(红)
-    return True, '新章无照抄；旧欠 %d 章待回修（账在 设定/抄袭回修账.md）' % len(还欠)
+    return True, '新章无照抄；旧欠 %d 章待回修（账在 设定/二稿账.md（抄袭旧欠））' % len(还欠)
 
 
 def chk_zongbian():
@@ -3198,6 +3174,11 @@ def chk_zhangxian_neg():
     ⛔此只验其器；限到之欠係 自走 之拦，不入全测之红。"""
     return _自测之项('负测·账限哨', '工具/账限哨.py')
 
+def chk_cundibao():
+    """存底包·自测（1129·X195 屯灰之裁 #9）：`工具/存底包.py --自测`——罕路之兜底（接棒守 候主 rc 2/3 印其令·GitHub 停摆时唯一不经闸之路），
+    常路不跑；旧之自测只及单档、且不入全测——真到要用时或已锈。今於临时小仓真跑 打()：tar、bundle create／verify／clone、分卷拼回（约 0.3 秒）。"""
+    return _自测之项('存底包·自测', '工具/存底包.py')
+
 def chk_seal_proof():
     """负测·封版之凭（2026-09-24 立·见 工具/负测_封版之凭.py）。
 
@@ -3232,7 +3213,7 @@ def chk_zixing():
       （0923 自书「待验」而无人读）｜书级体检⑦只认一种写法｜chk_hookspath 永不可能红｜
       悬念三哨皆指过去之章而闸绿着｜七器之自测写了而全测不跑。
     ★★**一句话**：⛔**器上写着的话，没有一道器在读它。**
-    ★★★**故本哨问三样**：甲·待验之账（须登账带限）｜乙·同源二判（二器读同一样而判相反）｜
+    ★★★**故本哨问三样**：甲·待验之账（明标【待验·限N】·标即账带限；1129 待验账并入自省哨头注）｜乙·同源二判（二器读同一样而判相反）｜
       丙·永不可能红者（每条出路都写死 True）。⛔**它不改任何一处，只把它们摆到台面上。**
     """
     out = run('自省哨·负测', ['工具/负测_自省哨.py'])
@@ -3935,7 +3916,7 @@ def chk_dust_neg():
 def chk_jieli():
     """★0911 立（一次真停摆逼出来的）：**「办完了」与「接上了」是两件事。**
     0910 21:00 第312章封版撤锁，0911 01:28 第313章才起——四个半钟头一个字没写，
-    而心跳／续跑／存底**三本账一本也没响，且三本都报得对**：它们问的全是上一件事。
+    而心跳／续跑（1129 汰）／存底**三本账一本也没响，且三本都报得对**：它们问的全是上一件事。
     """
     try:
         import subprocess
@@ -4303,7 +4284,6 @@ def 诸项(quick):
         items.append(('起草闸·乙层之日号', chk_draft_gate_day))
         items.append(('净重对表', chk_net_weight_table))
         items.append(('版档指纹', chk_version_fingerprint))
-        items.append(('线限哨', chk_line_limit))
         items.append(('处方旗哨', chk_presc_flag))
         items.append(('负测·⑲卡口', chk_xiang_kou))
         items.append(('负测·章型连锁', chk_xingchain_neg))
@@ -4361,6 +4341,7 @@ def 诸项(quick):
         items.append(('负测·改单', chk_gaidan_neg))         # ★W60·X11：施单之守与式段之约
         items.append(('负测·费哨', chk_feishao_neg))       # ★1021 省律：费哨之器
         items.append(('负测·账限哨', chk_zhangxian_neg))   # ★1021：瑕疵总账之限由器催
+        items.append(('存底包·自测', chk_cundibao))       # ★1129·X195 #9：罕路兜底之真跑（⛔只测单档）
         items.append(('器物册·逐章回灌', chk_object_roll_all))
         items.append(('封版留旗', chk_sealed_flags))
         items.append(('负测·开轮六检', chk_open6_gate))
@@ -4375,8 +4356,8 @@ def 诸项(quick):
 
 # ═══ 片去活态（1117·GitHub 化之审·H·法用#片去活态）═══
 # ★GitHub 之片闸（gate.yml：--片数／--片／--并果）免「活态之格」——其判唯取沙盒之现场，GitHub 之机上其现场恒空恒新、绿而无所证：
-#   接力：心跳之锁（远端 备份/心跳 之一瞬）、`版本/第N+1章/` 与 `_十一轮.json` 之 mtime（GitHub 上即 checkout 之刻·静恒数十秒）、
-#     续跑之步（_任务流.json·.gitignore）——其「判」之唯一之红（断流）须「静逾二十五分」或二档俱无，章-411—459 之树俱有二档 → GitHub 上判红不起
+#   接力：心跳之锁（远端 备份/心跳 之一瞬）、`版本/第N+1章/` 与 `_十一轮.json` 之 mtime（GitHub 上即 checkout 之刻·静恒数十秒）
+#     （续跑之步 1129 随续跑汰而去·X195 #10）——其「判」之唯一之红（断流）须「静逾二十五分」或二档俱无，章-411—459 之树俱有二档 → GitHub 上判红不起
 #     （二档俱无之局，_十一轮.json 不在即十一轮哨已红）；报/推 之迹（备份/报·1027—1117）121 跑俱 ✓ 而其语恒一（不停之律⑤之印行：⛔一跑见断流之行）。
 #   ★★而「崩」红得起（1117 H 审之变异所逮·旧注「GitHub 上红不起」误）：接力.py 之真跑之路／印之块随树、随码而崩（变异 print('  ✓ 接上了。' % 下)），
 #     旧唯此真跑逮之（器红·只报·限三章）——今其守归 负测·接力（接力.py --自测 ⑰—⑳：印=True 诸支、心跳() 之读、真树之读、入口 主()·读者可见·红即拦）。

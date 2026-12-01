@@ -182,7 +182,7 @@ def 存旧(sha, 信=''):
 
 末树档 = os.path.join(ROOT, '.git', '存底.末树')
 # 强塞之档：.gitignore 之诸账（主枝⛔脏），存底须带之。1027 A2：设定/自进化环.log（自走每跑落一行·旧随踪而树恒脏、每回一提交）入此
-强塞之档 = ('_跑账.json', '_任务流.json', '_器之账.json', '_器之迹.jsonl', '设定/自进化环.log')
+强塞之档 = ('_跑账.json', '_器之账.json', '_器之迹.jsonl', '设定/自进化环.log')   # 〔1129·X195 #10〕_任务流.json 随续跑汰而去
 
 
 def _址正():
@@ -209,7 +209,7 @@ def 存(说明='', 续心跳=True, 跳同=False):
         # 跳同只比诸账之外之树：存底一跑，跑账即添一行——以全树比，则五分一回之存底守回回自见「有改」而空推（1021）
         t0 = _跑('git', 'write-tree', env=env).stdout.strip()
         # ★诸账在 .gitignore 里（免得主枝永远是脏的），故须**强塞**进这一份临时索引——
-        #   **存底枝要是没有它们，续跑之账就断了**（东西保住而进度丢了，仍是断）。
+        #   **存底枝要是没有它们，跑账、器之迹就断了**（东西保住而进度丢了，仍是断）。
         for _档 in 强塞之档:
             if os.path.exists(os.path.join(ROOT, _档)):
                 _跑('git', 'add', '-f', _档, env=env)
@@ -258,15 +258,11 @@ def 存(说明='', 续心跳=True, 跳同=False):
             open(末树档, 'w').write(t0)
         except Exception:
             pass
-        # ★存底既已上云，顺手把「任务流跑到哪儿了」也记一步——
-        #   **东西保住了而进度丢了，下一坐仍得从头猜**（作者 0910 令）。
+        # 〔1129·X195 #10〕旧於此先记一步续跑（_任务流.json）——其实事之写者 1017 已删、228 步俱存底流水，续跑汰；
+        #   ⛔心跳之续⛔再与他器同一 try（W921：续跑删而 import 败，心跳之续全略·自测 ⑭之三 钉之）。
         try:
             sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-            import 续跑
-            # ★带上前缀：存底之步是**流水**，不是**实事**；
-            #   续跑之印要分得出这两样，否则实事会被一串存底埋掉。
-            续跑.记('存底·' + (说明 or ''), None, c[:8])
-            # ★并顺手续一次心跳：0910 实见其锁逾期九十一分钟，而自走 Routine
+            # ★存底既已上云，顺手续一次心跳：0910 实见其锁逾期九十一分钟，而自走 Routine
             #   再过十五分钟就要判「无人在跑」而动手——**差一点撞车**。
             import 心跳 as _hb
             try:
@@ -396,7 +392,7 @@ def 演章(章, url=None):
 
 
 def 防覆之演():
-    """真跑：临时之 bare 远端＋工作仓；心跳、续跑、档肿哨以假者代（⛔碰真仓）。回 [(名, 过否)]。"""
+    """真跑：临时之 bare 远端＋工作仓；心跳、档肿哨以假者代、续跑⛔在（⛔碰真仓）。回 [(名, 过否)]。"""
     import types
     g = globals()
     旧 = {k: g[k] for k in ('ROOT', '末树档', '_档肿哨', '_锁', '_远底')}
@@ -412,7 +408,7 @@ def 防覆之演():
             subprocess.run(['git', '-C', 工, 'config', k, v], check=True)
         subprocess.run(['git', '-C', 工, 'remote', 'add', 'origin', 远], check=True)
         open(os.path.join(工, 'a.md'), 'w').write('一')
-        open(os.path.join(工, '.gitignore'), 'w').write('_跑账.json\n_任务流.json\n')   # 同真仓：诸账⛔入主枝
+        open(os.path.join(工, '.gitignore'), 'w').write('_跑账.json\n')   # 同真仓：诸账⛔入主枝
         subprocess.run(['git', '-C', 工, 'add', '-A'], check=True)
         subprocess.run(['git', '-C', 工, 'commit', '-q', '-m', 'c0'], check=True)
         肿计 = []
@@ -420,7 +416,7 @@ def 防覆之演():
         g['_锁'] = lambda: 状['锁']
         sys.modules['心跳'] = types.SimpleNamespace(坐=lambda: 状['坐'], _写=lambda x: 写们.append(x), 限=2700,
                                                   _远=lambda: (False, None), 查=lambda 印=False: (False, None, None))
-        sys.modules['续跑'] = types.SimpleNamespace(记=lambda *a, **k: None)
+        sys.modules['续跑'] = None          # 〔1129·X195 #10〕无续跑：载其模即败（W921 之形：续跑删而心跳之续同 try 全略）
         os.environ.pop('ZM_存底不续心跳', None)
         远顶 = lambda b: (subprocess.run(['git', '-C', 远, 'rev-parse', '-q', '--verify', 'refs/heads/' + b],
                                          capture_output=True, text=True).stdout.strip() or None)
@@ -447,6 +443,10 @@ def 防覆之演():
         状['锁'] = (True, 'SIDA', 402)
         写('乙三'); rc, m = 存('t')
         果.append(('⑭本坐持鲜锁 → 推主、续己之锁（坐不改）', rc == 0 and 写们 and 写们[-1].get('坐') == 'SIDA' and 写们[-1].get('章') == 402))
+        n = len(写们)
+        写('乙三之二'); rc, m = 存('t')
+        果.append(('⑭之三 无续跑仍续锁（1129·X195 #10：W921 曾删续跑而 存底 33/33 照绿、真路续心跳全略——写坐之锁无人续命）',
+                   rc == 0 and len(写们) == n + 1 and 写们[-1].get('坐') == 'SIDA' and 写们[-1].get('章') == 402))
         n = len(写们); 状['锁'] = (False, 'SIDA', 402)
         写('乙四'); rc, m = 存('t')
         果.append(('⑭之二 逾期之锁⛔复活', rc == 0 and len(写们) == n))
@@ -536,8 +536,8 @@ def 自测():
       'if 鲜 and 锁章 and 锁坐 == 我坐 and 续心跳' in s)
     T('⑨之三·⛔非席之存不续心跳（0924：L0 与人手之存曾令 363 之死锁永活，自走永判「候」）',
       "续心跳=True" in s and "ZM_存底不续心跳" in s)
-    T('⑧两本账虽在 .gitignore，存底仍强塞进临时索引（少了它们续跑之账就断）',
-      "'add', '-f'" in s and '_跑账.json' in s and '_任务流.json' in s)
+    T('⑧诸账虽在 .gitignore，存底仍强塞进临时索引（少了它们跑账就断）',
+      "'add', '-f'" in s and '_跑账.json' in 强塞之档)
     try:
         忽 = open(os.path.join(ROOT, '.gitignore'), encoding='utf-8').read().split('\n')
     except Exception:
@@ -551,8 +551,6 @@ def 自测():
       'def 标(n, sha=None)' in s and "sha or _跑('git', 'rev-parse', 'HEAD')" in 段标2)
     段跑 = s.split('def _跑(')[1].split('\ndef ')[0]
     T('⑰诸 git 之调（_跑）败即问盘坏之迹（1024：add 每回败而只入日志，无人见）', '重取.查迹(r.returncode, r.stderr' in 段跑)
-    T('⑦每存一回，顺手记一步续跑（东西保住而进度丢了仍是断）',
-      'import 续跑' in s and '续跑.记(' in s)
     # 〔W919·X146〕origin 之址自正（工具/_仓.py·诸局显传 环）；存、标 推前俱调 _址正
     try:
         import _仓

@@ -23,6 +23,12 @@
   python3 工具/查典.py --自测
 """
 import os, sys, re, glob, json, tempfile, shutil
+import os as _o, sys as _s
+_s.path.insert(0, _o.path.dirname(_o.path.abspath(__file__)))
+try:
+    import _账  # 跑账·自记（工具/跑账.py）
+except Exception:
+    pass
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 索引档 = os.path.join('设定', '设定索引.md')
