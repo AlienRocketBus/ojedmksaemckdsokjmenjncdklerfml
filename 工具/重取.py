@@ -115,7 +115,7 @@ def 步(仓, 枝, 远, 名, 邮, 排=None):
         'git -C %s config gc.auto 0' % 新,
         "git -C %s config user.name '%s'" % (新, 名 or '<旧仓之 user.name>'),
         "git -C %s config user.email '%s'" % (新, 邮 or '<旧仓之 user.email>'),
-        '# 四 拷 .git/info/exclude 与被忽之状态档（_跑账.json、_任务流.json、_心跳.json 等；读不出者跳过——存底枝 备份/存底 有其 add -f 之本）',
+        '# 四 拷 .git/info/exclude 与被忽之状态档（_跑账.json、_心跳.json 等；读不出者跳过——存底枝 备份/存底 有其 add -f 之本）',
         'cp %s %s/.git/info/exclude' % (排, 新),
         "cd %s && git ls-files -z --others --ignored --exclude-standard | grep -zv -e '__pycache__' -e '^\\.claude/worktrees/'"
         ' | xargs -0 -r cp --parents -t %s' % (仓, 新),

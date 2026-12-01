@@ -26,6 +26,12 @@
 　其二，**本日之四处皆係人读出来的，不是数出来的**——**一道数得出来的哨，只能把人领到门口。**
 【⛔而「只报不拦」不等於不答】（承 `体检账 九十一`）：
 　**本哨每回印出「账上答过几条、未答几条」**；**未答者过其限，即当面升作硬项。**
+【〔1129·X195 #12〕窗界之棘轮】人答之诺三败（未答 4→14→20），故答环改由器闭：`工具/推.py` 交 治-* 前（总编辑之坐）
+　以 `--于 <版>` 较分叉点与 HEAD 之未答之窗（键＝档＋其界＋其长＋同形第几处·⛔行号）——本推所增者 ⛔交（rc 3），
+　须当场於 `设定/窗界账.md` 答之（✅ 判对带由）或改其窗；写书之坐、含封版之笔只 ⚠（⛔拦封·W908 裁八）。
+用法：
+    python3 工具/窗界哨.py                  # 报（只报不拦·rc 0）
+    python3 工具/窗界哨.py --于 <版> [--键]  # 某版之树（git·⛔动盘）之数；--键 并印其未答之键（推.py 窗界之棘轮读之）；版不识 rc 2
 """
 import io, os, re, sys
 
@@ -61,13 +67,16 @@ def 键(f, cls, n, i):
     return '%s ‖ [^%s]{0,%d} ‖ #%d' % (f, cls.replace('|', '\\|'), n, i)
 
 
-def 扫():
-    """回 [(档, 行, 其界, 其长, 缺哪一样, 其名)]；⛔只数形，不判对错。"""
+def 扫(档们=None):
+    """回 [(档, 行, 其界, 其长, 缺哪一样, 其名)]；⛔只数形，不判对错。
+    档们：[(档名, 其文)]（〔X195 #12〕--于 某版之树所取）；默盘上 工具/*.py。"""
     出 = []
-    for f in sorted(glob.glob(os.path.join(ROOT, '工具', '*.py'))):
-        if os.path.basename(f) == '窗界哨.py':
+    if 档们 is None:
+        档们 = [(os.path.basename(f), io.open(f, encoding='utf-8', errors='replace').read())
+              for f in sorted(glob.glob(os.path.join(ROOT, '工具', '*.py')))]
+    for b, src in 档们:
+        if b == '窗界哨.py':
             continue
-        src = io.open(f, encoding='utf-8', errors='replace').read()
         _计 = {}
         for m in _窗.finditer(src):
             cls, n = m.group(1), int(m.group(2))
@@ -79,10 +88,12 @@ def 扫():
             if '\\n' not in cls and '\n' not in cls:
                 缺.append('换行')
             if 缺:
-                b = os.path.basename(f)
                 出.append((b, src[:m.start()].count('\n') + 1,
                            cls, n, '＋'.join(缺), 键(b, cls, n, _计[_k])))
     return 出
+
+
+_签式 = re.compile(r'^\|\s*✅[^\n]*?`([^`\n]+ ‖ [^`\n]+)`', re.M)   # 账上 ✅ 之行之名（对档、未答 同此一式）
 
 
 def 对档(txt, rows):
@@ -90,8 +101,50 @@ def 对档(txt, rows):
     ⛔**单立一函，是为着它须自己挨一顿负测**——**一道只在 `报()` 里顺手算出来的数，没有人能从外头推它一把。**
     """
     _活 = {r[5] for r in rows}
-    _签 = set(re.findall(r'^\|\s*✅[^\n]*?`([^`\n]+ ‖ [^`\n]+)`', txt, re.M))
+    _签 = set(_签式.findall(txt))
     return len(_签 & _活), sorted(_签 - _活)
+
+
+def 未答(rows, txt):
+    """→ 未答之键之集（键＝其名·⛔行号）：活窗之名减账上 ✅ 对得着者（⛔待窗、⏳ 俱算未答·同 对档）。"""
+    return {r[5] for r in rows} - set(_签式.findall(txt))
+
+
+def 树于(版, root=None, 限=20):
+    """〔X195·1129 #12〕某版之树 → ([(档名, 其文)]（工具/*.py 顶层·同 扫 之域）, 账文)｜None（版不识、git 败）。
+    git ls-tree 一回列名、cat-file --batch 一回读尽（⛔动盘·⛔动工作树）；逾 限 秒即 subprocess.TimeoutExpired（调者 ⚠）。"""
+    import subprocess
+    root = root or ROOT
+    r = subprocess.run(['git', '-c', 'core.quotepath=off', 'ls-tree', '--name-only', 版, '工具/'],
+                       cwd=root, capture_output=True, text=True, timeout=限)
+    if r.returncode != 0:
+        return None
+    名们 = [x for x in r.stdout.split('\n') if x.endswith('.py') and x.count('/') == 1]
+    账 = '设定/窗界账.md'
+    q = ''.join('%s:%s\n' % (版, x) for x in 名们 + [账]).encode('utf-8')
+    b = subprocess.run(['git', 'cat-file', '--batch'], cwd=root, input=q, capture_output=True, timeout=限)
+    if b.returncode != 0:
+        return None
+    o, i, 文们 = b.stdout, 0, []
+    for _ in 名们 + [账]:
+        j = o.index(b'\n', i)
+        头 = o[i:j].split(b' ')
+        if len(头) != 3 or 头[1] != b'blob':           # 「<物> missing」：账不在其树
+            文们.append(None); i = j + 1
+            continue
+        n = int(头[2])
+        文们.append(o[j + 1:j + 1 + n].decode('utf-8', errors='replace')); i = j + 1 + n + 1
+    return [(os.path.basename(x), t) for x, t in zip(名们, 文们) if t is not None], 文们[-1] or ''
+
+
+def 于(版, root=None, 限=20):
+    """→ (缺界之窗之数, 答过之数, 未答之键之集)｜None（版不识）。"""
+    取 = 树于(版, root, 限)
+    if 取 is None:
+        return None
+    档们, txt = 取
+    rows = 扫(档们)
+    return len(rows), 对档(txt, rows)[0], 未答(rows, txt)
 
 
 def 报(quiet=False):
@@ -133,5 +186,16 @@ def 报(quiet=False):
 
 
 if __name__ == '__main__':
+    if '--于' in sys.argv[1:]:                     # 〔X195 #12〕推.py 窗界之棘轮读之（末行之式⛔改：「窗界哨·于 <版>：缺界之窗 N｜答过 A｜未答 U」）
+        _a = sys.argv[1:]
+        _版 = _a[_a.index('--于') + 1] if _a.index('--于') + 1 < len(_a) else ''
+        _果 = 于(_版) if _版 else None
+        if _果 is None:
+            print('⚠ 窗界哨·于 %s：版不识（git 取不得）' % (_版 or '（未书）')); sys.exit(2)
+        if '--键' in _a:
+            for _k in sorted(_果[2]):
+                print('未答\t%s' % _k)
+        print('窗界哨·于 %s：缺界之窗 %d｜答过 %d｜未答 %d' % (_版, _果[0], _果[1], len(_果[2])))
+        sys.exit(0)
     报()
     sys.exit(0)   # ★只报不拦
