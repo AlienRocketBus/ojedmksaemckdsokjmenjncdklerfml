@@ -180,6 +180,11 @@ def 覆写之检(root=ROOT, 基=None):
     return []
 
 
+def 章坐之推(名们):
+    """〔X174〕diff --name-only 之文 → 章坐之推否：带 版本/第N章/ 之档（_器之迹.md 活迹之档除——总编辑之推亦带之，⛔作章坐之证）。"""
+    return any(re.match(r'版本/第\d+章/', x) and not x.endswith('/_器之迹.md') for x in (名们 or '').splitlines())
+
+
 def 手排之检(root=ROOT, 基=None):
     """〔W919·坑66〕本推（与 origin/<主枝> 分叉以来）把手排之 JSON 账整写 → 红（见 工具/_手排.py）。取不到基 ⛔判。
     〔W919 落地之查·病十〕新拦崩只 ⚠：器崩（import 不得、git 异）即印 ⚠ 而返 []——⛔落 速检 之「判不出」之红（拦治枝之推）。"""
@@ -188,7 +193,7 @@ def 手排之检(root=ROOT, 基=None):
         基 = 基 or 'refs/remotes/origin/' + 枝
         mb = _跑(['git', 'merge-base', 基, 'HEAD'], root).stdout.strip()
         出 = _手排.手排之检(root, mb) if mb else []
-        if 出 and re.search(r'(?m)^版本/第\d+章/', _跑(['git', '-c', 'core.quotepath=off', 'diff', '--name-only', mb, 'HEAD'], root).stdout):
+        if 出 and 章坐之推(_跑(['git', '-c', 'core.quotepath=off', 'diff', '--name-only', mb, 'HEAD'], root).stdout):
             print('⚠ 手排之检（章坐之推·只 ⚠·⛔拦章）：\n' + '\n'.join(出))   # 〔W919 预审〕本推之 diff 带 版本/第N章/ 者⛔拦
             return []
         return 出
@@ -227,7 +232,7 @@ def 新号之撞(root=ROOT, 基=None, 集=None):
                         break
         for k in sorted(set(账限哨.号撞(今文)) - set(账限哨.号撞(基文)), key=lambda k: int(k[1:])):
             红.append('  ✗ 新号之撞：本推新添重号 %s（设定/瑕疵总账.md 一号二行）——改号：`python3 工具/账限哨.py --新号`' % k)
-        if 红 and re.search(r'(?m)^版本/第\d+章/', _跑(['git', '-c', 'core.quotepath=off', 'diff', '--name-only', mb, 'HEAD'], root).stdout):
+        if 红 and 章坐之推(_跑(['git', '-c', 'core.quotepath=off', 'diff', '--name-only', mb, 'HEAD'], root).stdout):
             print('⚠ 新号之撞（章坐之推·只 ⚠·⛔拦章）：\n' + '\n'.join(红))
             return []
         return 红
@@ -1316,6 +1321,12 @@ print('✓ 纸证之数 %d（待 %d）（底 %d）｜纸证之数 %d ＝ 底 %d'
             _崩出 = 手排之检(ROOT, 'HEAD')
     finally:
         _手.手排之检 = _原手
+    # 〔X174〕章坐之推之判：只带 _器之迹.md（总编辑之推）→ 非章坐；带他档 → 章坐
+    _章判 = (not 章坐之推('版本/第491章/_器之迹.md\n设定/费账.json\n') and 章坐之推('版本/第491章/_器之迹.md\n版本/第491章/稿一.md\n')
+            and not 章坐之推(''))
+    if not _章判:
+        print('  ✗ X174 章坐之推：只带 _器之迹.md 者⛔作章坐')
+    共 += 1; ok += _章判
     _手过 = _崩出 == [] and '⚠ 手排之检 崩' in _hb.getvalue()
     if not _手过:
         print('  ✗ ㉕ 手排之检 崩 → 只 ⚠（落地之查·病十）：%r' % (_崩出,))

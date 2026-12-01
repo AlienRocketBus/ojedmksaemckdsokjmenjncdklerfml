@@ -800,7 +800,7 @@ def 独立设计之坏(文, W, root=ROOT):
 
 入主复审之起 = 922       # 〔W922 环6·X168〕W922 起之 W9xx 须「## 入主复审」三行（W912 合主之复审 wf_96fd882d-e45 九席 $7.12、一轮 wf_032394a4-282 十九席 $68.29；
                          #   W919 甲 wf_bf7af921-9bf、W921 治一 wf_e8945fd2-f64 俱一席落地之查·逮 28＋9 病而效⛔降）：W921 以前⛔追、W1xx ⛔索
-复审之类 = ('查', '审', '驳', '攻', '复审', '验', 'review', 'verify')    # journal 之 started.label 首段（以 ·:： 分·ASCII 不论大小写）∈ 此 → 复审席
+复审之类 = ('查', '审', '驳', '攻', '复审', '验', 'review', 'verify', '复核', '核', '验证', '终', '检', 'reviewer', 'check', 'audit')   # 〔X175〕首段 startswith 其一即计    # journal 之 started.label 首段（以 ·:： 分·ASCII 不论大小写）∈ 此 → 复审席
 非施之类 = ('预审', '独立设计', '设计', '察')                             # 费账之名之第二段（W 後之首词·括注不论）∈ 此 → 非施工之 Run（⛔计）
 _名前缀 = re.compile(r'^\s*(?:挡路|读者可见)[：:]\s*')                  # 名首之一前缀（同 费哨.前缀式·⛔ import 费哨）
 _汉数 = '一二三四五六七八九'
@@ -906,8 +906,11 @@ def 复审之席(p):
             x = str(e.get('label') or e.get('agentId') or '').strip()
             if x and x not in 诸:
                 诸.append(x)
-        首 = lambda x: (lambda 段: 段[1] if len(段) > 1 and re.fullmatch(r'W\d+', 段[0]) else 段[0])([y.strip() for y in re.split(r'[·:：]', x)])
-        复 = [x for x in 诸 if 首(x).lower() in 复审之类]      # 首段带件号（「W922·查·落地」）者取其次段（混名⛔逃计）
+        首 = lambda x: (lambda 段: 段[1] if len(段) > 1 and re.fullmatch(r'W\d+', 段[0]) else 段[0])([y.strip() for y in re.split(r'[·:：\-_\s]+', x) if y.strip()] or [''])
+        复 = [x for x in 诸 if 首(x).lower().startswith(复审之类)]      # 首段带件号（「W922·查·落地」）者取其次段（混名⛔逃计）·〔X175〕startswith、分隔添 -_ 空白
+        不识 = [x for x in 诸 if x not in 复 and not re.match(r'(造|执笔|写|施|设计|察|选|合|记|盲读|行家|预审|独立设计|agent|a[0-9a-f]{6})', 首(x), re.I)]
+        if 不识:
+            print('⚠ 入主复审：label 首段不识者（⛔静默不计·查其是否复审）：' + '、'.join(不识[:8]))
         return 复, 诸
     except Exception:
         return None
@@ -1514,7 +1517,9 @@ def 自测():
     钉('入主深验·W912 之九复审 label（review×3、verify×6·大小写不论）而节书一 → 坏（9 席）；书「9｜由：…」→ 过；十九 label → 16 席坏',
        lambda: 有(_入场(_施(), {'wf_0000cccc-003': 九})[0], '复审 9 席')
        and _入场(_施(), {'wf_0000cccc-003': 九}, 入主节.replace('一（落地之查）', '9｜由：首回合主·三视角'))[0] == []
-       and 有(_入场(_施(), {'wf_0000cccc-003': 十九})[0], '复审 16 席'))
+       and 有(_入场(_施(), {'wf_0000cccc-003': 十九})[0], '复审 17 席'))   # 〔X175〕「终:验」今计
+    钉('入主深验·〔X175〕混名「复核」「验证」「终:验」「reviewer:a」「check-1」「audit_x」「核 甲」→ 俱计 7 席（⛔逃）',
+       lambda: 有(_入场(_施(), {'wf_0000cccc-003': ['施·环1', '复核', '验证:甲', '终:验', 'reviewer:a', 'check-1', 'audit_x', '核 甲']})[0], '复审 7 席'))
     钉('入主深验·journal 本机不在（云坐）、非 wf_ 之键 → ⚠ 只浅验（⛔坏）；W921、W160 → 免', lambda: (lambda r: r[0] == [] and 有(r[1], '本机不在'))(_入场(_施()))
        and (lambda r: r[0] == [] and 有(r[1], '本机不在'))(_入场(_施(键='主环:2026-11-26T14:00')))
        and 入主复审之深验('W921') == ([], []) and 入主复审之深验('W160') == ([], []))

@@ -1117,8 +1117,11 @@ def 未存之算(根, 末存, 跑=None):
         p = 跑(['git', 'ls-files', '-z', '-m', '-o', '-d', '--exclude-standard'], cwd=根, capture_output=True, timeout=10)
         if p.returncode != 0:
             return None
+        c = 跑(['git', 'diff', '--cached', '--name-only', '-z'], cwd=根, capture_output=True, timeout=10)   # 〔X176〕暂存未提交之改亦入
+        if c.returncode != 0:
+            return None
         诸 = []
-        for 路 in dict.fromkeys(x for x in _字(p.stdout).split('\0') if x):
+        for 路 in dict.fromkeys(x for x in (_字(p.stdout) + '\0' + _字(c.stdout)).split('\0') if x):
             try:
                 st = os.lstat(os.path.join(根, 路))
                 新 = max(st.st_mtime, st.st_ctime) > 末存 - 60
@@ -3016,6 +3019,10 @@ def 自测():
             _脏 = 未存之算(_gd, _末922)
             _隙 = 未存之算(_gd, _T0 + 30)            # ✓ 之刻晚於取树：max(mtime, ctime) ∈ (末存 − 60, 末存] 者仍入
             _远 = 未存之算(_gd, _T0 + 120)           # 末存 − 60 之後无改 → 唯删者恒入
+            open(os.path.join(_gd, 'c.txt'), 'w').write('c 暂')
+            _g('add', 'c.txt')                       # 〔X176〕暂存未提交（工作区＝索引≠HEAD）→ 仍入未存
+            _暂 = 未存之算(_gd, _末922)
+            _g('reset', '-q', 'c.txt'); _g('checkout', '-q', '--', 'c.txt')
             _回拨 = os.lstat(os.path.join(_gd, 'b.txt')).st_mtime < _末922
             def _崩(*a, **k):
                 raise OSError('git 不在')
@@ -3028,7 +3035,7 @@ def 自测():
               '.gitignore 者⛔入；mtime 回拨而 ctime 新 → 入未存；ctime 在 (末存 − 60, 末存] → 仍入；末存 − 60 後无改 → 唯删者；git 败、抛、目不在 → None（⛔抛）；'
               '旁枝未推：新而无远枝 → [旁枝甲]、旧 → []、抛 → []',
               _净 == [] and _未推 == ['HEAD 未推'] and _脏 is not None and set(_脏) == {'a.txt', 'b.txt', '断链', '设定/新.md'} and len(_脏) == 4
-              and _回拨 and _隙 is not None and 'b.txt' in _隙 and _远 == ['a.txt'] and _败 == [None, None, None]
+              and _回拨 and _隙 is not None and 'b.txt' in _隙 and _远 == ['a.txt'] and _暂 is not None and 'c.txt' in _暂 and _败 == [None, None, None]
               and _枝 == [['旁枝甲'], [], []])
             _今4 = int(time.time())
             _存4 = _今4 - 3600
