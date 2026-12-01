@@ -1,3 +1,8 @@
+  ✓ 负测·推闸          9/9 全通
+  ✓ 负测·硬闸          15/15 全通
+  ✓ 负测·叠词闸         9/9 全通
+  ✓ 亮点界            ✓ 23 对，亮点之界与正文之界皆合（另有已裁例外 1 处）。｜自测 10/10｜负测_亮点界 6/6 全通（①拿 fe37e08f^ 之 133／134 治前原物回灌须报红；②八字窗逮 80 句 2365 字而「整句逐字相同」只逮 42 句 1236 字，故非陪跑）
+  ✓ 息日链            全书息账之日逐章接得上（正文 15 章、施工表锁定行 8 章，两边同验）｜自测 7/7｜负测_息日链 7/7 全通（①114 之真案回灌报红；②施工表八行退回治前之数逐行逮出；③旧式对同一份原物零报）
   ✓ 亮点在            ✓ 第109章以後 393 章，章章有骨记，且各恰一段。｜W35：负测_亮点在已退（其格由 --自测 管）
   ✓ 起草闸·乙层之日号      乙层之日号全书逐章认得出（暗线「第N日」与「零」皆认，章首之日胜过後文回指）｜自测 8/8｜负测_起草闸 全通（旧式对 290 印 93、对 293 印 99，全书 41 章印错；今式逐章对）
   ✓ 净重对表           ✓ 221 章逐行相符（锁定行之净重与正文实算同）。｜W35：负测_净重对表已退（其格由 --自测 管）
@@ -68,13 +73,8 @@
 
   ⛔全测未过：净重之趋、版档指纹、人账闸、跑账
   ✓推闸·分等：放行——只器之红 4（净重之趋、版档指纹、人账闸、跑账），只报不拦，已入器红账限三章治
-  · 诸片之秒：1→133.69、2→153.36、3→103.54
+  · 诸片之秒：1→101.06、2→109.15、3→139.44
   · 活态免（GitHub·法用#片去活态）：接力——沙盒之全测与封版之活态之报照跑；复旧：全测.活态免GitHub = False
 To https://github.com/AlienRocketBus/ojedmksaemckdsokjmenjncdklerfml
- ! [rejected]            3aa82e957150c568f520026859754ab89205263f -> claude/the-novel-review-4dtuit (non-fast-forward)
-error: failed to push some refs to 'https://github.com/AlienRocketBus/ojedmksaemckdsokjmenjncdklerfml'
-hint: Updates were rejected because a pushed branch tip is behind its remote
-hint: counterpart. If you want to integrate the remote changes, use 'git pull'
-hint: before pushing again.
-hint: See the 'Note about fast-forwards' in 'git push --help' for details.
-· 闸中主枝已进（addcbf22f80d→df8721235dc7）而未含 治-3aa82e957150——已重派本枝（第 1 回）：新跑并新主、新闸
+   df8721235..1021c87e7  1021c87e7b4d37115280350d213e03d21fc8b85a -> claude/the-novel-review-4dtuit
+✓推：主枝 → 1021c87e7b4d（即诸片所闸之候；今主 1021c87e7b4d）
