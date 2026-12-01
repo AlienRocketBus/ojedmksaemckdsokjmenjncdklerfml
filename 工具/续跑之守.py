@@ -205,6 +205,11 @@ def 拒後派之判(x, n, root=None, 来=None):
         S = _承.拒之执笔(n, 诸来, root, 录)
         除 = [z for z in (x.get('除席') if isinstance(x.get('除席'), list) else []) if isinstance(z, str)] if 重造 else []
         缺 = [z for z in S if z not in 除]
+        # 〔1201 W181·作者亲批〕执笔之令（工具/席/造章.js）於拒後已改者，新派⛔是「同令再请」：args.令改（由 ≥4 字）且造章.js 改於诸 journal 之末以後（工作区有改或其末提交更新）→ 放
+        令改 = x.get('令改') if isinstance(x.get('令改'), str) else ''
+        if 缺 and 首派 and len(令改.strip()) >= 4 and _令改於拒後(诸来, root):
+            print('  ✓ 续跑之守：执笔之令拒後已改（%s）——新派⛔同令再请，放（拒席：%s）' % (令改.strip(), '、'.join(缺)), file=sys.stderr)
+            return '', []
         if 缺 and 重造:
             今 = _承.料之指(n, root)
             别 = '料不在' if not 今 else '料之改否不明（无录·以 journal 现算）' if 录 is None else '料未改（骨病之重造）' if 今 == 录.get('料之指') else '料已治而重造'
@@ -398,6 +403,25 @@ def 开件之判(a, root=None):
     if 缺:
         return '⛔续跑之守（开件之闸·1027）：%s 缺%s（开法四问：估、停止线）——重开：%s' % (W, '、'.join(缺), 令)
     return ''
+
+
+
+def _令改於拒後(诸来, root=None):
+    """造章.js 於诸 journal（前 Run）之末以後改过：工作区有未提交之改，或其末提交之时晚於诸 journal 之末 mtime。崩即 False（照拦）。"""
+    import subprocess
+    try:
+        r = root or ROOT
+        路们 = [p for p in (诸来 or []) if isinstance(p, str) and os.path.exists(p)]
+        末 = max((os.path.getmtime(p) for p in 路们), default=0)
+        if not 末:
+            return False
+        档 = os.path.join('工具', '席', '造章.js')
+        if subprocess.run(['git', 'diff', '--quiet', 'HEAD', '--', 档], cwd=r).returncode != 0:
+            return True
+        ct = subprocess.run(['git', 'log', '-1', '--format=%ct', '--', 档], cwd=r, capture_output=True, text=True).stdout.strip()
+        return bool(ct) and int(ct) > 末
+    except Exception:
+        return False
 
 
 def 判(入, 根=None, root=None, 收=None, 记=None, 来=None):

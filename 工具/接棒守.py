@@ -109,7 +109,7 @@ def 候(n, 限分=30, 隔=60, 读=None, 我=None, 今=time.time, 睡=time.sleep)
 
 
 主枝 = 'claude/the-novel-review-4dtuit'
-总编辑 = 'session_018Kg61wtqSoaBdhwDa2hfzx'   # 唯其有 create_session 之器（1201 作者令：旧总编辑 018Kg61wMk 遭平台之检停而不可用，第502章之坐接为总编辑；前 018Kg61wMk、016Hgfc2）
+总编辑 = 'session_018Kg61yNoErKBZZ1R2JeyTX'   # 1201 作者令：总编辑 018Kg61wtqSo 遭平台之检停（safety_stopped），第504章之坐接为总编辑；唯其有 create_session 之器（1201 作者令：旧总编辑 018Kg61wMk 遭平台之检停而不可用，第502章之坐接为总编辑；前 018Kg61wMk、016Hgfc2）
 def _源():
     """〔W919·X146〕仓之正址（工具/_仓.py 唯一之源）——⛔取 origin：环境重置其机即把 origin 改回旧仓（RobotSpa/the-novel），
     旧之推法（自 origin 推）令【重派】之 create_session 之 source_url 随之指旧仓。"""
