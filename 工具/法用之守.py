@@ -360,7 +360,6 @@ def 章量(n, root=ROOT):
         d['造占'] = round(造 / 费, 3)
         d['验占'] = round((验 or 0) / 费, 3)
         d['记占'] = round(记 / 费, 3)
-        d['记'] = round(记, 2)   # 〔X178·506〕记之绝对之界（≤$4.5）
     return d
 
 
