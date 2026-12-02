@@ -305,8 +305,39 @@ def 甲之验(k, a, n, S, 封证=None, 空审=None, 缓有=None, 转=None):
         return [], []
 
 
+def 估之缺(参, a, 估=None):
+    """〔X204·508 开章〕非写书之 Workflow（非剧情庭、造章、大审，亦非其包裹）开前须有估：脚本之名／meta 之名／args 中之 W 号，
+    其件之预估或方案之估（复盘.估之元）有 $ → None；无 W、W 无估 → 由（拦）。旧只於 费审 --记 事後标「估：无」——
+    W924、X195、X200 三件俱开而无估（$112），事後之标⛔能止（⛔事後补估·假尺），故移至开前。"""
+    try:
+        sp = str(参.get('scriptPath') or '')
+        文 = str(参.get('script') or '')
+        if sp:
+            try:
+                q = sp if os.path.isabs(sp) else os.path.join(ROOT, sp)
+                if os.path.getsize(q) <= 512 * 1024:
+                    文 = open(q, encoding='utf-8', errors='replace').read()
+            except OSError:
+                pass
+        if any(x in 文 for x in ('剧情庭.js', '造章.js', '大审.js')) or os.path.basename(sp).startswith('_承'):
+            return None
+        m = re.search(r"meta\s*=\s*\{.*?name\s*:\s*['\"]([^'\"]*)['\"]", 文, re.S)
+        源 = ' '.join([os.path.basename(sp), m.group(1) if m else '', json.dumps(a, ensure_ascii=False)])
+        ws = list(dict.fromkeys(re.findall(r'W\d{2,4}', 源)))
+        if 估 is None:
+            import 复盘
+            估 = 复盘.估之元
+        if any(估(w) for w in ws):
+            return None
+        return ('⛔段序之守·无估（X204·执行之制 治13(c)）：非写书之 Workflow 开前须有估——%s。先：python3 工具/工作流账.py --开 W<k> <时限> '
+                '"<停止线>" "<重造之法>" "<有效之据>" "<预估·$N>"（或 设定/方案/W<k>.md 书「- 预估：$N」），再以 meta.name 或 args.W 带其 W 号派。'
+                % ('所带之 W（%s）俱无估' % '、'.join(ws) if ws else '名与 args 俱无 W 号'))
+    except Exception:
+        return None
+
+
 def 判(入, 上审=None, 势在=None, 段案缺=None, 题文=None, 造章之参=None, 停=None, 账限=None, 还账=None, 料验=None,
-      甲验=None, 审败=None):
+      甲验=None, 审败=None, 估缺=None):
     """→ (拦否, 由)。诸参供自测注之（甲验：甲之验之替；审败：③补审之上册有「未交（败）」否）。"""
     if (入.get('tool_name') or '') != 'Workflow':
         return False, ''
@@ -322,6 +353,10 @@ def 判(入, 上审=None, 势在=None, 段案缺=None, 题文=None, 造章之参
     段案缺 = 段案缺 or _段案缺
     题文 = 题文 or _题文
     k = _器(参)
+    if not k and not isinstance((造章之参 or _造章之参())(参, a), dict):
+        缺估 = (估缺 or 估之缺)(参, a)
+        if 缺估:
+            return True, 缺估
     if k == 'pt':
         m = re.search(r'势_第(\d+)段', str(a.get('名') or '') + ' ' + str(a.get('题') or ''))
         if not m:
@@ -479,7 +514,7 @@ def _自测之体():
     T('②之四 410 及其前之章 → 放（照旧）', not 判(ZZ(410), 上审=审至(397), 势在=不在, 段案缺=缺三)[0])
     T('②之五 包裹（_承.js）、内联调造章 → 照其 args 之章判', 判(W('版本/第411章/_承.js'), 上审=审至(407), 势在=在, 段案缺=全,
                                                     造章之参=lambda 参, a: {'章': 411})[0]
-      and not 判({'tool_name': 'Workflow', 'tool_input': {'script': 'return 1'}}, 上审=审至(407), 势在=在, 段案缺=全, 造章之参=lambda 参, a: None)[0])
+      and not 判({'tool_name': 'Workflow', 'tool_input': {'script': 'return 1'}}, 上审=审至(407), 势在=在, 段案缺=全, 造章之参=lambda 参, a: None, 估缺=lambda 参, a: None)[0])
     # ⑤欠则⛔写（1027 执行之审 #20① #8② #6）：账限、还账、料全——各一欠即拦；俱无即放；序未齐时⛔验欠（先印序之由）
     齐 = dict(上审=审至(410), 势在=在, 段案缺=全)
     拦账, 由账 = 判(ZZ(411), 账限=lambda n: ['瑕疵总账到期 1 条（X52）'], **齐)
@@ -519,7 +554,7 @@ def _自测之体():
     T('③之三 起不接上一册（重审 401—410、漏审 412—420）→ 拦', 判(DS(401, 410), 上审=审至(407))[0] and 判(DS(412, 420), 上审=审至(410))[0])
     T('③之四 止 <410 之旧审 → 放', not 判(DS(398, 407), 上审=审至(397))[0])
     T('④他器、非 Workflow → 放', not 判({'tool_name': 'Bash', 'tool_input': {'command': 'ls'}})[0]
-      and not 判(W('工具/席/大升级.js', 起=1), 上审=审至(0))[0])
+      and not 判(W('工具/席/大升级.js', 起=1), 上审=审至(0), 估缺=lambda 参, a: None)[0])
     # ④停则俱停
     有停 = lambda: ('暂停令在（作者令：审完即停）', lambda 件: 件 == 'W70')
     T('④之二 暂停令在：剧情庭、造章、大审俱拦（齐备亦拦）', all(_判(x, 停=有停, 上审=审至(410), 势在=在, 段案缺=全, 题文=题有)[0]
@@ -527,7 +562,7 @@ def _自测之体():
     T('④之三 暂停之中作者所许之件（args.例外）→ 放；非其件 → 拦', not _判(W('工具/席/剧情庭.js', 题='设定/剧情庭题/势_第411段.md', 名='势_第411段', 例外='W70'),
                                                                 停=有停, 上审=审至(410), 题文=题有)[0]
       and _判(W('工具/席/剧情庭.js', 题='设定/剧情庭题/势_第411段.md', 名='势_第411段', 例外='W69'), 停=有停, 上审=审至(410), 题文=题有)[0])
-    T('④之四 暂停之中他器（非庭非章非审）→ 放', not _判(W('工具/席/大升级.js', 起=1), 停=有停)[0])
+    T('④之四 暂停之中他器（非庭非章非审）→ 放', not _判(W('工具/席/大升级.js', 起=1), 停=有停, 估缺=lambda 参, a: None)[0])
     T('④之五 暂停之许用 暂停令.许跑（1027 W75 实踩：工作流账 --开 销例外，其件进行中之 Workflow 仍许；⛔一例外两处消费）',
       '暂停令.许跑' in open(os.path.abspath(__file__), encoding='utf-8').read().split('def 自测')[0])
     # ⑤真接得上：段案、势、大审之册之读
@@ -623,6 +658,22 @@ def _自测之体():
         T('⑨⑧真料回放：派 412—484 之造章，前章之封证俱在（误拦 0·%s）' % (_回 or '✓'), _回 == [])
     except Exception as e:
         T('⑨甲之验之测崩：%s %s' % (type(e).__name__, e), False)
+    # ⑪〔X204·508〕非写书之 Workflow 开前须有估：无 W → 拦；W 有估 → 放；W 无估 → 拦；造章之包裹、剧情庭、大审 ⛔验估
+    _估 = lambda w: 12.0 if w == 'W950' else None
+    _无W = 估之缺({'script': "export const meta = {name: 'X195 屯灰之裁'}"}, {}, 估=_估)
+    _有W = 估之缺({'script': "export const meta = {name: 'W950 某审'}"}, {}, 估=_估)
+    _参W = 估之缺({'script': "export const meta = {name: '某审'}"}, {'W': 'W950'}, 估=_估)
+    _缺W = 估之缺({'script': "export const meta = {name: 'W951 某施'}"}, {}, 估=_估)
+    _包 = 估之缺({'script': "await workflow({scriptPath:'工具/席/造章.js', args:{章:9}})"}, {}, 估=_估)
+    T('⑪无估之拦：名无 W → 拦；W 有估（名或 args.W）→ 放；W 无估 → 拦；调造章之包裹 ⛔验',
+      bool(_无W) and _有W is None and _参W is None and bool(_缺W) and 'W951' in _缺W and _包 is None
+      and 判({'tool_name': 'Workflow', 'tool_input': {'script': "export const meta = {name: 'X195'}"}}, 造章之参=lambda 参, a: None,
+            估缺=lambda 参, a: '⛔无估')[0]
+      and not 判(PT, 上审=审至(410), 题文=题有, 估缺=lambda 参, a: '⛔无估')[0])
+    # ⑪之二 真回放：W924／X195／X200 三件之名（费账「估：无」）今俱拦
+    T('⑪之二 回放三件之名（W924 无件之估、X195、X200）→ 俱拦',
+      all(估之缺({'script': "export const meta = {name: '%s'}" % x}, {}, 估=lambda w: None) for x in
+          ('W924 一稿之路', 'X195 屯灰之裁（四裁四驳）', 'X200 屯灰之裁之施')))
     ok = sum(r)
     print('── 负测·段序之守（体）%d/%d %s ──' % (ok, len(r), '全通' if ok == len(r) else '未过'))
     globals()['_自测之数'] = (ok, len(r))
