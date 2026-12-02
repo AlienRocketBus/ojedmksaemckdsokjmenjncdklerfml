@@ -732,6 +732,29 @@ def 自测():
     return ok == 共
 
 
+def _败档(e):
+    """〔X205②·508 开章〕器格算不出时指其档：OSError 之 filename；否则沿 traceback 由内而外取诸帧之局部中实存之档路，
+    再附本器内最深一帧之行号与码（其码即读档之式）——败局⛔再只印 e 而不知何档。"""
+    import traceback
+    出 = []
+    fn = getattr(e, 'filename', None)
+    if fn:
+        出.append(str(fn))
+    tb, 帧 = e.__traceback__, []
+    while tb is not None:
+        帧.append(tb); tb = tb.tb_next
+    for t in reversed(帧):
+        for v in t.tb_frame.f_locals.values():
+            if isinstance(v, str) and len(v) < 400 and '\n' not in v and os.path.isfile(v) and v not in 出:
+                出.append(v)
+        if 出:
+            break
+    本 = [x for x in traceback.extract_tb(e.__traceback__) if os.path.basename(x.filename) == os.path.basename(__file__)]
+    if 本:
+        出.append('记落.py:%d %s' % (本[-1].lineno, (本[-1].line or '').strip()[:160]))
+    return '｜'.join(出) or '档不明'
+
+
 if __name__ == '__main__':
     a = sys.argv[1:]
     if a == ['--自测']:
@@ -742,7 +765,7 @@ if __name__ == '__main__':
         try:
             sys.exit(1 if 重填(int(a[0])) else 0)
         except Exception as e:
-            print('⛔ 记落·重填：器格算不出（%s）' % e); sys.exit(1)
+            print('⛔ 记落·重填：器格算不出（%s）——档：%s' % (e, _败档(e))); sys.exit(1)
     if a and a[0].isdigit() and a[1:] == ['--骨']:
         p = 骨(int(a[0]))
         print('✓ 回执之骨：%s（只以 Edit 填 ‹判›·X109）' % p if p else '· 回执之骨：已有回执或无前章回执，⛔立')
@@ -754,6 +777,6 @@ if __name__ == '__main__':
         try:
             红 = 落(N, 试=试)
         except Exception as e:
-            print('⛔ 记落：器格算不出（%s）' % e); sys.exit(1)
+            print('⛔ 记落：器格算不出（%s）——档：%s' % (e, _败档(e))); sys.exit(1)
         sys.exit(1 if 红 else 0)
     print(__doc__); sys.exit(2)
