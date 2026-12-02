@@ -42,6 +42,24 @@ CN = {'零': 0, '〇': 0, '一': 1, '二': 2, '三': 3, '四': 4,
       '五': 5, '六': 6, '七': 7, '八': 8, '九': 9}
 
 
+
+def 拒错之检(root=ROOT, 末=6):
+    """★1202 作者令「执行主义每次去执行的话，肯定要看一看有什么样的错误，坚决要防止第二次犯这种错误」：
+    开章即印方法坑账末 N 坑（名、状、守）与复踩之数——同错⛔二；全账 python3 工具/方法坑账.py --查。→ [行]"""
+    import json as _j
+    try:
+        d = _j.load(open(os.path.join(root, '设定', '方法坑账.json'), encoding='utf-8'))
+    except (OSError, ValueError):
+        return ['  ⛔拒错之检：设定/方法坑账.json 读不出——先治']
+    坑 = [x for x in (d if isinstance(d, list) else d.get('坑', [])) if x.get('状') != '已汰']
+    出 = ['  ── 拒错之检（犯过之错·本章⛔再犯；全账 python3 工具/方法坑账.py --查）──']
+    for x in 坑[-末:]:
+        守 = '、'.join(os.path.basename(g) for g in (x.get('守') or [])) or '无守'
+        出.append('    坑%s %s〔%s·守：%s〕' % (x.get('号'), str(x.get('名', ''))[:26], x.get('状', ''), 守))
+    复 = sum(len(x.get('复踩') or []) for x in 坑)
+    出.append('    共 %d 坑（复踩之记 %d）——涉本章者先排除再派' % (len(坑), 复))
+    return 出
+
 def _num(s):
     tot, cur = 0, 0
     for ch in s:
@@ -631,6 +649,7 @@ def 断(印=True):
             L.extend('  ' + x for x in 法用之守.开(下))
         except Exception as _e:
             L.append('  ⛔法用之守印不出（%s）——python3 工具/法用之守.py --开 %d' % (_e, 下))
+    L.extend(拒错之检())                           # ★1202 拒错主义（归执行）：每回开章先看犯过之错——近坑六条与其守，⛔再犯
     L.append('  ── 下一条命令（⛔逐条照抄，序不许换）──')
     L.append('  python3 工具/心跳.py --跳 %d' % 下)
     if not 卡在(下):
