@@ -958,7 +958,7 @@ def chk_day_gap():
     if '⛔' in out:
         return False, out.strip().split('\n')[-1][:120]
     import re as _r
-    m = _r.search(r'今差 (\d+)', out or '')
+    m = _r.search(r'今差 (-?\d+)', out or '')
     if not m:
         return False, '未见其数'
     return True, '新章无日差之变｜今差 %s（旧章之漂九处只报·见 日差哨.py）' % m.group(1)
