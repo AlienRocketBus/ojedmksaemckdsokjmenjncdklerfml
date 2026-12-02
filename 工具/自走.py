@@ -817,6 +817,25 @@ def 报():
     return 判
 
 
+def 日程之印(账=None):
+    """〔1202 坑72·拒错／执行主义〕已入日程而未行之件（工作流账 未始／进行、带依、非已汰）——默印恒出，⛔只藏於 --全：
+    答「之後做什么」、定下一步之前先见全日程（1202 总编辑答「大审之後」漏 W925—W928 之辙）。返回诸行。"""
+    import json as _j
+    if 账 is None:
+        try:
+            账 = _j.load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), '设定', '工作流账.json'), encoding='utf-8'))
+        except Exception as e:
+            return ['  ⛔日程读不出（工作流账.json）：%s' % e]
+    件 = 账['件'] if isinstance(账, dict) and '件' in 账 else 账
+    状 = {w.get('id'): w.get('状态') for w in 件}
+    行 = []
+    for w in 件:
+        if w.get('状态') in ('未始', '进行') and w.get('依') and not str(w.get('名', '')).startswith('〔'):
+            欠 = [d for d in w['依'] if 状.get(d) != '已成']
+            行.append('  %s %s%s' % (w['id'], str(w.get('名', ''))[:34], ('｜待 ' + '、'.join(欠)) if 欠 else '｜可开'))
+    return (['── 已入日程而未行 %d 件（执行主义·坑72：答「下一步」先看此表·全：python3 工具/工作流账.py）──' % len(行)] + 行) if 行 else []
+
+
 def 自测():
     R = []
     判, L = 断(印=False)
@@ -1177,6 +1196,12 @@ def 自测():
     _欠印 = 码[码.index("【判】欠。瑕疵总账之限"):][:200]
     R.append(('⑭卡死之印⛔含「报作者」（第一律·自决：换法自通、办毕报所为）；账限之欠印「延至 NNN」、⛔教无数之「延：<由>」',
               '报作者' not in 码 and '换法自通' in 码 and '延至 NNN' in _欠印 and '「延：<由>」' not in _欠印))
+    # 〔1202 坑72〕日程之印：未始带依者俱列、已汰（名首〔）⛔列、依未成者书「待」
+    _日 = 日程之印({'件': [{'id': 'W1', '状态': '已成', '名': '甲'}, {'id': 'W2', '状态': '未始', '名': '乙', '依': ['W1']},
+                         {'id': 'W3', '状态': '未始', '名': '丙', '依': ['W2']}, {'id': 'W4', '状态': '未始', '名': '〔汰〕丁', '依': ['W1']}]})
+    R.append(('坑72·日程之印：未始带依之件俱列（依成「可开」、未成「待」），已汰⛔列；默印恒出',
+              len(_日) == 3 and 'W2 乙｜可开' in _日[1] and 'W3 丙｜待 W2' in _日[2] and not any('W4' in x for x in _日)
+              and "print('\\n'.join(日程之印()))" in src))
     for 名, o in R:
         print(('  ✓ ' if o else '  ⛔ ') + 名)
     print('  自测 %d/%d%s' % (sum(1 for _, o in R if o), len(R), ' 全通' if all(o for _, o in R) else ' 未过'))
@@ -1205,6 +1230,7 @@ if __name__ == '__main__':
         print('── 前置诸哨之红 %d 条（全文：python3 工具/自走.py --全）──' % len(_红0))
         print('\n'.join('  ' + x for x in _红0[:12]) + ('\n  ……另 %d 条' % (len(_红0) - 12) if len(_红0) > 12 else ''))
     print('\n'.join(_尾0))
+    print('\n'.join(日程之印()))
     if _r0.returncode != 0 and _r0.stderr.strip():
         print('  ⛔自走自身之错：' + _r0.stderr.strip().splitlines()[-1][:200])
     sys.exit(0)
