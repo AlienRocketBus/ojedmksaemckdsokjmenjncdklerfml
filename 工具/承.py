@@ -706,6 +706,22 @@ def 须厚判(n):
         return None
 
 
+
+def 读误之止(n, 裁, root=None):
+    """★1202 作者令（509 读误四回未销·「永远的痛」之苗）：同章亲治读误已存 ≥2 版而再 --裁 --销 者，裁须写「去病根」或「重造」——
+    一回亲治不销即去病根（删致误之设计），再不销即毁而重造（照卡「## 重造之备」），⛔第三回字眼之修。→ 拦之印；可行即 ''。"""
+    import json as _j
+    p = os.path.join(root or ROOT, '版本', '第%d章' % n, '_台账.json')
+    try:
+        版 = _j.load(open(p, encoding='utf-8')).get('版本') or []
+    except (OSError, ValueError):
+        return ''
+    k = sum(1 for v in 版 if '亲治读误' in str(v.get('说明', '')))
+    if k >= 2 and not any(w in (裁 or '') for w in ('去病根', '重造')):
+        return ('⛔承 --销（读误之止·1202 作者令）：第%d章已亲治读误 %d 版而读误未销——⛔再修字眼；裁须写「去病根」（删致误之设计）'
+                '或「重造」（照开镜卡「## 重造之备」毁而重造）' % (n, k))
+    return ''
+
 def 造(n, 承, 旧=None, 重=None, 魂路=None, 再=False, 裁=None, 补=True, 界=0, 销=False):
     旧 = 旧 or {}
     a = {'章': n, '重': 重 or 旧.get('重'), '魂路': 魂路 or 旧.get('魂路')}
@@ -726,6 +742,9 @@ def 造(n, 承, 旧=None, 重=None, 魂路=None, 再=False, 裁=None, 补=True, 
     if 销:
         if not a.get('裁'):
             raise SystemExit('⛔承 --销：须同带 --裁（亲治读误之一句）——无裁而销，读误无人担')
+        止 = 读误之止(n, a['裁'])
+        if 止:
+            raise SystemExit(止)
         a['销'] = True                           # ★1112 X101①：补盲读已销 → 造章.js（N≥452）越 盲读·2／逻辑审·2，只跑记席
     旧承 = 旧.get('承') or {}
     合 = dict(旧承)
@@ -1124,6 +1143,16 @@ def 自测():
         except SystemExit:
             无裁拒 = True
         R.append(('⑪之二 X101①：--销 带 --裁 → args.销；无裁而销即拒；不带 --销 ⛔有 销', a销.get('销') is True and 无裁拒 and '销' not in a3))
+        import tempfile as _tf
+        with _tf.TemporaryDirectory() as _d:
+            os.makedirs(os.path.join(_d, '版本', '第9章'))
+            _p = os.path.join(_d, '版本', '第9章', '_台账.json')
+            json.dump({'版本': [{'说明': '总编辑亲治读误'}]}, open(_p, 'w', encoding='utf-8'))
+            _一 = 读误之止(9, '已亲治读误：a', _d)
+            json.dump({'版本': [{'说明': '总编辑亲治读误'}, {'说明': '总编辑亲治读误·二'}]}, open(_p, 'w', encoding='utf-8'))
+            _三 = 读误之止(9, '已亲治读误：c', _d)
+            _根 = 读误之止(9, '已去病根：c', _d)
+        R.append(('⑪之三 1202 读误之止：亲治一版再修照行；已二版而裁无「去病根／重造」即拦；写「去病根」照行', _一 == '' and _三.startswith('⛔') and _根 == ''))
         R.append(('⑬选已成 → ⛔补（补来之稿选不读，白耗一执笔）；选未成 → 补', '补' not in 造(9, {'选': {'ranking': []}}, 旧={'重': '中', '魂路': ['物证']})['承']
                   and 造(9, {}, 旧={'重': '中', '魂路': ['物证']})['承'].get('补') is True))
         旧稿 = f('稿七')
