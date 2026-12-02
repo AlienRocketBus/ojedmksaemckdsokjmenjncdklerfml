@@ -818,7 +818,7 @@ def 报():
 
 
 def 日程之印(账=None):
-    """〔1202 坑72·拒错／执行主义〕已入日程而未行之件（工作流账 未始／进行、带依、非已汰）——默印恒出，⛔只藏於 --全：
+    """〔1202 坑72·拒错／执行主义〕已入日程而未行之件（工作流账 未始／进行、带依或「日程」: true、非已汰）——默印恒出，⛔只藏於 --全：
     答「之後做什么」、定下一步之前先见全日程（1202 总编辑答「大审之後」漏 W925—W928 之辙）。返回诸行。"""
     import json as _j
     if 账 is None:
@@ -830,7 +830,7 @@ def 日程之印(账=None):
     状 = {w.get('id'): w.get('状态') for w in 件}
     行 = []
     for w in 件:
-        if w.get('状态') in ('未始', '进行') and w.get('依') and not str(w.get('名', '')).startswith('〔'):
+        if w.get('状态') in ('未始', '进行') and (w.get('依') or w.get('日程')) and not str(w.get('名', '')).startswith('〔'):
             欠 = [d for d in w['依'] if 状.get(d) != '已成']
             行.append('  %s %s%s' % (w['id'], str(w.get('名', ''))[:34], ('｜待 ' + '、'.join(欠)) if 欠 else '｜可开'))
     return (['── 已入日程而未行 %d 件（执行主义·坑72：答「下一步」先看此表·全：python3 工具/工作流账.py）──' % len(行)] + 行) if 行 else []
