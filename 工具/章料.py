@@ -500,6 +500,37 @@ def 照原之句(文, n, root=ROOT, 后=0):
     return 出, 缺
 
 
+
+到期原场之题 = '到期账之原场之日与数（坑69·1202：钉卡之前亲核——日、页、回、天之数照此原场，⛔照段案转抄）'
+_日式 = re.compile(r'今天是|第[零〇一二两三四五六七八九十百]+[天日页回]')
+
+
+def 到期之原场(n, root=ROOT, 限=40):
+    """★1202 坑69（509：PLOT-126B 只照段案之序、只引 126:385「第十八回」，三稿把进山第五天之数落到第九页之後）：
+    限本章之到期账（open）——其立账章与「其形」所引之章，凡带日／页／回／天之数之行逐行带号展出，供卡与执笔亲核。→ [行]"""
+    try:
+        d = json.loads(读(os.path.join(root, '设定', '到期账.json')) or '[]')
+    except ValueError:
+        return []
+    条们 = d if isinstance(d, list) else (d.get('条') or d.get('items') or [])
+    出 = []
+    for x in 条们:
+        if not isinstance(x, dict) or str(x.get('到期章')) != str(n) or x.get('状态') not in ('open', None):
+            continue
+        章们 = []
+        for k in [x.get('立账章')] + [int(m) for m in re.findall(r'(?<!\d)(\d{1,3}):\d', str(x.get('其形', '')))]:
+            if isinstance(k, int) and k < n and k not in 章们:
+                章们.append(k)
+        出.append('- **%s**（%s）' % (x.get('id'), x.get('事', '')))
+        for k in 章们:
+            f = 章档(k, root)
+            if not f:
+                continue
+            白 = open(f, encoding='utf-8').read().split('【本章亮点】')[0].split('\n')
+            行 = ['  %d:%d %s' % (k, i, _汉限(l.strip(), 80)) for i, l in enumerate(白, 1) if _日式.search(l)]
+            出.extend(行[:限])
+    return 出
+
 def 汇(n, root=ROOT, 出=None):
     d = os.path.join(root, '版本', '第%d章' % n)
     卡 = 读(os.path.join(d, '_开镜卡.md'))
@@ -527,6 +558,9 @@ def 汇(n, root=ROOT, 出=None):
     读数 = 读数之末(卡 + '\n' + 案行, n, root)
     if 读数:                                    # ★X169：读数之招之末报——入料首
         段.append(('⛔ 读数之末（卡、段案点到读数之招——全书白文之末报·X169）', '\n'.join(读数)))
+    到 = 到期之原场(n, root)
+    if 到:                                      # ★1202 坑69：到期账所系原场之日／页／回之数——入料首
+        段.append((到期原场之题, '\n'.join(到)))
     段.append(('开镜卡', 去器表(卡)))
     if 案行:
         # 〔1119 死规之审·gates1/prompts2/docs3〕标改：收处降为参考、⛔照抄段案之句为末句（426、430、468 末句即段案之钩逐字）；即刻生效（473—480 旧段案之「钩」由此标降为参考）
@@ -741,6 +775,17 @@ def 自测():
     共 += 1; ok += (len(_照) == 1 and '裁_20261106_赵阙之升华.md:202' in _照[0] and '他没问过你' in _照[0] and not _缺
                     and 照原之句('「无此句子啊」照原', 498)[1] and 照原之句('盖子照原样盖回', 498) == ([], [])
                     and 照原之句('「天下等不起。」照原（498:12）', 498) == ([], []))
+    import tempfile as _tf9                                   # ★1202 坑69：到期账之原场之日／页／回——open 之条展其立账章之日数行；closed 者⛔展
+    with _tf9.TemporaryDirectory() as _r:
+        os.makedirs(os.path.join(_r, '正文')); os.makedirs(os.path.join(_r, '设定'))
+        open(os.path.join(_r, '正文', '镇冢秘术_第一百二十六章_x.md'), 'w', encoding='utf-8').write('甲\n四天没有写。今天是第五天。\n乙\n她那边今天数的是第十八回。\n【本章亮点】\n今天是第九天')
+        json.dump([{'id': 'P-1', '事': 'x', '立账章': 126, '到期章': 509, '状态': 'open', '其形': '126:4'}], open(os.path.join(_r, '设定', '到期账.json'), 'w', encoding='utf-8'))
+        _开 = 到期之原场(509, _r)
+        json.dump([{'id': 'P-1', '立账章': 126, '到期章': 509, '状态': 'closed'}], open(os.path.join(_r, '设定', '到期账.json'), 'w', encoding='utf-8'))
+        _闭 = 到期之原场(509, _r)
+    共 += 1; ok += (any('126:2 ' in x for x in _开) and any('126:4 ' in x for x in _开) and not any('第九天' in x for x in _开) and _闭 == [])
+    if not (_开 and not _闭):
+        print('  ✗坑69 到期之原场：%r／%r' % (_开, _闭))
     print('章料·自测 %d/%d' % (ok, 共))
     return ok == 共
 
