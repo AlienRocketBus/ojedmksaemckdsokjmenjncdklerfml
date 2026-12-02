@@ -150,15 +150,17 @@ def 首令属(路, 诸id, n):
     return False
 
 
-def 收(n, 诸路, root=ROOT, 再=False, 界=None):
-    """诸 journal 依 mtime 升序扫；属第 n 章之 run（有执笔之果其 file 在 版本/第n章/）方收；後者覆前者。
+def 收(n, 诸路, root=ROOT, 再=False, 界=None, 末审=False):
+    """末审（X206·--销）：审取 journal 末一回之逻辑审（逻辑审·N 之最大 N·後者覆前者）——亲治而销者，其审须是回写後之末回，⛔第1回之旧硬崩。
+    诸 journal 依 mtime 升序扫；属第 n 章之 run（有执笔之果其 file 在 版本/第n章/）方收；後者覆前者。
     界（重造之时，缺则取 承_重造.json）以前之 journal 与稿档⛔收；盲读之壳⛔收；journal 无果之盘稿亦收。"""
     界 = 重造之时(n) if 界 is None else 界
     章目 = os.path.join(root, '版本', '第%d章' % n) + os.sep
     承 = {}
     稿 = {}
     来 = []
-    键们 = 键表 + ([(re.compile(r'^盲读·2$'), '盲'), (re.compile(r'^逻辑审·2(·补)?$'), '审')] if 再 else [])
+    键们 = 键表 + ([(re.compile(r'^盲读·2$'), '盲'), (re.compile(r'^逻辑审·2(·补)?$'), '审')] if 再 else []) \
+        + ([(re.compile(r'^逻辑审·\d+(·补)?$'), '审')] if 末审 else [])
     for 路 in sorted(诸路, key=lambda p: os.path.getmtime(p) if os.path.exists(p) else 0):
         try:
             if os.path.getmtime(路) < 界:
@@ -1163,6 +1165,14 @@ def 自测():
         R.append(('⑯通式拆键：稿以 draft 认章、选缺必填⛔收而其补收、合交空⛔收、盲收、审错键⛔收而 逻辑审·1·补 收；只 flaws 之查⛔作稿',
                   来8 == [j6] and [x['file'] for x in 承8.get('诸稿', [])] == [f11] and 承8.get('选', {}).get('why') == '由'
                   and '草' not in 承8 and 承8.get('盲') == 盲全 and 承8.get('审', {}).get('gate') == '闸'))
+        # ★1201 X206（503 逮）：--销 取末一回之审（逻辑审·2 hard 0）；常承仍取第1回
+        j6c = os.path.join(t, 'j6c.jsonl')
+        写(j6c, [json.loads(x) for x in open(j6, encoding='utf-8').read().splitlines()]
+           + [{'type': 'started', 'key': 'q', 'label': '逻辑审·1'}, {'type': 'result', 'key': 'q', 'result': {'audit': {'hard': ['崩'], 'soft': '', 'gate': '首', 'misread': True}}},
+              {'type': 'started', 'key': 'p', 'label': '逻辑审·2'}, {'type': 'result', 'key': 'p', 'result': {'audit': {'hard': [], 'soft': '', 'gate': '末', 'misread': True}}}])
+        R.append(('⑯之三 X206：--销 之承取末回之审（逻辑审·2·hard 0）、常承取第1回',
+                  收(411, [j6c], root=t, 界=0, 末审=True)[0].get('审', {}).get('gate') == '末'
+                  and 收(411, [j6c], root=t, 界=0)[0].get('审', {}).get('gate') == '首'))
         R.append(('⑯之二 N≤410 之果原样（拆⛔动旧章）；N≥411 只 flaws、交空、非对象俱作未交', 拆({'ranking': ['稿二']}, '选', False) == {'ranking': ['稿二']}
                   and 拆('ok', '回写', False) == 'ok' and 拆({}, '草', False) == {} and 收(9, [j1, j2], root=t, 界=0)[0].get('选') == {'ranking': ['稿二']}
                   and 拆({'flaws': '无'}, '选') is None and 拆({}, '草') is None and 拆('ok', '回写') is None
@@ -1378,7 +1388,7 @@ def main():
         print('稿：' + json.dumps(稿, ensure_ascii=False) if 稿 else '无稿：' + 由)
         return
     再 = '--再回写' in a
-    承, 来 = 收(n, glob.glob(诸journal之式), 再=再)
+    承, 来 = 收(n, glob.glob(诸journal之式), 再=再, 末审='--销' in a)
     if 再 and not (承.get('审') or {}).get('misread') and not (承.get('审') or {}).get('hard'):
         print('  ⚠ --再回写：所收之审无读误亦无硬崩——再回写无的，照常续（去 --再回写）即可')
     # ★1105 X82（419 逮：读误只余而再回写二回 $7.36、逐回只收一环）：N≥421 回写一回後只余读误（无硬崩）→ ⛔再回写，总编辑照 misread_fix 原字亲治一句、存版，`--裁` 续记
@@ -1430,5 +1440,13 @@ def main():
     print('  ✓ 写 %s 与 _承.js\n  ── 续之令 ──\n  Workflow({scriptPath:\'%s\'})' % (旧路, os.path.join(章目, '_承.js')))
 
 
+停三之释 = ('  ⓘ rc 3「交总编辑」＝本坐即责（X189·痛十二）：能裁即当场自裁（--一稿／--二稿／--因 席 断／亲治）续；'
+           '确不能裁即书案於 设定/交接_续跑.md 首节（「N 停於X：<案>」）而止——⛔问作者、⛔列选项、⛔候许（总编辑由巡接之）')
+
 if __name__ == '__main__':
-    main()
+    try:
+        main()
+    except SystemExit as e:
+        if e.code == 3:
+            print(停三之释)
+        raise

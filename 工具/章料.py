@@ -468,6 +468,38 @@ def 读数之末(文, n, root=ROOT, 回=40, 窗=20, 列=4):
         出.append('  ⛔ 末报 %d:%d「%s」——本章所报之数须自此按其率（段案之时）推下，⛔凭卡、段案之数；卡之数与末报不接者先正卡' % (k, i, z))
     return 出
 
+def 照原之句(文, n, root=ROOT, 后=0):
+    """★1201 X177（498 段案「「天下等不起。」其後三句照原」而原句在 设定/裁_*.md、料零收——二稿输骨）：
+    卡、段案之「照原／照裁」前 60 字内之「引句」而近处无 章:行 者，自 设定/裁_*.md 取其行（先取行首为本章号者；裁档一段一行）并後 后 行。
+    → (出[], 缺[])：出入料；缺（有照原而无引句、或裁档零见其句）造式验 --料 红。"""
+    出, 缺 = [], []
+    裁们 = []
+    for f in sorted(glob.glob(os.path.join(root, '设定', '裁_*.md'))):
+        try:
+            裁们.append((os.path.relpath(f, root), open(f, encoding='utf-8').read().split('\n')))
+        except OSError:
+            pass
+    for m in re.finditer(r'照(原|裁)(?!样|处|位|地)', 文 or ''):
+        前 = 文[max(0, m.start() - 60):m.start()]
+        近 = 文[max(0, m.start() - 60):m.end() + 20]
+        if re.search(r'\d{3}[:：]\d', 近):
+            continue
+        引 = re.findall(r'「([^」]{2,40})」', 前)
+        if not 引:
+            continue                         # 照原之泛语（「照原样」等）而无引句 ⛔究
+        句 = 引[-1].rstrip('。！？…')
+        中 = [(f, i) for f, ls in 裁们 for i, l in enumerate(ls) if 句 in l]
+        首 = [(f, i) for f, i in 中 if re.match(r'\s*%d(?!\d)' % n, dict(裁们)[f][i])]
+        取 = (首 or 中)[:2]
+        if not 取:
+            缺.append('「%s」%s——裁档零见其句，段案点作 章:行 或 裁档:行' % (句, m.group(0)))
+            continue
+        for f, i in 取:
+            ls = dict(裁们)[f]
+            出.append('〔%s 之原·%s:%d—%d〕\n%s' % (句, f, i + 1, min(len(ls), i + 1 + 后), '\n'.join(ls[i:i + 1 + 后]).strip()))
+    return 出, 缺
+
+
 def 汇(n, root=ROOT, 出=None):
     d = os.path.join(root, '版本', '第%d章' % n)
     卡 = 读(os.path.join(d, '_开镜卡.md'))
@@ -508,6 +540,9 @@ def 汇(n, root=ROOT, 出=None):
             pass
     if 预:
         段.append(('总编辑预令', 预))
+    照, 照缺 = 照原之句(卡 + '\n' + 案行, n, root)
+    if 照 or 照缺:                              # ★1201 X177：「照原／照裁」所指之裁档原句入料
+        段.append(('照原、照裁所指之原句（裁档逐字·写时照此）', '\n\n'.join(照 + ['⛔ 缺：' + x for x in 照缺])))
     引 = 引之原句(卡 + '\n' + 案行 + '\n' + 预, root, 略章={k for k in (n - 1, n - 2) if 章档(k, root)})
     if 引:
         段.append(('开镜卡、段案所引之原句（章:行 逐一展开——写已定之细只照此，⛔凭章号猜）', '\n'.join(引)))
@@ -702,6 +737,10 @@ def 自测():
         print('  ✗真册之钉崩：%s %s' % (type(e).__name__, e)); 共 += 1
     # ★X135（1124）：段案言计数（一夜醒了三回）即汇同线前二章之醒——回放 480 须见 478:131；无计数之字⛔汇
     共 += 1; ok += (not 章档(478)) or (any(x.startswith('- 478:131 ') for x in 计数之对('一夜醒了三回', 480, ROOT)) and 计数之对('钢尺插泉边', 480, ROOT) == [])
+    _照, _缺 = 照原之句(段案行(498), 498)                 # ★1201 X177：498 回放——「天下等不起」照原取 裁_20261106_赵阙之升华:202
+    共 += 1; ok += (len(_照) == 1 and '裁_20261106_赵阙之升华.md:202' in _照[0] and '他没问过你' in _照[0] and not _缺
+                    and 照原之句('「无此句子啊」照原', 498)[1] and 照原之句('盖子照原样盖回', 498) == ([], [])
+                    and 照原之句('「天下等不起。」照原（498:12）', 498) == ([], []))
     print('章料·自测 %d/%d' % (ok, 共))
     return ok == 共
 

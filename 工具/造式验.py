@@ -626,7 +626,32 @@ def 料全(n, root=ROOT):
             坏 += 料之引禁(s[1], 段案之禁字(n, root), 段案之免(n, root))
     if n >= 钉起:                              # ★1126 X158／X159（489 悬线二笔、490 裁「像」钉於本章而卡零列——五六稿零兑）
         坏 += 料之钉(卡, 钉之条(n, root))
+    if n >= 镜起:                              # ★1201 X177：卡、段案「照原／照裁」之引句裁档零见 → 红（料无原句，执笔凭记忆输骨）
+        import 章料
+        坏 += ['照原之句缺：' + x for x in 章料.照原之句(卡 + '\n' + 章料.段案行(n, root), n, root)[1]]
+    if n >= 镜起:                              # ★1201 X190（501 盲读「他是谁、在哪」）：同线前章盲读不识其镜 → ⚠只报
+        示 = 镜不识(n, root)
+        if 示:
+            print('  ⚠镜不识（只报·X190）：' + 示)
     return 坏
+
+
+镜起 = 506
+
+
+def 镜不识(n, root=ROOT):
+    """→ 同线前章之盲读「读不懂处」问及其镜之人／地（是谁、在哪、谁的手、什么关系）之示；无即 ''。"""
+    for k in 同线前章(n, 1, root):
+        p = os.path.join(root, '版本', '第%d章' % k, '_轮记.md')
+        try:
+            t = open(p, encoding='utf-8').read()
+        except OSError:
+            return ''
+        m = re.search(r'读不懂处[：:「]?(.{0,600})', t, re.S)
+        if m and re.search(r'是谁|在哪|谁的|什么关系|哪儿', m.group(1)):
+            return ('同线前章 %d 盲读不识其镜（%s…）——本章首三行内须一可感之锚（物、地、身之一样·⛔名⛔年数），执笔令照之'
+                    % (k, re.sub(r'\s+', ' ', m.group(1))[:40]))
+    return ''
 
 
 钉起 = 494
@@ -741,6 +766,19 @@ def 料之须厚(n, 须, 须语, 节文):
     if 须 is None:
         return [须语.lstrip('★')]
     return []
+
+
+def 自测_镜():
+    import tempfile
+    t = tempfile.mkdtemp()
+    os.makedirs(os.path.join(t, '设定'))
+    open(os.path.join(t, '设定', '02_余章之势_总纲.md'), 'w', encoding='utf-8').write('| 9 | 暗·1 | x |\n| 10 | 主·1 | x |\n| 11 | 暗·1 | x |\n')
+    os.makedirs(os.path.join(t, '版本', '第9章'))
+    p = os.path.join(t, '版本', '第9章', '_轮记.md')
+    open(p, 'w', encoding='utf-8').write('## 造式·盲读\n- 读不懂处：1）「他」是谁、在哪儿\n')
+    a = '同线前章 9' in 镜不识(11, t)
+    open(p, 'w', encoding='utf-8').write('## 造式·盲读\n- 读不懂处：全懂\n')
+    return a and 镜不识(11, t) == ''
 
 
 def 自测():
@@ -1004,6 +1042,7 @@ def 自测():
     共 += 1; ok += ([x[0] for x in _条] == ['475板子上那只拇指之主'] and 钉之条_纯(490, _悬, {'裁_甲': '一行\n「像」→490\n'})[-1][0] == '裁_甲:2'
                    and len(料之钉('## 问八\n- 无', _条)) == 1 and 料之钉('## 钉本章之账\n- 475板子上那只拇指之主｜改挂 499', _条) == []
                    and len(料之钉('- 475板子上那只拇指之主（只提名不落）', _条)) == 1 and 钉起 == 494)
+    共 += 1; ok += 自测_镜()              # ★1201 X190 镜不识
     print('造式验·自测 %d/%d' % (ok, 共))
     return ok == 共
 
