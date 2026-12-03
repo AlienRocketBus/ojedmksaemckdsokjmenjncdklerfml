@@ -12,6 +12,7 @@ def 净文(t):
     行 = 读料.净(t or '')
     n = sum(map(len, 行))
     if n > 切首.上:
+        print('  ⚠ 截：%d 字 > %d（其尾被截）' % (n, 切首.上))
         行 = 切首.切(行); n = sum(map(len, 行))
     return '\n'.join(行), n
 def 验骨单(sh):
@@ -42,34 +43,37 @@ def 组(擂):
         if '第一章' in t[:20] or '《' in t[:10]: 坏.append('骨·%s 带章题' % 名)
         坏 += ['骨·%s %s' % (名, e) for e in 验骨单(x.get('sheet'))]
         骨[名], 骨单[名] = t, (x.get('sheet') or '')
-    对 = {}
+    对, 对单 = {}, {}
     for 名 in ('一', '四'):
-        t, n = 净文(((擂.get('对') or {}).get(名) or {}).get('text'))
+        x = ((擂.get('对') or {}).get(名) or {})
+        t, n = 净文(x.get('text'))
         if not (切首.下 <= n <= 切首.上): 坏.append('对·%s 长 %d' % (名, n))
-        对[名] = t
-    return 坏, 基准, 骨, 骨单, 对
+        坏 += ['对·%s %s' % (名, e) for e in 验骨单(x.get('sheet'))]
+        对[名], 对单[名] = t, (x.get('sheet') or '')
+    return 坏, 基准, 骨, 骨单, 对, 对单
 def 自测():
     好单 = '\n'.join('第%d章：某事；钩：某钩' % n for n in range(1, 31))
     文 = '甲' * 2000
-    擂 = {'基准': [{'title': 't', 'text': 文}] * 4, '骨': {n: {'法': 'f', 'sheet': 好单, 'text': 文, 'tail_class': '同构'} for n in 骨名}, '对': {'一': {'text': 文}, '四': {'text': 文}}}
-    坏, 基, 骨, 单, 对 = 组(擂); assert not 坏 and len(基) == 4 and len(骨) == 7 and len(对) == 2, 坏
+    擂 = {'基准': [{'title': 't', 'text': 文}] * 4, '骨': {n: {'法': 'f', 'sheet': 好单, 'text': 文, 'tail_class': '同构'} for n in 骨名}, '对': {'一': {'text': 文, 'sheet': 好单}, '四': {'text': 文, 'sheet': 好单}}}
+    坏, 基, 骨, 单, 对, 对单 = 组(擂); assert not 坏 and len(基) == 4 and len(骨) == 7 and len(对) == 2 and len(对单) == 2, 坏
     擂['骨']['三'] = {'法': 'f'}
     坏, *_ = 组(擂); assert any('骨·三' in e for e in 坏), 坏
+    擂['对']['一'] = {'text': 文}; 坏, *_ = 组(擂); assert any('对·一 骨单' in e for e in 坏), 坏
     擂['对']['四'] = {}; 坏, *_ = 组(擂); assert any('对·四' in e for e in 坏), 坏
     A = {'样': {'乙修': 'x'}, '基准': 基, '骨': 骨, '骨单': dict(单, 原='y')}
     s = json.dumps(A, ensure_ascii=False); assert '"title"' not in s and '"法"' not in s
-    print('组料·自测 4/4（全则过、缺骨即坏、缺对即坏、ARGS ⛔带 title／法）')
+    print('组料·自测 5/5（全则过、缺骨即坏、对缺骨单即坏、缺对即坏、ARGS ⛔带 title／法）')
 if __name__ == '__main__':
     if sys.argv[1:] == ['--自测']:
         自测(); sys.exit()
     擂 = json.load(open(sys.argv[1], encoding='utf-8'))
     擂 = 擂.get('result', 擂)
-    坏, 基准, 骨, 骨单, 对 = 组(擂)
+    坏, 基准, 骨, 骨单, 对, 对单 = 组(擂)
     if 坏:
         print('✗ 组料不全——以 resumeFromRunId 补跑其席：'); [print('  -', e) for e in 坏]; sys.exit(1)
     骨单['原'] = 原骨单()
     样 = json.load(open(os.path.join(根, '首样.json'), encoding='utf-8'))
-    A = {'样': 样, '基准': 基准, '骨': 骨, '对': 对, '骨单': 骨单}
+    A = {'样': 样, '基准': 基准, '骨': 骨, '对': 对, '对单': 对单, '骨单': 骨单}
     t = open(os.path.join(根, '摞.js'), encoding='utf-8').read().replace('/*ARGS*/', 'const A = ' + json.dumps(A, ensure_ascii=False))
     open(sys.argv[2], 'w', encoding='utf-8').write(t)
     json.dump({n: {k: (擂['骨'][n] or {}).get(k) for k in ('法', '轴', 'tail_class', 'affected')} for n in 骨名}, open(os.path.join(根, '骨之旁.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)

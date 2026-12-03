@@ -4,7 +4,7 @@ export const meta = {
   phases: [{ title: '校' }, { title: 'R0' }, { title: '骨单' }, { title: '模型对' }],
 }
 /*ARGS*/
-// A = {样: {乙修, A1, 原稿, 平铺}, 基准: [文×4], 骨: {一..七: 文（Fable）}, 对: {一, 四: 文（Opus 同令同料）}, 骨单: {一..七, 原: 单}}
+// A = {样: {乙修, A1, 原稿, 平铺}, 基准: [文×4], 骨: {一..七: 文（Fable）}, 对: {一, 四: 文（Opus 同令同料）}, 对单: {一, 四: 骨单}, 骨单: {一..七, 原: 单}}
 const 型 = [
   ['老读者', '读了十多年盗墓与民俗悬疑网文的老读者，挑剔、没耐心'],
   ['追更者', '每天在手机上追更网文的读者，图爽、图钩子'],
@@ -34,9 +34,9 @@ ${篇.map((t, i) => `〈${号[i]}〉\n${t}`).join('\n\n')}
 规矩：⛔调用任何工具——只读上面之文，读毕直接交结构化之答。rank：从最会追到第30章到最不会，排出四本（⛔重复）；drop_at：其余三部你各会在第几章弃；why：第一名凭哪几处胜你（剧情之连贯、紧凑、钩）。只交产出。`
 const 文之 = n => n.startsWith('基') ? A.基准[+n.slice(1)] : n.startsWith('骨') ? A.骨[n.slice(1)] : n.startsWith('对') ? A.对[n.slice(1)] : A.样[n]
 const 转之 = (名们, k) => 名们.map((_, i) => 名们[(i + k) % 名们.length])
-const 读页 = (名们, k, 型k, label, phase) => {
+const 读页 = (名们, k, 型k, label, phase, model) => {
   const 转 = 转之(名们, k)
-  return agent(页令(转.map(文之), 型[型k][1]), {label, phase, schema: S(5)})
+  return agent(页令(转.map(文之), 型[型k][1]), {label, phase, schema: S(5), ...(model ? {model} : {})})
     .then(r => r && ({...r, 名们: 转, 序: r.rank.map(h => 转[号.indexOf(h)]), _label: label}))
 }
 async function 先一後众(诸) { const 首 = await 诸[0](); return [首, ...(await parallel(诸.slice(1)))] }
@@ -71,8 +71,18 @@ const 骨单P = parallel(Array.from({length: 24}, (_, s) => () => {
     .then(r => r && ({...r, 名们: 转, 序: r.rank.map(h => 转[号.indexOf(h)]), _label: label}))
 }))
 phase('模型对')
-// Fable（骨一、骨四）对 Opus（对一、对四）：同令同料、只换模型；二十四席，位置与型轮转
-const 对P = parallel(Array.from({length: 24}, (_, k) => () =>
-  读页(['骨一', '对一', '骨四', '对四', '乙修'], k % 5, (k + Math.floor(k / 5)) % 6, `对·${k + 1}·${型[(k + Math.floor(k / 5)) % 6][0]}`, '模型对')))
-const [R0, 骨单, 模型对] = await Promise.all([R0P, 骨单P, 对P])
-return {校, 门0, R0, 骨单, 模型对}
+// Fable（骨一、骨四）对 Opus（对一、对四）：同令同料同 effort、只换模型。二十四席：前半 Fable 稿居前之序、後半 Opus 稿居前之序，孪生⛔相邻（循环距二）；
+// 读者一半 Fable、一半 Opus（抵自好之偏），与序之半交叉均布；另十二席比四份骨单（造骨之比）
+const 对P = parallel(Array.from({length: 24}, (_, k) => () => {
+  const 序 = k < 12 ? ['骨一', '骨四', '乙修', '对一', '对四'] : ['对一', '对四', '乙修', '骨一', '骨四']
+  const 读模 = k % 2 ? 'fable' : 'opus', 型k = (k + Math.floor(k / 6)) % 6
+  return 读页(序, k % 5, 型k, `对·${k + 1}·${读模}·${型[型k][0]}`, '模型对', 读模)
+}))
+const 对单P = parallel(Array.from({length: 12}, (_, s) => () => {
+  const 四 = s < 6 ? ['骨一', '骨四', '对一', '对四'] : ['对一', '对四', '骨一', '骨四']
+  const 转 = 转之(四, s % 4), label = `对单·${s + 1}·${型[s % 6][0]}`
+  return agent(单令(转.map(n => n.startsWith('骨') ? A.骨单[n.slice(1)] : A.对单[n.slice(1)]), 型[s % 6][1]), {label, phase: '模型对', schema: S(4)})
+    .then(r => r && ({...r, 名们: 转, 序: r.rank.map(h => 转[号.indexOf(h)]), _label: label}))
+}))
+const [R0, 骨单, 模型对, 对单] = await Promise.all([R0P, 骨单P, 对P, 对单P])
+return {校, 门0, R0, 骨单, 模型对, 对单}

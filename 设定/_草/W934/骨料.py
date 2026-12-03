@@ -23,10 +23,14 @@ def 造():
           '## 原第4—30章之一句之要（书脑）', 组.原骨单(), '## 读者之声之数', 读('设定/_草/W934/读者之声_数.md')]
     for 轴, 加 in (('重造', []), ('守', ['## 约单写席本（後文已定之事之参：可改，改则书於骨单之「设定之改」）', 读('设定/_草/W932/约_第1-3章_写席本.md')])):
         t = '# W934 骨料·%s\n' % 轴 + '\n\n'.join(共 + 加)
+        t = '\n'.join(p for l in t.split('\n') for p in 切.折(l))
         open(os.path.join(根, '骨料_%s.md' % 轴), 'w', encoding='utf-8').write(t)
         print('骨料_%s.md %d 字·最长行 %d' % (轴, len(t), max(map(len, t.split('\n')))))
 def 自测():
     t = 正文(1); assert t.startswith('### 原第1章') and len(t) > 3000
-    print('骨料·自测 1/1（原第1章可取）')
+    for 轴 in ('重造', '守'):
+        f = os.path.join(根, '骨料_%s.md' % 轴)
+        if os.path.exists(f): assert max(map(len, open(f, encoding='utf-8').read().split('\n'))) <= 1500, 轴
+    print('骨料·自测 2/2（原第1章可取、既出之料最长行 ≤1500）')
 if __name__ == '__main__':
     自测() if sys.argv[1:] == ['--自测'] else 造()

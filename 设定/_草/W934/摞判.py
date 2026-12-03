@@ -50,11 +50,20 @@ def 晋级(有, 主='乙修', 前=4):
         入 += [n for n in 合[前:] if d[合[前 - 1]]['Borda'] - d[n]['Borda'] < se]
     return 入, d
 def 模型之判(有):
-    # 判据9：Fable（骨一、骨四）对 Opus（对一、对四）之配对，合 48 对；≥29（>60%）→ W935 执笔用 Fable；否则 Opus（同效择省）
-    胜 = 共 = 0
-    for a, b in (('骨一', '对一'), ('骨四', '对四')):
-        w, m = 配对(有, a, b); 胜 += w; 共 += m
-    return 胜, 共, ('Fable' if 共 >= 40 and 胜 * 48 >= 29 * 共 else 'Opus')
+    # 判据9：Fable（骨一、骨四）对 Opus（对一、对四）。须俱合：合计 ≥29/48（有效 ≥40）；二骨各自 Fable 胜率 >0.5；
+    # 读者之二半（Fable 读／Opus 读）各自 >0.5；先读之二半（Fable 稿居前／Opus 稿居前）各自 >0.5——否则「未分」，W935 执笔照 Opus（书「Fable 未证劣」）
+    def 率(sub):
+        w = m = 0
+        for a, b in (('骨一', '对一'), ('骨四', '对四')):
+            x, y = 配对(sub, a, b); w += x; m += y
+        return w, m
+    胜, 共 = 率(有)
+    分 = {'骨一': 配对(有, '骨一', '对一'), '骨四': 配对(有, '骨四', '对四'),
+          'Fable读': 率([r for r in 有 if '·fable·' in r.get('_label', '')]), 'Opus读': 率([r for r in 有 if '·opus·' in r.get('_label', '')]),
+          'F稿前': 率([r for r in 有 if r['名们'].index('骨一') < r['名们'].index('对一')] if 有 and '名们' in 有[0] else []),
+          'O稿前': 率([r for r in 有 if r['名们'].index('骨一') > r['名们'].index('对一')] if 有 and '名们' in 有[0] else [])}
+    合 = 共 >= 40 and 胜 * 48 >= 29 * 共 and all(m and w / m > 0.5 for k, (w, m) in 分.items() if m)
+    return 胜, 共, ('Fable' if 合 else ('未分' if 胜 * 2 >= 共 else 'Opus')), 分
 def 费审之废(run):
     o = subprocess.run([sys.executable, '工具/费审.py', run], cwd=仓, capture_output=True, text=True).stdout
     废 = set()
@@ -76,8 +85,11 @@ def 自测():
     assert SE(好, '乙修') == SE(好, '乙修')                              # 种子定
     单 = [席(['一', '原', '二', '三']) for _ in range(12)]
     入单, _ = 晋级(单, 主='原', 前=1); assert 入单 == ['一'], 入单
-    对 = [席(['骨一', '对一', '骨四', '对四', '乙修']) for _ in range(24)]
-    assert 模型之判(对)[2] == 'Fable' and 模型之判([席(['对一', '骨一', '对四', '骨四', '乙修']) for _ in range(24)])[2] == 'Opus'
+    def 对席(序, l): return {'序': 序, '_label': l, '名们': 序}
+    好对 = [对席(['骨一', '骨四', '乙修', '对一', '对四'], '对·%d·%s·x' % (k, ('opus', 'fable')[k % 2])) for k in range(24)]
+    assert 模型之判(好对)[2] == 'Fable'
+    偏 = [对席(['骨一', '骨四', '乙修', '对一', '对四'] if k < 12 else ['对一', '对四', '乙修', '骨一', '骨四'], '对·%d·opus·x' % k) for k in range(24)]
+    assert 模型之判(偏)[2] != 'Fable'                                      # 全随先读者胜：先读之二半不俱 >0.5 ⇒ ⛔判 Fable
     print('摞判·自测 7/7（模型对之判、门0 过与不过、rank 重者剔、严格 >0.5、并 0.5 ⛔过、SE 种子定、骨单之支）')
 def 印(名, d, 有, 主):
     for n, v in sorted(d.items(), key=lambda kv: -kv[1]['Borda']):
@@ -115,8 +127,13 @@ if __name__ == '__main__':
     print('⇒ 晋级（入 W935·R1）：%s' % ('、'.join(并) if 并 else '无——七骨俱⛔胜擂主（判据5）'))
     有对, 弃对 = 剔(果.get('模型对'), 废)
     if 有对:
-        胜, 共, 择 = 模型之判(有对)
-        print('── 模型对（剔 %d）：Fable 胜 %d/%d 对 ⇒ W935 执笔用 %s（判据9）' % (len(弃对), 胜, 共, 择)); 印('', 计(有对), 有对, '乙修')
+        胜, 共, 择, 分 = 模型之判(有对)
+        print('── 模型对（剔 %d）：Fable 胜 %d/%d 对 ⇒ %s（判据9）' % (len(弃对), 胜, 共, {'Fable': 'W935 执笔用 Fable', 'Opus': 'W935 执笔用 Opus', '未分': '未分——W935 执笔照 Opus（Fable 未证劣）'}[择]))
+        print('  分：%s' % {k: '%d/%d' % v for k, v in 分.items()}); 印('', 计(有对), 有对, '乙修')
+        有单对, _ = 剔(果.get('对单'), 废)
+        if 有单对:
+            w = sum(配对(有单对, a, b)[0] for a, b in (('骨一', '对一'), ('骨四', '对四'))); m = sum(配对(有单对, a, b)[1] for a, b in (('骨一', '对一'), ('骨四', '对四')))
+            print('  造骨之比（对单·十二席）：Fable 骨单胜 %d/%d' % (w, m))
     for n in 并:
         x = 旁.get(n.lstrip('骨'), {})
         print('  %s：轴 %s·tail %s·受动 %s' % (n, x.get('轴'), x.get('tail_class'), (x.get('affected') or '')[:80]))
