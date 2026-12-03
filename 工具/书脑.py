@@ -765,7 +765,7 @@ def 约(起, 止=None, root=ROOT, 至多=40):
     项(1)
     首 = 首现表(root)
     後 = sorted([(w, c, l, 源) for w, (c, l, 源) in 首.items() if c > 止], key=lambda x: (x[1], x[0]))
-    print('    （甲）专名首现於 >%d 之章（⛔在本段用）：%d' % (止, len(後)))
+    print('    （甲）专名首现於 >%d 之章（只供参照·1203 已废其锁、⛔为禁）：%d' % (止, len(後)))
     列(後, lambda x: '「%s」首现 %d:%d（%s）' % x)
     自 = 後揭自陈(止, root)
     print('    （乙）>%d 之章叙者自陈「至某时方……」：%d' % (止, len(自)))
@@ -845,7 +845,7 @@ def 新词之验(稿, 起, 止=None, root=ROOT):
     诸词 = list(首)
     独 = sorted({称 for _, _, 称, _ in 称谓之独(root) if 称})
     出 = []
-    式们 = [(w, _词式(w, 诸词)) for w, (c, _, _) in 首.items() if c > 止]
+    式们 = []   # 1203：甲·後揭之词已废（二稿总裁·裁_1203_永禁词之废）——一稿之首现⛔锁二稿之揭；揭示之阶以 W939 新纲为准
     for i, x in enumerate(L):
         for w, 式 in 式们:
             if w in x and 式.search(x):
@@ -915,10 +915,10 @@ def 自测():
     乙修 = 新词之验(os.path.join(稿, '乙_三_修.md'), 1, 3)
     丙修 = 新词之验(os.path.join(稿, '丙_二_修.md'), 1, 3)
     甲修 = 新词之验(os.path.join(稿, '甲_二_修.md'), 1, 3)
-    一 = any(k.startswith('甲') and '「柏冢」' in z for k, i, x, z in 乙) and any(k.startswith('甲') and '「衍娃」' in z and 15 <= i <= 17 for k, i, x, z in 乙修)
+    一 = not any(k.startswith('甲') for r in (乙, 乙修) for k, i, x, z in r)   # 1203：甲·後揭之锁已废——⛔再报
     二 = any(k.startswith('丁') and '塬上' in z for k, i, x, z in 乙修)
     三 = all(any(k.startswith('丙') and '腊月' in x for k, i, x, z in r) for r in (丙修, 甲修))
-    R.append(('⑨负测（W930 被否三病 %d/3）：乙_三 柏冢＋乙_三_修:15—17 婶子口之「衍娃」（按词界）｜乙_三_修「就在这道塬上」｜丙_二_修、甲_二_修 之腊月' % (一 + 二 + 三), 一 and 二 and 三))
+    R.append(('⑨负测（W930 被否诸病 %d/3·甲之锁 1203 已废、⛔报）｜乙_三_修「就在这道塬上」｜丙_二_修、甲_二_修 之腊月' % (一 + 二 + 三), 一 and 二 and 三))
     原 = 新词之验(正文档(1), 1, 1)
     R.append(('⑩正对照：原第1章 新词 1 无後揭之词、无殁之月、无近距（独称「衍娃子」须核者许列）',
               not any(k[0] in '甲丙丁' for k, *_ in 原) and all('衍娃子' in z for k, i, x, z in 原)))
