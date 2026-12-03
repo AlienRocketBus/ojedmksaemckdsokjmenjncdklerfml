@@ -1,6 +1,6 @@
 export const meta = {
   name: 'W932-R1',
-  description: 'W932 段一·R1 同批之读：A1 与 乙修 各十二席读第1—3章、各十二席单读第1章、两稿互比十四席（先一後众·走缓存）',
+  description: 'W932 段一·R1 同批之读：A1 与 候（乙修／乙′／B′稿·烤时定）各十二席读第1—3章、各十二席单读第1章、两稿互比十四席（先一後众·走缓存）',
   phases: [{ title: '读' }, { title: '单' }, { title: '比' }],
 }
 /*ARGS*/
@@ -51,15 +51,15 @@ async function 组(诸, 首先) {
   return [首, ...余]
 }
 const 十二 = [...型, ...型].map(([lab, per], k) => [lab + '·' + (k < 6 ? 1 : 2), per])
-const 读组 = (名, pages, 单, phase) => 组(十二.map(([lab, per]) => () => agent(读令(pages, per, 单), {label: `${phase}·${名}·${lab}`, phase, schema: 读S})))
+const 读组 = (名, pages, 单, phase) => 组(十二.map(([lab, per]) => () => agent(读令(pages, per, 单), {label: `${phase}·${名}·${lab}`, phase, schema: 读S}).then(r => r && ({...r, _label: `${phase}·${名}·${lab}`}))))
 const 比组 = (A先) => 组(比型.map(([lab, per]) => () => {
-  const [一, 二] = A先 ? [A.页.A1, A.页.乙修] : [A.页.乙修, A.页.A1]
-  return agent(比令(一, 二, per), {label: `比·${lab}·${A先 ? 'A先' : '乙先'}`, phase: '比', schema: 比S})
-    .then(r => r && ({...r, A先, 乙胜: (r.pick === '本一') !== A先}))
+  const [一, 二] = A先 ? [A.页.A1, A.页.候] : [A.页.候, A.页.A1]
+  return agent(比令(一, 二, per), {label: `比·${lab}·${A先 ? 'A先' : '候先'}`, phase: '比', schema: 比S})
+    .then(r => r && ({...r, A先, 候胜: (r.pick === '本一') !== A先, _label: `比·${lab}·${A先 ? 'A先' : '候先'}`}))
 }))
 const [rA, rB, sA, sB, cA, cB] = await Promise.all([
-  读组('A1', A.页.A1, null, '读'), 读组('乙修', A.页.乙修, null, '读'),
-  读组('A1', A.单.A1, A.单字.A1, '单'), 读组('乙修', A.单.乙修, A.单字.乙修, '单'),
+  读组('A1', A.页.A1, null, '读'), 读组(A.候名, A.页.候, null, '读'),
+  读组('A1', A.单.A1, A.单字.A1, '单'), 读组(A.候名, A.单.候, A.单字.候, '单'),
   比组(true), 比组(false),
 ])
-return {读: {A1: rA, 乙修: rB}, 单: {A1: sA, 乙修: sB}, 比: [...cA, ...cB]}
+return {候名: A.候名, 读: {A1: rA, 候: rB}, 单: {A1: sA, 候: sB}, 比: [...cA, ...cB]}
