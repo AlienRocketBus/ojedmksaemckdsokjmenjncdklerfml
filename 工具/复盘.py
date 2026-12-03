@@ -230,7 +230,8 @@ def 验(root=ROOT):
     进化诸 = {}
     try:
         import 方法坑账 as 坑账
-        有号 = {坑账.圈(k['号']) for k in 坑账.读(root)['坑']}
+        _账 = 坑账.读(root)
+        有号 = {坑账.圈(k['号']) for k in _账['坑']} | {坑账.圈(n) for n in _账.get('删号', [])}   # 〔1203〕作者令删之坑：旧复盘之引照认
     except Exception:
         有号 = None
     for f in sorted(glob.glob(os.path.join(root, '设定', '复盘', '*.md'))):
