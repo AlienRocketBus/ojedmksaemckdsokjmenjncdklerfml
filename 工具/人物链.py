@@ -42,8 +42,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
 def 白文(n, root=ROOT):
-    import 章料
-    f = 章料.章档(n, root)
+    from 硬闸 import 章号   # 〔1203 器之大汰〕章料 已删
+    f = next((x for x in glob.glob(os.path.join(root, '正文', '*.md')) if 章号(x) == n), None)
     if not f:
         return None
     t = open(f, encoding='utf-8').read()

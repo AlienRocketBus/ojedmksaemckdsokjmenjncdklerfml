@@ -50,8 +50,23 @@ import io, os, re, sys
 
 根 = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(根, '工具'))
-from 亮点对表 import 诸章          # noqa: E402
-from 亮点界 import 诸对, 分章       # noqa: E402
+from 硬闸 import 诸章          # noqa: E402
+
+
+def 诸对():
+    """自施工表读「（N拆出）」——返回 [(源章, 拆出章), ...]（1203 器之大汰：亮点界 已删，其 诸对 移此）。"""
+    p = os.path.join(根, '设定', '01_镇冢秘术_逐章施工与伏笔回收表.md')
+    out = []
+    if not os.path.exists(p):
+        return out
+    for ln in io.open(p, encoding='utf-8'):
+        m = re.match(r'\|\s*(\d+)\s*\|', ln)
+        if not m:
+            continue
+        m2 = re.search(r'（(\d+)拆出）', ln)
+        if m2:
+            out.append((int(m2.group(1)), int(m.group(1))))
+    return out
 
 差 = 17
 CN = {'零': 0, '一': 1, '二': 2, '三': 3, '四': 4, '五': 5, '六': 6, '七': 7, '八': 8, '九': 9}

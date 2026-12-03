@@ -26,8 +26,7 @@ import time
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TB = ('Traceback (most recent call last):\n  File "工具/大问表.py", line 1, in <module>\n'
       "    import nothing_here\nModuleNotFoundError: No module named 'nothing_here'\n")
-HOOKS = ('chk_big_questions', 'chk_person_ledger', 'chk_grand_audit',
-         'chk_outside_voice', 'chk_object_roll_all')
+HOOKS = ('chk_big_questions', 'chk_person_ledger', 'chk_object_roll_all')   # 〔1203 器之大汰〕chk_grand_audit、chk_outside_voice 随大审、外声闸删
 K = len(HOOKS)
 
 
@@ -131,37 +130,7 @@ def run():
     q.run = real_run
     R.append(('⑨印错之路·无自印之头之印灌诸项，红 %d/%d（须满）' % (bogus_red, K), bogus_red == K))
 
-    # ⑩⑪⑫ 吞红之路（2026-09-09·307封版席所逮·当日治·见 全测.py::_六检之败）：
-    #   ★`开轮六检.py --静` 把当日所有之红以「；」串成**一行**，
-    #     ★★而旧式 `_bad` 逐**行**判：见行内有「⑭」即整行跳过——**同行之别的红一并被吞**。
-    #   ★★★本日之实（磁盘逐字）：`开轮六检.py 307 --静` 印⑨与⑭二红，rc=2，
-    #     而全测印「✓ 开轮十六检　两头俱过」——**⑨从来没有进过 fails，推闸连开都没开。**
-    #   ★★★★故此三条之要害在⑩：**旧式回灌须真绿**，方证此洞不是编的。
-    实印307 = ('⑨·领轮之号 ⛔基线里无「目标轮」（领了轮而没记所领之号）；'
-               '⑭·已封版之章 ⛔第307章已封版（十一轮✓／回执✓｜末章第307章）：'
-               '★而封版之章不得再跑十轮——★★再跑会覆盖其回执与轮记。'
-               '★★★而今之末章为第307章；★★★★下一章为第308章。')
-
-    def 旧式(_t, _skip14):
-        _b = []
-        for _ln in (_t or '').splitlines():
-            _x = _ln.strip()
-            if not _x or '开轮十六检通过' in _x:
-                continue
-            if _skip14 and ('⑭' in _x or '已封版' in _x):
-                continue
-            _b.append(_x)
-        return _b
-
-    旧 = 旧式(实印307, True)
-    R.append(('⑩旧式回灌·307之真印（⑨＋⑭同行）灌旧式，得 %d 条（须0·证此洞是真的）' % len(旧),
-              len(旧) == 0))
-    # ★1027：⑭随十三轮汰、「免⑭」之参随去——拆法照旧：断在「；」而其後紧接检号之处
-    新 = q._六检之败(实印307)
-    R.append(('⑪新式·同一份印得 %d 条，首为⑨（%s）、次为⑭' % (len(新), (新[0][:12] if 新 else '无')),
-              len(新) == 2 and 新[0].startswith('⑨') and 新[1].startswith('⑭')))
-    单十四 = q._六检之败(实印307.split('；', 1)[1])
-    R.append(('⑫新式不误伤·⑭独在时得 %d 条（其文内亦有「；」，不许生假条；须1）' % len(单十四), len(单十四) == 1))
+    # ⑩⑪⑫（吞红之路·_六检之败）1203 随开轮六检删
 
     bad = [x for x, o in R if not o]
     for x, o in R:

@@ -49,7 +49,7 @@ import io, os, re, sys
 
 根 = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(根, '工具'))
-from 亮点对表 import 诸章  # noqa: E402
+from 硬闸 import 诸章  # noqa: E402
 
 标 = re.compile(r'[\s★·【】，。、；：？！…—「」『』（）()／/"\'’‘“”0-9a-zA-Z*]')
 最短 = 14

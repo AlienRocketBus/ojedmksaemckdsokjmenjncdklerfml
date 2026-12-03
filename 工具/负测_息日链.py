@@ -18,7 +18,7 @@ import io, os, re, sys, hashlib
 根 = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(根, '工具'))
 import 息日链 as X                                        # noqa: E402
-from 亮点对表 import 诸章                                  # noqa: E402
+from 硬闸 import 诸章                                  # noqa: E402
 
 过 = []
 def t(名, 实, 期):

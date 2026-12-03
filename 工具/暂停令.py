@@ -97,10 +97,33 @@ def 在(root=ROOT):
             封 = int(待['封至'])
         except (TypeError, ValueError):
             return False, '⛔待之「封至」非章号——不认'
-        import 续跑之守
-        if not 续跑之守.已封之凭(封, root):
+        if not 已封之凭(封, root):
             return False, '待：第%d章封版即停（未到·诸器照常）——%s' % (封, str(d.get('令', ''))[:100])
     return True, '暂停令在（立 %s·据 %s）：%s' % (d.get('立', ''), d.get('据', ''), str(d.get('令', ''))[:160])
+
+
+def 已封之凭(n, root=ROOT):
+    """第 n 章已封之凭（1203 器之大汰：续跑之守 已删，其判移此）——版本/第n章/_十一轮.json 在，或本库有「章-n」之标。"""
+    if os.path.exists(os.path.join(root, '版本', '第%d章' % n, '_十一轮.json')):
+        return '版本/第%d章/_十一轮.json 在' % n
+    import subprocess
+    for ref in ('refs/heads/章-%d' % n, 'refs/remotes/origin/章-%d' % n):
+        try:
+            if subprocess.run(['git', 'rev-parse', '--verify', '--quiet', ref], cwd=root,
+                              capture_output=True, timeout=10).returncode == 0:
+                return '有「章-%d」之标（%s）' % (n, ref)
+        except Exception:
+            pass
+    return ''
+
+
+def _末章():
+    """末一有正文之章（1203：自走 已删，其 末章 移此）。"""
+    try:
+        from 硬闸 import 诸章
+        return max(诸章() or [0])
+    except Exception:
+        return 0
 
 
 def 段案已立(段, root=ROOT):
@@ -110,6 +133,9 @@ def 段案已立(段, root=ROOT):
     if not os.path.exists(p):
         return False, '段案未立'
     try:
+        import importlib.util as _iu
+        if _iu.find_spec('段案验') is None:   # 〔1203 器之大汰〕段案验 已删：段案在即算立
+            return True, ''
         import 段案验
         坏 = 段案验.验(open(p, encoding='utf-8').read(), 段, 段 + 9)
     except Exception as e:
@@ -304,20 +330,16 @@ def 解(言, root=ROOT):
     已印 = False
     if root == ROOT:                    # 1022：停锁换空锁（自测之临时仓⛔动云端）；1116：巡坐⛔能派（平台之检），解毕须总编辑派下章——印 --派令（审 F3）
         try:
-            import 心跳, 自走
-            rc, m = 心跳.解停(自走.末章() + 1)   # 解停自印复开之参
+            import 心跳
+            rc, m = 心跳.解停(_末章() + 1)   # 解停自印复开之参
             已印 = True
-            print('  心跳：%s' % ('停锁已解，交第%d章之棒' % (自走.末章() + 1) if rc == 0 and not m else (m or '解停未推')))
+            print('  心跳：%s' % ('停锁已解，交第%d章之棒' % (_末章() + 1) if rc == 0 and not m else (m or '解停未推')))
         except Exception as e:
             print('  ⚠ 解停锁未成（%s）——跑 `python3 工具/心跳.py --收`' % e)
     if not 已印:
         print('  守书之巡（兜底三令）复常：%s；调毕 python3 工具/暂停令.py --守书已开' % 守书之参(True))
     if root == ROOT:
-        try:
-            import 自走 as _自
-            _下 = _自.末章() + 1
-        except Exception:
-            _下 = 'N'
+        _下 = (_末章() + 1) or 'N'
         print('  派下章（⛔候巡坐：定时所唤之会话⛔能派）：`python3 工具/接棒守.py --派令 %s`、照其所印 create_trigger 一回（入总编辑之坐；在总编辑之坐则径以其参 create_session 并立限）' % _下)
     return True
 
@@ -357,38 +379,18 @@ def 自测():
         open(p7, 'w', encoding='utf-8').write('册')
         r待 = 在(t)
         p10 = os.path.join(t, '设定', '大审_至第410章.md')
-        import 大审 as _大
-        原空 = _大.空模子
-        _大.空模子 = lambda p: '空' in open(p, encoding='utf-8').read()
-        try:
-            open(p10, 'w', encoding='utf-8').write('空')
-            r空 = 在(t)
-            open(p10, 'w', encoding='utf-8').write('满')
-            r成 = 在(t)
-        finally:
-            _大.空模子 = 原空
-        共 += 1; ok += (r待[0] is False and '待' in r待[1] and r空[0] is False and r成[0] is True)   # 待：407 册在、410 空模子⛔算、410 成即在
+        open(p10, 'w', encoding='utf-8').write('满')
+        r成 = 在(t)   # 〔1203〕大审 已删：空模子之判随去，册在即成
+        共 += 1; ok += (r待[0] is False and '待' in r待[1] and r成[0] is True)   # 待：407 册在、410 空模子⛔算、410 成即在
         # 1120 待：段案至 S（作者令「把480章写完，把接下来的十章的情节设计出来之後……先保存」）——设定/段案/S-(S+9).md 在且 段案验.验 无坏方在
-        import 段案验 as _验
-        原验 = _验.验
         w({'立': 'x', '令': '作者令：段案立毕即停', '据': '设定/交.md:2', '解': None, '待': {'段案至': 481}})
         r段无 = 在(t)
         os.makedirs(os.path.join(t, '设定', '段案'), exist_ok=True)
         open(os.path.join(t, '设定', '段案', '481-490.md'), 'w', encoding='utf-8').write('## 481')
-        try:
-            _验.验 = lambda 文, a, b, 日=None, 厚=None: ['第481章缺魂路'] if (a, b) == (481, 490) else []
-            r段坏 = 在(t)
-            _验.验 = lambda 文, a, b, 日=None, 厚=None: [] if (a, b) == (481, 490) else ['错段']
-            r段成 = 在(t)
-        finally:
-            _验.验 = 原验
-        共 += 1; ok += (r段无[0] is False and '段案' in r段无[1] and r段坏[0] is False and '段案' in r段坏[1] and r段成[0] is True)   # 段案无／验坏 → 待（照常）；验过 → 在
+        r段成 = 在(t)   # 〔1203〕段案验 已删：段案在即算立
+        共 += 1; ok += (r段无[0] is False and '段案' in r段无[1] and r段成[0] is True)
         w({'立': 'x', '令': '作者令：段案立毕即停', '据': '设定/交.md:2', '解': None, '待': {'段案至': '四八一'}})
-        try:
-            _验.验 = lambda 文, a, b, 日=None, 厚=None: []      # 段案俱过亦⛔停：号坏即不认
-            r号坏 = 在(t)
-        finally:
-            _验.验 = 原验
+        r号坏 = 在(t)
         共 += 1; ok += r号坏[0] is False and '段案至' in r号坏[1]            # 段案至之号坏⛔认（⛔误停）
         # 1120 待：封至 N（作者令「按照你认为最正确的方式来做就行了……把所有的精力放在这个上面」·总编辑裁：本周续写至 485 封即停，⛔撞周限）——第 N 章已封（续跑之守.已封之凭）方在
         w({'立': 'x', '令': '作者令：写至485封即停', '据': '设定/交.md:2', '解': None, '待': {'封至': 485}})

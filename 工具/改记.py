@@ -32,7 +32,7 @@ def _git(args, root):
 
 def 章之档(n, root):
     try:
-        from 对账预筛 import 章号
+        from 硬闸 import 章号   # 〔1203 器之大汰〕对账预筛 已删
     except Exception:
         return ['版本/第%d章' % n]
     出 = [os.path.relpath(f, root) for f in glob.glob(os.path.join(root, '正文', '*.md')) if 章号(f) == n]

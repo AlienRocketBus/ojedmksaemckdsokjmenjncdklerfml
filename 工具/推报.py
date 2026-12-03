@@ -2180,10 +2180,9 @@ def 自测():
     T('⑤之六 泊後再提交：其钩照报（真未推⛔掩）；快进先归（主枝挪到 HEAD）而⛔快进、其钩於主枝照报、泊枝已删' + 崩,
       钩合(o.get('真未推'), 1, '⑤之六·泊後') and str(o.get('真未推当', '')).startswith('治-') and o.get('真进') and o['真进'][0] is False
       and '本地有未入主之提交' in o['真进'][1] and 钩合(o.get('真后'), 1, '⑤之六·归後') and o.get('真当') == 主枝 and o.get('真泊枝') is False)
-    _源 = {n: open(os.path.join(ROOT, '工具', n), encoding='utf-8').read() for n in ('推.py', '封版.py', '接棒守.py', '链之检.py')}
-    T('⑤之七 诸器之接：封版 --後 推章-N 成即 泊章之语（推报.泊）；推.py 交成与已交即 泊之、枝正归主枝；候与候主之快进即 推报.快进（先归）；链之检之泊式同',
-      "推报.泊('章-%d' % int(n), root)" in _源['封版.py'] and 'print(泊章之语(n, root))' in _源['封版.py']
-      and 'print(泊之(名, root))' in _源['推.py'] and '推报.归(root)' in _源['推.py'] and '推报.泊(名, root)' in _源['推.py']
+    _源 = {n: open(os.path.join(ROOT, '工具', n), encoding='utf-8').read() for n in ('推.py', '接棒守.py', '链之检.py')}
+    T('⑤之七 诸器之接：推.py 交成与已交即 泊之、枝正归主枝；候与候主之快进即 推报.快进（先归）；链之检之泊式同（1203：封版 已删）',
+      'print(泊之(名, root))' in _源['推.py'] and '推报.归(root)' in _源['推.py'] and '推报.泊(名, root)' in _源['推.py']
       and '推报.快进(ROOT)' in _源['接棒守.py'] and "泊式 = re.compile(r'%s')" % 泊式.pattern in _源['链之检.py'])
     挪 = o.get('挪') or {}
     新, 旧 = 挪.get('新') or {}, 挪.get('旧') or {}

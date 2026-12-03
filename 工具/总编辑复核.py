@@ -77,7 +77,7 @@ def 裁(名, 判, 由):
 
 def _末章():
     import glob
-    from 对账预筛 import 章号
+    from 硬闸 import 章号   # 〔1203 器之大汰〕对账预筛 已删
     ns = [章号(f) for f in glob.glob(os.path.join(ROOT, '正文', '*.md'))]
     ns = [n for n in ns if n]
     return max(ns) if ns else 0
@@ -87,8 +87,8 @@ def 封时(n):
     """第 n 章封版之时（epoch）：其正文档初入库之提交之时（封版#n 一提交载之）；寻不着 → None。"""
     import subprocess
     try:
-        import 章料
-        f = 章料.章档(n, ROOT)
+        from 硬闸 import 诸章   # 〔1203 器之大汰〕章料 已删
+        f = 诸章(ROOT).get(n)
         if not f:
             return None
         r = subprocess.run(['git', 'log', '--diff-filter=A', '--format=%ct', '-1', '--', os.path.relpath(f, ROOT)],
@@ -179,7 +179,7 @@ def 自测():
         r.append(('①空账且法用册无废即红（权不行使）', bool(甲之判(末=411, 封=lambda n: 1000.0, 时们=[]))))
         r.append(('②裁语太短不收', not 裁('x', '留', '好')))
         r.append(('③判只许留改废', not 裁('x', '毁', '这一条逼出过三回凑字，废之')))
-        裁('爆窗', '留', '0924 逮过 363 之窗爆一回，护质')
+        裁('某规', '留', '0924 逮过 363 之窗爆一回，护质')
         r.append(('④新裁入账，其时可读', len(诸裁之时(册={})) == 1))
         T封 = time.mktime(time.strptime('2026-10-24 05:16:00', '%Y-%m-%d %H:%M:%S'))
         前 = time.mktime(time.strptime('2026-10-22 14:00:00', '%Y-%m-%d %H:%M:%S'))

@@ -115,7 +115,13 @@ def 进化之凭(文, root=ROOT):
             return ''
     账 = 读(os.path.join('设定', '瑕疵总账.md'))
     凭 = [x for x in re.findall(r'(?<![A-Za-z])([XY]\d+)', 文) if re.search(r'^\|\s*%s\s*\|' % x, 账, re.M)]
-    凭 += [x for x in re.findall(r'工具/((?:席/)?[\w\u4e00-\u9fff]+\.(?:py|js))', 文) if os.path.isfile(os.path.join(root, '工具', x))]
+    try:   # 〔1203 器之大汰〕已入法用册「废」（去证·无档）之器：当时在盘、今以废除——其引仍算可追之凭（法用#器之大汰）
+        废档 = {str(c['无档']) for x in json.loads(读(os.path.join('设定', '法用册.json')) or '{}').get('废') or []
+              for c in x.get('去证') or [] if isinstance(c, dict) and '无档' in c}
+    except ValueError:
+        废档 = set()
+    凭 += [x for x in re.findall(r'工具/((?:席/)?[\w\u4e00-\u9fff]+\.(?:py|js))', 文)
+          if os.path.isfile(os.path.join(root, '工具', x)) or ('工具/' + x) in 废档]
     if '法用#' in 文:
         try:
             册 = json.loads(读(os.path.join('设定', '法用册.json')) or '{}')
@@ -1433,7 +1439,8 @@ def 自测():
         shutil.rmtree(t)
     过, 共 = 自测_报势()
     过2, 共2 = 自测_成章()                     # 〔W920 环1·环2〕成章之法之行
-    过3, 共3 = 自测_同令()                     # 〔W919 环6〕同令再请
+    import importlib.util as _iu   # 〔1203 器之大汰〕承 随旧流水线删：同令再请之局（读席之因）免
+    过3, 共3 = 自测_同令() if _iu.find_spec('承') else (0, 0)   # 〔W919 环6〕同令再请
     过4, 共4 = 自测_少稿()                     # 〔W919 环15〕少稿之行
     print('复盘·自测 %d/%d' % (int(ok) + 过 + 过2 + 过3 + 过4, 1 + 共 + 共2 + 共3 + 共4))
     return ok and 过 == 共 and 过2 == 共2 and 过3 == 共3 and 过4 == 共4

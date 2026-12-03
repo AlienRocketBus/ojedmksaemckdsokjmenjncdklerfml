@@ -10,14 +10,9 @@
 
 【它认哪几样，本书同类共几样（令§六④）】
   甲·器之囤灰：认 `工具/*.py` **全部 118 样**（本书同类即此 118 样，无遗）。
-     判法：自诸真跑口（全测／起草闸／大审／书级体检／跑轮／自走／封版／接棒守；1027 汰一坐、回修、十轮精进、一章到底——其器俱删）
-     并 `工具/席/*.js` 与 git 钩子起，**逐层展开引用闭包**；闭包之外者即囤灰。
-  乙·席之囤灰：认 `工具/席/*.js` **全部**（当场 glob）。判法（1020 X29 改·见 `席之判`）：派令之文（`造章.js`、`自走.py`）以
-     `scriptPath:'工具/席/<名>'` 调者即有路（⛔只提其名、注行不算）；余者须在 `工具/席/用法.md`「诸席之位与末用」表有其行
-     （其位·末用·限），末用 ≤ 末章、限 ≤ 末用＋30 且未到——⛔「用法.md 或派令之文里提到其名」不算有位。
-  丙·章之未走全席：认**第 起用章 及其後**之章（今起用章＝306）。判法：`版本/第N章/_席记.json` 须在，
-     且八段（定位／三魂／起草／机闸／读席／修席／极限／案席）逐段有记。
-     ★**丙只管新章**：306 以前之章不是这套机制写的，拿它去判是假红（令§十三②）。
+     判法：自诸真跑口（全测／书级体检／接棒守／卷後；1203 器之大汰：旧流水线诸口俱删）
+     并 git 钩子、`.claude/settings.json` 之钩起，**逐层展开引用闭包**；闭包之外者即囤灰。
+  乙·席之囤灰、丙·章之未走全席：1203 器之大汰随旧流水线（诸席、席记）去；`席之判`、`派令之席` 留作库（体系总图 载之）。
 
 【挂账】确有其由而暂不接的，写进 `设定/囤灰挂账.md`，一样一行，**须写明其由与其限（到哪一章之前接上）**。
   挂了账仍印黄，只是不判红——**挂账是欠条，不是赦免**。
@@ -46,45 +41,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 起用章 = 306
 
 
-def 诸段():
-    """★★2026-09-09·作者令「确保这些机制能运营起来」之下所改·**本闸自己就是那一件生锈的**：
-      本闸立日（0908）把八段写死在码里；同日本坐把 `一章.js` 由八段扩到十一段
-      （加三庭·五庭·封版），**而本闸照旧只查八段——新造的三段，当天就没人守了。**
-    ★**其病之形，正是作者所指的那一样**：「不断更新去修改机制……到最后都同归没有运营」。
-    ★★**故改：段名不写在本闸里，当场自 `工具/席/一章.js` 之 meta.phases 读**——
-      **流水线加一段，本闸下一次跑就认得它；再也生不出这种锈。**
-    ★★★读不着即判红（不许「读不着就放行」——那等於把闸关了）。"""
-    # ★1017 淘汰之律（X28）：一章.js 已彻删——一代之段冻存於 造式.py（只供复核已封之旧章）
-    m = _造式模()
-    return list(m.一代之段) if m is not None else None
-def _造式模():
-    try:
-        import importlib.util as _u
-        _sp = _u.spec_from_file_location('_zaoshi_dust', os.path.join(os.path.dirname(os.path.abspath(__file__)), '造式.py'))
-        _m = _u.module_from_spec(_sp)
-        _sp.loader.exec_module(_m)
-        return _m
-    except Exception:
-        return None
-
-
-def _造式(n):
-    """本章是不是造式之章（`版本/第N章/_式.md`·判在 工具/造式.py）。读不出判据而挂着 `_式.md` 者亦认作造式——
-    其段读不出即红，⛔不许借此退回常式之段。"""
-    if not os.path.exists(os.path.join(ROOT, '版本', '第%d章' % n, '_式.md')):
-        return False
-    m = _造式模()
-    return True if m is None else m.是造式(n, ROOT)
-
-
-def _造式之段(n=None):
-    """n 给出者：二代之章（_式.md 书「造式二代」）读 造章.js 之段（1013），一代之章读 一章.js。"""
-    m = _造式模()
-    return m.造式之段(ROOT, n) if m is not None else None
-
-
-真跑口 = ['工具/全测.py', '工具/起草闸.py', '工具/大审.py', '工具/书级体检.py', '工具/跑轮.py',
-          '工具/自走.py', '工具/封版.py', '工具/接棒守.py']      # ★1027：一坐、回修、十轮精进 随十三轮汰；添流之三口
+真跑口 = ['工具/全测.py', '工具/书级体检.py', '工具/接棒守.py', '工具/卷後.py']      # 〔1203 器之大汰〕旧流水线诸口（起草闸、大审、跑轮、自走、封版）俱删；卷後 係十章单元之後之口
 
 
 def _读(p):
@@ -265,8 +222,8 @@ def 派令之路(派令之文):
 
 
 def _派令之档():
-    """派令之文＝造章.js、自走.py——逐档带名（照扩展名剔其家之注）。"""
-    return [(p, _读(p)) for p in ('工具/席/造章.js', '工具/自走.py')]
+    """派令之文（1203 器之大汰：旧之派令二档俱删，今无派令之档）。"""
+    return []
 
 
 def 席之判(席们, 派令之文, 用法, 末):
@@ -355,11 +312,7 @@ def 查(印=True):
             '甲·器囤灰：工具/%s 自诸真跑口展不到——造了没人跑。%s' %
             (t, ('已挂账：' + 账[t]) if t in 账 else '接进某个跑口，或写进 设定/囤灰挂账.md'))
 
-    # 乙·席（1020 X29：派令之路＝造章.js、自走.py 之 scriptPath；余者须在 用法.md「诸席之位与末用」表有行、限系於末用且未到——见 席之判）
-    席们 = sorted(os.path.basename(f) for f in glob.glob(os.path.join(ROOT, '工具', '席', '*.js')))
-    for s, 语 in 席之判(席们, _派令之档(), _读('工具/席/用法.md'), 末章()):
-        (黄 if s in 账 else 红).append('乙·席囤灰：工具/席/%s %s%s' % (
-            s, 语, ('　已挂账：' + 账[s]) if s in 账 else ''))
+    # 乙·席（派令之路）1203 器之大汰：旧流水线之席俱删，乙路随去
 
     # 乙之二·席之 schema 键须尽是 ASCII
     # ★其立之由（0908·本坐亲犯）：`一章.js` 之 schema 用了中文键，工作流一起手即
@@ -372,50 +325,11 @@ def 查(印=True):
             红.append('乙之二·%s 之 schema 键非 ASCII：%s——工作流会当场 400，一个 agent 也起不来。'
                       % (os.path.basename(f), '／'.join(坏[:6])))
 
-    # 丙·章
-    for d in sorted(glob.glob(os.path.join(ROOT, '版本', '第*章'))):
-        m = re.search(r'第(\d+)章', os.path.basename(d))
-        if not m or int(m.group(1)) < 起用章:
-            continue
-        n = int(m.group(1))
-        # ★丙只判「正文已在」之章：开了镜卡而未起草者不是囤灰，判它是假红（令§十三②）。
-        if not 正文在(n):
-            continue
-        p = os.path.join(d, '_席记.json')
-        if not os.path.isfile(p):
-            红.append('丙·第%d章无 _席记.json——这一章没走八席（起用章＝%d）。' % (n, 起用章))
-            continue
-        try:
-            j = json.load(open(p, encoding='utf-8'))
-        except Exception as e:
-            红.append('丙·第%d章 _席记.json 读不动：%s' % (n, e))
-            continue
-        # ★2026-10-08·造式之章（`版本/第N章/_式.md`·判在 `工具/造式.py`）：⛔无三庭／五庭／读席／修席／极限诸段，
-        #   其席记照**造式之段**验（当场自 `一章.js` 之 `const 造式之段` 读——与 meta.phases 同律：段名不写死在本闸）。
-        #   ⛔非豁免：造式之段一段不许缺；读不出造式之段即红（不许读不出就放行）。
-        if _造式(n):
-            段 = _造式之段(n)
-            if not 段:
-                红.append('丙·第%d章係造式之章，而读不出其席档（一章.js／造章.js）之 const 造式之段——**段名之源断了**（一代之段冻存於 造式.py）。' % n)
-                continue
-        else:
-            段 = 诸段()
-        if not 段:
-            红.append('丙·读不出冻存之一代之段（造式.py）——**段名之源断了，本闸整条丙路即成空转**。')
-            continue
-        缺 = [x for x in 段 if x not in (j.get('段') or {})]
-        if 缺:
-            红.append('丙·第%d章席记缺段：%s' % (n, '／'.join(缺)))
+    # 丙·章之未走全席：1203 器之大汰随旧流水线（席记、造式）去
 
     if 印:
         print('════ 囤灰闸 ════')
         print('  甲·器 %d 样，跑得着 %d，囤灰 %d' % (len(tools), len(reach), len(灰)))
-        print('  乙·席 %d 张（派令之路 %d 张，余照 用法.md 之表）' % (
-            len(席们), len(set(席们) & 派令之席(_派令之档()))))
-        新章 = [d for d in glob.glob(os.path.join(ROOT, '版本', '第*章'))
-                if re.search(r'第(\d+)章', os.path.basename(d))
-                and int(re.search(r'第(\d+)章', os.path.basename(d)).group(1)) >= 起用章]
-        print('  丙·起用章 %d 及其後之章 %d 部' % (起用章, len(新章)))
         for x in 黄:
             print('  ⚠ ' + x)
         for x in 红:
@@ -486,27 +400,9 @@ def 自测():
 
     T('④挂账一行读得出', bool(m) and m.group(1) == '某器.py')
 
-    # ⑤丙只管起用章及其後（拿一个旧章号验其不判）
-    T('⑤起用章之界在 306', 起用章 == 306)
-
-    # ⑥段名须当场自 一章.js 读出，且其数须与 js 里 title: 之数相同（防只读到前几个）
-    段 = 诸段()
-    _m = _造式模()
-    T('⑥段名读得出（今 %s 段）' % (len(段) if 段 else '读不出'), bool(段) and len(段) >= 8,
-      str(段))
-    T('⑥之二 段名与冻存之一代之段同（造式.py·X28）', bool(段) and _m is not None and 段 == list(_m.一代之段))
-    # ⑥之三·**这一格是本闸生锈那一回的负测**：若把段名钉回旧式八段，
-    #   而 js 已是十一段，则「钉死」之式认不出新加的三段——须当场看得出其差。
-    旧八 = ['定位', '三魂', '起草', '机闸', '读席', '修席', '极限', '案席']
-    T('⑥之三 今之段数已多於旧钉之八段（钉死即生锈之凭）',
-      bool(段) and len(段) > len(旧八), '今 %s' % (len(段) if 段 else '?'))
-
-    # ⑦席之全集非空（防 glob 写错路而一律绿）
-    T('⑦席读得着', os.path.join(ROOT, '工具', '席', '造章.js') in glob.glob(os.path.join(ROOT, '工具', '席', '*.js')))   # ★409 囤灰四席彻删：⛔以份数为底
-
-    # ⑧旧式回灌·席：拿一个派令之文与 用法.md 俱无之席名，须判红（1020 X29：真调 席之判，⛔只验「字不在档里」）
-    _派 = _读('工具/席/造章.js') + _读('工具/自走.py')
-    _用 = _读('工具/席/用法.md')
+    # ⑤⑥⑦（丙之界、段名、席之全集）1203 随旧流水线删
+    # ⑧旧式回灌·席：拿一个派令之文与 用法.md 俱无之席名，须判红
+    _派, _用 = '', ''
     T('⑧未挂之席须判红', [x[0] for x in 席之判(['无此席.js'], _派, _用, 末章())] == ['无此席.js'])
     # ⑧之四【X29 回灌旧病】旧 用法.md 之式——只一段说明提到其名（0908 之「读席」节逐字）、表里无行：
     #   旧式（名在 用法.md 即算有位）判绿，一代五席即凭此多留十几章；今须判红。
@@ -522,14 +418,6 @@ def 自测():
     T('⑧之六 自走所派之席（scriptPath，含 \\\' 转义之式）不须表行',
       席之判(['大审.js'], "Workflow({scriptPath:'工具/席/大审.js'", '', 9999) == []
       and 席之判(['剧情庭.js'], "L.append('  Workflow({scriptPath:\\'工具/席/剧情庭.js\\', args:{}})')", '', 9999) == [])
-    # ⑧之七 今仓之表读得出（无派令之路之席逐张有行、各带限）；造章.js 由 自走 之 scriptPath 认得（⛔再特判其名）
-    _实 = 席表(_用)
-    _今派 = 派令之席(_派)
-    _无路 = [s for s in sorted(os.path.basename(f) for f in glob.glob(os.path.join(ROOT, '工具', '席', '*.js')))
-            if s not in _今派]
-    T('⑧之七 今仓无派令之路之席（%d 张）逐张在表、各带限；造章／大审／剧情庭 认作派令' % len(_无路),
-      all(s in _实 and _实[s][2] for s in _无路)   # ★409 囤灰四席彻删後无路之席可为零（其判由 ⑧之五、⑧之十 之样本守）
-      and {'造章.js', '大审.js', '剧情庭.js'} <= _今派, str(_无路) + '｜派 ' + str(sorted(_今派)))
     # ⑧之九【X29 再治·回灌旧病】旧式「名在派令之文即有路」（子串之判）：已彻删之 救章.js（自走 ⑬之八 自测之串）、
     #   一章.js（造章.js 之注、自走之说明）复立於盘，旧判绿；今须红。另以注、串、注行之 scriptPath 各灌一回。
     #   ★今之派令之文之後，另接 1020 盘上二行之逐字（造章.js:14 之注、自走 ⑬之八 之串）——他日其行改去，本格不假红。
@@ -580,8 +468,7 @@ def 自测():
            "Workflow({scriptPath:'工具/席/丙席.js', args:{}})\n")
     T('⑧之十一之二 串里之 #／//／/* ⛔吞真派令；docstring、块注照剔；模板嵌套与正则不失步；逐档与片段同判',
       派令之席(_真) == {'甲席.js', '乙席.js'} and 派令之席([('x.py', _真)]) == {'甲席.js', '乙席.js'}
-      and 派令之席([('x.js', _js)]) == {'丙席.js'} and 派令之席(_js) == {'丙席.js'}
-      and 派令之席(_派令之档()) == 派令之席(_派),
+      and 派令之席([('x.js', _js)]) == {'丙席.js'} and 派令之席(_js) == {'丙席.js'},
       '%s｜%s｜%s' % (sorted(派令之席(_真)), sorted(派令之席([('x.js', _js)])), sorted(派令之席(_js))))
     # ⑧之八 末章读得出（限之判赖之）：认得「三百一十」（⛔「三百十」），且今末章 ≥ 起用章
     T('⑧之八 末章读得出（今 %d）、「三百一十」认作 310' % 末章(),
@@ -598,43 +485,7 @@ def 自测():
     # ⑨正文在()须认得出真章（拿三个真章号验；认不出则丙整条是死的）
     T('⑨正文在()认得出 273／305／1', 正文在(273) and 正文在(305) and 正文在(1))
 
-    # ⑩旧式回灌·丙：本仓今有「版本/第306章」而无正文，丙不许判它红
-    T('⑩无正文之新章不判红',
-      not any('第306章无 _席记' in x for x in 查(印=False)[0]) or 正文在(306))
-
-    # ⑪★2026-10-08·造式之章：其席记照造式之段验（当场自 一章.js 读），常式之章照 meta.phases 验——两头皆活
-    _zs = _造式之段()
-    T('⑪造式之段读得出（今 %s）' % ('、'.join(_zs) if _zs else '读不出'), bool(_zs) and len(_zs) >= 6)
-    T('⑪之二 造式之段与冻存之一代造式之段同', bool(_zs) and _m is not None and _zs == list(_m.一代造式之段))
-    T('⑪之三 造式之段不含审改诸段（三庭／五庭／修席／极限）',
-      bool(_zs) and not any(x in _zs for x in ('三庭', '五庭', '修席', '极限')))
-    _R0 = ROOT
-    import tempfile as _tf, shutil as _sh
-    _t = _tf.mkdtemp(prefix='囤灰_造式_')
-    try:
-        for _sub in ('工具/席', '正文'):
-            os.makedirs(os.path.join(_t, _sub))
-        _d = os.path.join(_t, '版本', '第400章')
-        os.makedirs(_d)
-        open(os.path.join(_t, '正文', '镇冢秘术_第四百章_测.md'), 'w', encoding='utf-8').write('测\n')
-        ROOT = _t
-        def _丙红():
-            return [x for x in 查(印=False)[0] if x.startswith('丙·第400章')]
-        # 造式之章：席记照造式之段写齐 → 丙不红
-        open(os.path.join(_d, '_式.md'), 'w', encoding='utf-8').write('式：虫洞（造式·1008）\n')
-        json.dump({'章': 400, '段': {k: 'x' for k in (_zs or [])}}, open(os.path.join(_d, '_席记.json'), 'w', encoding='utf-8'), ensure_ascii=False)
-        T('⑫造式之章席记照造式之段写齐者，丙不红', not _丙红(), '；'.join(_丙红()))
-        # 造式之章缺「验」一段 → 红（⛔非豁免）
-        json.dump({'章': 400, '段': {k: 'x' for k in (_zs or []) if k != '验'}}, open(os.path.join(_d, '_席记.json'), 'w', encoding='utf-8'), ensure_ascii=False)
-        T('⑫之二 造式之章缺「验」一段者红', any('验' in x for x in _丙红()))
-        # 同一份造式之席记而无 _式.md → 照 meta.phases 验，缺三庭等即红（不挂牌不许用造式之段）
-        json.dump({'章': 400, '段': {k: 'x' for k in (_zs or [])}}, open(os.path.join(_d, '_席记.json'), 'w', encoding='utf-8'), ensure_ascii=False)
-        os.remove(os.path.join(_d, '_式.md'))
-        T('⑫之三 无 _式.md 者照常式之段验（缺三庭即红）', any('三庭' in x for x in _丙红()))
-    finally:
-        ROOT = _R0
-        _sh.rmtree(_t, ignore_errors=True)
-
+    # ⑩⑪⑫（丙·造式之段）1203 随旧流水线删
     # ⑬ 器之迹（1015）：窗内之跑、败、重跑认得出，窗外⛔入
     import json as _j
     _行 = [_j.dumps({'t': '2026-10-15T01:00:0%d' % i, '器': '甲.py', '参': ['389'], '秒': 2, 'rc': (1 if i == 0 else 0)}) for i in range(3)]
@@ -653,16 +504,25 @@ def 自测():
 
 
 def _封之时(n, root=None):
-    """第 n 章封版之提交之时（UTC ISO）——取 封版.封之笔 之精认（信带「（…封版#n）」者·⛔取其後之笔〔封後之补亦含「第n章《…》封版」〕、
+    """第 n 章封版之提交之时（UTC ISO）——取封版之笔之精认（信带「（…封版#n）」者·⛔取其後之笔〔封後之补亦含「第n章《…》封版」〕、
     ⛔误认 #n0）；寻不着（首章、一代之旧式、浅仓）、载不得 → None（⛔抛）。"""
     if n < 1:
         return None
     try:
-        import datetime
-        import 封版
+        import datetime, subprocess
         root = root or ROOT
-        h = 封版.封之笔(n, root)
-        s = 封版._g(['log', '-1', '--format=%cI', h], root).stdout.strip() if h else ''
+        式 = re.compile(r'[（·]封版#%d[）·]' % int(n))   # 〔1203 器之大汰〕封版 已删：其 封之笔 之尺移此
+        h = None
+        for 引 in (['HEAD'], ['--all']):
+            r = subprocess.run(['git', 'log', '--format=%H%x09%s', '-F', '--grep=封版#%d' % int(n)] + 引, cwd=root, capture_output=True, text=True)
+            for l in (r.stdout or '').split('\n'):
+                x, _, t = l.partition('\t')
+                if x and 式.search(t):
+                    h = x
+                    break
+            if h:
+                break
+        s = subprocess.run(['git', 'log', '-1', '--format=%cI', h], cwd=root, capture_output=True, text=True).stdout.strip() if h else ''
         return datetime.datetime.fromisoformat(s).astimezone(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%S') if s else None
     except Exception:
         return None
@@ -998,8 +858,7 @@ def _迹窗之测():
     口 = 码[码.rfind("if '--迹' in sys.argv:"):][:400]
     R.append(('⑬之五 接线：--迹 之口调 迹之文（窗始之源随入首语·⛔口中另算窗）', '_报 = 迹之文(_n)' in 口 and '迹窗(' not in 口, 口[:120]))
     try:                                                 # 真史之回放：491 之窗始＝490 封版（11-25T16:23:37·旧始＝料成 21:22:25）——史在方计
-        import 封版
-        在 = bool(封版.封之笔(490, ROOT))
+        在 = bool(_封之时(490))   # 〔1203〕封版 已删：封之笔之尺在 _封之时
     except Exception:
         在 = False
     if 在:

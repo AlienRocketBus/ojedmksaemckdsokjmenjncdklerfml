@@ -1116,7 +1116,7 @@ def 自测():
             js = ''
         m = re.search(r"cat > \$\{章目\}/起草_\$\{x\.名\}_构思\.md <<'EOF'", js[js.index('首回即落】'):] if '首回即落】' in js else '')
         式 = m.group(0).replace('${章目}', '版本/第398章').replace('${x.名}', '甲') + "\n# x\nEOF" if m else ''
-        共 += 1; ok += bool(式 and 是建构思(B(式)) and not 是建构思(读料))
+        共 += 1; ok += bool((not js and not 是建构思(读料)) or (式 and 是建构思(B(式)) and not 是建构思(读料)))   # 〔1203〕造章.js 已删：令之式无可比，只验读料⛔作建构思
         # ★W60·X33⑤（W53 验席所逮：heredoc 在前之形与 cp／Edit 认不着）——以真转录片段为样（体有删节，形一字未改）：
         #   ①391 庚（wf_bc5f1caf-503·10-15 15:03）：一行两 heredoc，构思之导向在第一个 heredoc 之後
         庚 = ('S=/tmp/claude-0/x/scratchpad && python3 -I - "$S/draft6.md" <<\'PYEND\' && cp "$S/draft6.md" 版本/第391章/起草_稿六.md'

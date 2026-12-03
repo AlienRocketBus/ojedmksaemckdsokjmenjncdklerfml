@@ -34,6 +34,17 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 守书之记 = '【守书·⛔写书】'     # 令中带此记之会话只查不写，他坐持锁亦许开
 
 
+def 云端已封(n):
+    """云端有「章-n」之标否（1203 器之大汰：自走 已删，其判移此）。读不出作否（⛔因网断而停书）。"""
+    import subprocess
+    try:
+        r = subprocess.run(['git', 'ls-remote', 'origin', 'refs/heads/章-%d' % int(n)], cwd=ROOT,
+                           capture_output=True, text=True, timeout=30)
+        return r.returncode == 0 and bool(r.stdout.strip())
+    except Exception:
+        return False
+
+
 def 器名(n):
     """mcp__Claude_Code_Remote__archive_session → archive_session；unarchive_session 照原名，⛔误认作 archive。"""
     return (n or '').split('__')[-1]
@@ -200,8 +211,7 @@ def 派查(章, 参, 封=None, 主=None, 治=None):
         return True, ('⛔会话之守：开写书会话之参⛔手拟（%s 不合）——原样用此参再调一回：%s'
                       % ('、'.join(差), json.dumps(正, ensure_ascii=False)))
     if 封 is None:
-        import 自走
-        封 = 自走.云端已封
+        封 = 云端已封
     if 封(章):
         return True, ('⛔会话之守：第%d章云端已封（有「章-%d」之标）——⛔重写；该开第%d章（`python3 工具/接棒守.py --派令 %d`）'
                       % (章, 章, 章 + 1, 章 + 1))
@@ -455,8 +465,8 @@ def 自测():
     finally:
         globals()['停读'] = 旧停2
     src = open(os.path.abspath(__file__), encoding='utf-8').read().split('def 自测')[0]
-    T('⑧之十一 默查係 派查、派查默取 自走.云端已封 与 接棒守.主含（⛔以注入之假充其验）',
-      '(查 or 派查)(章, 参)' in src and '封 = 自走.云端已封' in src and '(主 or 接棒守.主含)(章 - 1)' in src
+    T('⑧之十一 默查係 派查、派查默取 云端已封（1203：自走 删，其判移本器）与 接棒守.主含（⛔以注入之假充其验）',
+      '(查 or 派查)(章, 参)' in src and '封 = 云端已封' in src and '(主 or 接棒守.主含)(章 - 1)' in src
       and '(治 or 接棒守.治之源)(章 - 1) if (重 and not 在主)' in src)
     def 坏():
         raise RuntimeError('网断')

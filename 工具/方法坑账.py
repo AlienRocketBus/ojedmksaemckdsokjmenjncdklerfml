@@ -135,12 +135,10 @@ def _格之器(root=ROOT):
 
 
 def 末章(root=ROOT):
-    """末一有正文之章（同 自走.末章 之尺：正文/ 之档名「第…章」）；读不出作 0（⛔判逾章限）。"""
+    """末一有正文之章（正文/ 之档名「第…章」·1203：自走 已删，取 硬闸.末章）；读不出作 0（⛔判逾章限）。"""
     try:
-        import 自走
-        ns = [自走._num(m.group(1)) for f in glob.glob(os.path.join(root, '正文', '*.md'))
-              for m in [re.search(r'第([零〇一二三四五六七八九十百千]+)章', os.path.basename(f))] if m]
-        return max(ns) if ns else 0
+        import 硬闸
+        return 硬闸.末章(root)
     except Exception:
         return 0
 
@@ -184,6 +182,11 @@ def 验(root=ROOT, 章=None, 今=None):
     今 = 今 or time.strftime('%m%d', time.gmtime())
     名们, 拦们 = _全测之格(root)
     器之 = _格之器(root)
+    try:   # 〔1203 器之大汰〕已入法用册「废」（去证·无档）之器：复踩之史所书之守係当时之守，今以废除（法用#器之大汰）——⛔作「守不在」
+        废档 = {str(c['无档']) for x in json.load(open(os.path.join(root, '设定', '法用册.json'), encoding='utf-8')).get('废') or []
+              for c in x.get('去证') or [] if isinstance(c, dict) and '无档' in c}
+    except Exception:
+        废档 = set()
     for i, k in enumerate(d['坑'], 1):
         号 = 圈(k.get('号', 0))
         状 = k.get('状')
@@ -243,7 +246,7 @@ def 验(root=ROOT, 章=None, 今=None):
                 if not 守们 and not 格们2:
                     坏.append('%s 复踩（%s）无「守：工具/…」或「格：<全测之格>」——其治须落於器（1027·#46）' % (号, r.get('时', '')))
                 for p in 守们:
-                    if not os.path.exists(os.path.join(root, p)):
+                    if not os.path.exists(os.path.join(root, p)) and p not in 废档:
                         坏.append('%s 复踩（%s）之守不在：%s' % (号, r.get('时', ''), p))
                 for g in 格们2:
                     if g not in 名们:

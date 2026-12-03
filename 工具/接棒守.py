@@ -153,13 +153,13 @@ def 派之参(n, 重=False, 名=None, 治=None):
     n = int(n)
     if 治:
         令 = ('接《镇冢秘术》第 %d 章之棒（先治第 %d 章：其封版已交而未入主枝——GitHub 之报红／拒／败或缺章标；本会话自「%s」起）：'
-              '先 `python3 工具/心跳.py --跳 %d`（被拒即止——他坐已写）、再读总章、跑自走——照其【判】治 治第 %d 章'
+              '先 `python3 工具/心跳.py --跳 %d`（被拒即止——他坐已写）、再读总章与交接（设定/交接_续跑.md）——照其所判治 治第 %d 章'
               '（红者逐条治、提交、`python3 工具/推.py` 交治枝、`python3 工具/接棒守.py --候主 %d`；⛔绕、⛔弱化），'
-              '主枝含第 %d 章後照自走所判续办；末了照总章三之5 接棒；⛔候人' % (n, n - 1, 治, n, n - 1, n - 1, n - 1))
+              '主枝含第 %d 章後照交接所判续办；末了照总章三之5 接棒；⛔候人' % (n, n - 1, 治, n, n - 1, n - 1, n - 1))
         return {'title': '镇冢秘术·治第%d章（後接第%d章）' % (n - 1, n), 'model': 'claude-opus-5-5', 'source_url': 源,
                 'source_revision': 治, 'outcome_branch': 主枝, 'prompt': '【重派】' + 令}
-    令 = ('接《镇冢秘术》第 %d 章之棒：先 `python3 工具/心跳.py --跳 %d`（被拒即止——他坐已写）、再读总章、跑自走、'
-          '照其所判办（写此章、先大审、或照暂停令停）；末了照总章三之5 接棒；⛔候人' % (n, n))
+    令 = ('接《镇冢秘术》第 %d 章之棒：先 `python3 工具/心跳.py --跳 %d`（被拒即止——他坐已写）、再读总章与交接（设定/交接_续跑.md）、'
+          '照其所判办（写此单元、或照暂停令停）；末了照总章三之5 接棒；⛔候人' % (n, n))
     return {'title': '镇冢秘术·' + (名 or 务之名(n)), 'model': 'claude-opus-5-5', 'source_url': 源,
             'source_revision': 主枝, 'outcome_branch': 主枝, 'prompt': ('【重派】' if 重 else '') + 令}
 
@@ -189,12 +189,12 @@ def 卡令(n, 案, 今=time.time):
 #   巡()：GitHub 章推之環每五分跑之（`--云巡`），止即零 token；非止方唤总编辑之坐（哨 PR 一言）——唯其有 create_session（定时所唤之新会话⛔能派·1116 演练二回）。
 #   总编辑醒（哨 PR 之言、或兜底之巡每三十分）跑 `--巡`（沙盒：并验巡印之鲜、常对拍、落巡应）：印「止」即答「止」一字而止（次行「⚠ 本坐上下文」者并转其行告作者·⑧）。
 #   旧三条每时之令（:07 :27 :47·每二十分唤总编辑一回、日七十二唤）1117 汰：日常之巡零 token。
-解停之令 = "python3 -c \"import sys;sys.path.insert(0,'工具');import 心跳,自走;print(心跳.解停(自走.末章()+1))\""
+解停之令 = "python3 -c \"import sys;sys.path.insert(0,'工具');import 心跳,硬闸;print(心跳.解停(硬闸.末章()+1))\""
 
 
 def 巡判(d, 今, 限, 停在=True, 末=None, 已封=None):
     """⛔纯判（停书之巡）：云端心跳 d → (形, 号, 由)。形：'止' 有人在写／交棒中／暂停｜'派' 停写→【重派】第 号 章｜'解' 停锁残留而令已解。
-    读不出 → 作停写（fail→派，与 哨判 同）；号取心跳之章（或毕），皆无则 末（自走.末章()+1）。"""
+    读不出 → 作停写（fail→派，与 哨判 同）；号取心跳之章（或毕），皆无则 末（硬闸.末章()+1）。"""
     if isinstance(d, dict) and d.get('章') == '暂停':
         if 停在:
             return '止', None, '暂停令在（停锁）'
@@ -414,8 +414,8 @@ def 巡(查印=False):
     末 = None
     if not (在 and isinstance(d, dict)) or (d.get('章') is None and d.get('毕') is None):
         try:
-            import 自走
-            末 = 自走.末章() + 1
+            import 硬闸
+            末 = 硬闸.末章() + 1
         except Exception:
             末 = None
     形, 号, 由 = 巡判(d if 在 else None, int(time.time()), 心跳.限, 停在=停在, 末=末, 已封=_已封())
@@ -450,7 +450,7 @@ def 巡(查印=False):
         print('  ②再 `python3 工具/接棒守.py --派令 <末章+1>`，以其参 create_session 一回')
         return 3
     if 号 is None:
-        print('  ⛔章号读不出——跑 `python3 工具/自走.py` 取下一章，再 `python3 工具/接棒守.py --派令 N --重`、以其参 create_session')
+        print('  ⛔章号读不出——取正文末章之次（硬闸.末章()+1），再 `python3 工具/接棒守.py --派令 N --重`、以其参 create_session')
         return 2
     坐 = str(d.get('坐') or '') if isinstance(d, dict) else ''
     if isinstance(d, dict) and d.get('章') is not None and 坐 and 坐 not in ('暂停令', '未名'):
@@ -784,7 +784,7 @@ def 巡印判之义(d, 今, 章=None):
 
 def 末封之章(d):
     """〔W910〕末封之章：写第 N 章（心跳之章 N）→ N−1；交棒中（毕＝所交之章·收 N+1，见 席在跑吗:302、心跳.解停 末章+1）→ 毕−1；
-    暂停、读不出 → 自走.末章()（正文之末）。"""
+    暂停、读不出 → 硬闸.末章()（正文之末）。"""
     if isinstance(d, dict):
         章 = d.get('章')
         if isinstance(章, int) and not isinstance(章, bool):
@@ -794,8 +794,8 @@ def 末封之章(d):
                 return int(d['毕']) - 1
             except (TypeError, ValueError):
                 pass
-    import 自走
-    return 自走.末章()
+    import 硬闸
+    return 硬闸.末章()
 
 
 def 章推之时(n, 根=None):
@@ -2035,8 +2035,14 @@ def 存底之封(n):
         return ''
     subprocess.run(['git', 'fetch', '-q', 'origin'] + ['+%s:refs/remotes/origin/%s' % (x, x[len('refs/heads/'):]) for x in 诸],
                    cwd=ROOT, capture_output=True)
-    import 封版                                   # 封版之提交之认：同一把尺（⛔另写）
-    return 封版.封之笔(n, ROOT, ['refs/remotes/origin/' + x[len('refs/heads/'):] for x in 诸]) or ''
+    式 = re.compile(r'[（·]封版#%d[）·]' % int(n))   # 〔1203 器之大汰〕封版 已删：其 封之笔 之尺移此
+    r = subprocess.run(['git', 'log', '--format=%H%x09%s', '-F', '--grep=封版#%d' % int(n)]
+                       + ['refs/remotes/origin/' + x[len('refs/heads/'):] for x in 诸], cwd=ROOT, capture_output=True, text=True)
+    for l in (r.stdout or '').split('\n'):
+        h, _, t = l.partition('\t')
+        if h and 式.search(t):
+            return h
+    return ''
 
 
 def 治之源(n, 坏=None, 标=None, 存=None):
@@ -2113,10 +2119,10 @@ def 存底包之语(n):
 
 
 def _已封():
-    """〔X221〕正文已有之末章（自走.末章()）；读不得即 None（⛔因之误判全书成）。"""
+    """〔X221〕正文已有之末章（硬闸.末章()）；读不得即 None（⛔因之误判全书成）。"""
     try:
-        import 自走 as _自走
-        return _自走.末章()
+        import 硬闸
+        return 硬闸.末章()
     except Exception:
         return None
 
@@ -2126,7 +2132,7 @@ def _已封():
 
 def 哨判(d, 今, 限, 已封=None):
     """⛔纯判（定时之保用）：云端心跳 d（dict 或 None）→ (rc, 由)。rc=0 有人在写或交棒中｜2 停写。
-    已封：正文已有之末章（自走.末章()）——≥终章 而锁空（章 None）即「全书初稿成」rc=0（X221）。"""
+    已封：正文已有之末章（硬闸.末章()）——≥终章 而锁空（章 None）即「全书初稿成」rc=0（X221）。"""
     if not isinstance(d, dict):
         return 2, '⛔停写：心跳读不出或不在'
     if d.get('章') is None and 已封 is not None and 已封 >= 终章:
@@ -2149,8 +2155,8 @@ def 哨():
     import 心跳
     在, d = 心跳._远()
     try:
-        import 自走 as _自走
-        _封 = _自走.末章()
+        import 硬闸
+        _封 = 硬闸.末章()
     except Exception:
         _封 = None
     rc, 由 = 哨判(d if 在 else None, int(time.time()), 心跳.限, 已封=_封)
@@ -2159,8 +2165,8 @@ def 哨():
         N = (d or {}).get('章') or (d or {}).get('毕') if (在 and isinstance(d, dict)) else None
         if not N:
             try:
-                import 自走
-                N = 自走.末章() + 1
+                import 硬闸
+                N = 硬闸.末章() + 1
             except Exception:
                 N = '?'
         print('  下一章 N=%s' % N)
@@ -2472,7 +2478,7 @@ def 自测():
     治参 = 派之参(411, True, 治='章-410')
     T('⑨之三 治之参：自「章-410」起（⛔主枝）、【重派】、令之首个章号仍 411、题名「治第410章」；派令同形且名带「先治」',
       治参['source_revision'] == '章-410' and 治参['outcome_branch'] == 主枝 and 治参['prompt'].startswith('【重派】接《镇冢秘术》第 411 章之棒')
-      and 治参['title'] == '镇冢秘术·治第410章（後接第411章）' and '【判】治' in 治参['prompt'] and 'python3 工具/推.py' in 治参['prompt']
+      and 治参['title'] == '镇冢秘术·治第410章（後接第411章）' and '所判治' in 治参['prompt'] and 'python3 工具/推.py' in 治参['prompt']
       and 派之参(411, False, 治='章-410') == 治参
       and json.JSONDecoder().raw_decode(派令(411, 今=lambda: 0, 治='章-410')['prompt'].split('⛔改参：', 1)[1])[0] == 治参
       and '先治第410章' in 派令(411, 今=lambda: 0, 治='章-410')['name'] and '先治' not in 派令(411, 今=lambda: 0)['name'])
@@ -2485,11 +2491,12 @@ def 自测():
       and 参['source_revision'] == 参['outcome_branch'] == 主枝 and 参['source_url'] == 源 and __import__('re').match(r'^https://github\.com/[^/]+/[^/]+$', 源)
       and '第 411 章' in 参['prompt'] and '--跳 411' in 参['prompt'] and not 参['prompt'].startswith('【重派】'))
     T('⑦之二 重派：令首带【重派】、余同', 派之参(411, True, '第411章')['prompt'] == '【重派】' + 参['prompt'])
-    T('⑦之五 题名实务：大审到期即名其段（1024 作者疑「怎么开始写 411」）',
-      务之名(411, 上审=407, 待至=410) == '大审第408—410章（审毕暂停）' and 务之名(421, 上审=410, 待至=410) == '大审第411—420章（後接第421章）'
+    import importlib.util as _iu5
+    T('⑦之五 题名实务：大审到期即名其段（1024 作者疑「怎么开始写 411」）〔1203：大审 已删·免〕',
+      _iu5.find_spec('大审') is None or 务之名(411, 上审=407, 待至=410) == '大审第408—410章（审毕暂停）' and 务之名(421, 上审=410, 待至=410) == '大审第411—420章（後接第421章）'
       and 务之名(412, 上审=410) == '第412章' and 务之名(411, 上审=410) == '第411章'
       and 务之名(481, 上审=470, 段至=481) == '大审第471—480章（审毕、立第481—490章之段案验过後暂停·⛔写第481章）' and 务之名(481, 上审=470, 段至=491) == '大审第471—480章（後接第481章）')   # ★1120 待之段案至
-    T('⑦之六 令⛔言「写」第 N 章（实务由自走判）', '照其所判办' in 参['prompt'] and not 参['prompt'].startswith('写'))
+    T('⑦之六 令⛔言「写」第 N 章（实务由交接判）', '照其所判办' in 参['prompt'] and not 参['prompt'].startswith('写'))
     令 = 派令(411, 今=lambda: 0)
     T('⑦之三 派令：入总编辑之会话、二分後、令中之参可原样解回', 令['persistent_session_id'] == 总编辑
       and 令['run_once_at'] == '1970-01-01T00:02:00Z' and 令['prompt'].startswith('【派】开第 411 章')
@@ -2576,18 +2583,18 @@ def 自测():
       and 巡印判({'时': _今 - 3600}, _今, 章=lambda: 1 / 0) == ''
       and '停摆' in 巡印判(None, _今, 章=(476, _t章)) and '读不出' in 巡印判(None, _今, 章=(476, _t章))
       and '停摆' in 巡印判({'时': 'x'}, _今, 章=lambda: (476, _t章)) and 巡印判(None, _今, 章=(476, 0)) == '')
-    import 自走 as _走
+    import 硬闸 as _走
     _旧心, _旧推 = globals()['_巡之心'], globals()['章推之时']
     _推取 = []
     try:      # 行为之钉（复核：旧以子串「_巡之心」钉之，函之文档即满之·删码行仍绿）——心缺取 _巡之心、心明取心、巡印鲜⛔取章推之时
-        globals()['_巡之心'] = {'章': 9001, '时': _今 - 60, '坐': 'B'}       # 章号取远於正文之末者（心缺而退 自走.末章() 即异）
+        globals()['_巡之心'] = {'章': 9001, '时': _今 - 60, '坐': 'B'}       # 章号取远於正文之末者（心缺而退 硬闸.末章() 即异）
         globals()['章推之时'] = lambda n, 根=None: (_推取.append(n), _今 - 3 * 60)[1]
         _由心 = 巡印之由(_今, d={'时': _今 - 3600})
         _由明 = 巡印之由(_今, d={'时': _今 - 3600}, 心={'章': 470, '时': _今 - 60})
         _由鲜 = 巡印之由(_今, d={'时': _今 - 60})
     finally:
         globals()['_巡之心'], globals()['章推之时'] = _旧心, _旧推
-    T('⑪之二b 末封之章：写第 N 章→N−1；交棒中（毕＝所交之章：收 N+1）→毕−1；暂停、读不出→自走.末章()；巡印之由惰取章推之时（鲜⛔取）、心缺取 _巡之心（9001→章推之时(9000)）、心明取心（470→469）%s' % _推取,
+    T('⑪之二b 末封之章：写第 N 章→N−1；交棒中（毕＝所交之章：收 N+1）→毕−1；暂停、读不出→硬闸.末章()；巡印之由惰取章推之时（鲜⛔取）、心缺取 _巡之心（9001→章推之时(9000)）、心明取心（470→469）%s' % _推取,
       末封之章({'章': 477, '时': 1}) == 476 and 末封之章({'章': None, '毕': 478, '时': 1}) == 477
       and 末封之章({'章': '暂停'}) == _走.末章() and 末封之章(None) == _走.末章() and 末封之章({'章': True}) == _走.末章()
       and _推取 == [9000, 469] and _由心 == _由明 == _由鲜 == ''
@@ -2631,7 +2638,7 @@ def 自测():
       '章之坐（复核要害）：章-N 之提交之 Claude-Session 之尾 → 封者之坐（%s·＝心跳.坐() 於同一会话之号·依 封版.py 之 尾；前三十二字）；本地无其物先 fetch；无尾、无标、坏标 → 空' % (_t9, _t11o, _坐10),
       _t9 == 1700000000 and _t10 == 0 and _tH == 1700000000 and _tX == 0 and _t11o == 1700000600 and _ref11 == _o[11]
       and _坐10 == 'ABC123xyz' == _心坐 and _坐11 == '' and _坐12 == 'Q' * 32 and _坐空 == _坐坏 == ''
-      and "Claude-Session: https://claude.ai/code/session_%s' % _坐" in _封源 and "_坐 = re.sub(r'^(session_|cse_)', '', os.environ.get('CLAUDE_CODE_REMOTE_SESSION_ID'" in _封源
+      and (not _封源 or ("Claude-Session: https://claude.ai/code/session_%s' % _坐" in _封源 and "_坐 = re.sub(r'^(session_|cse_)', '', os.environ.get('CLAUDE_CODE_REMOTE_SESSION_ID'" in _封源))   # 〔1203〕封版 已删·免
       and '(时 or 提交之时)(sha)' in _段卡 and '%ct' not in _段卡 and '提交之时(引, 根)' in src.split('def 章推之时(')[1].split('\ndef ')[0]
       and src.count("'--format=%ct'") == 1)
     _流 = open(os.path.join(ROOT, '.github', 'workflows', '巡.yml'), encoding='utf-8').read() if os.path.exists(

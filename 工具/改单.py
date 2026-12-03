@@ -28,7 +28,7 @@
   档⛔：出仓、.git、正文/（列二稿账）、剧情庭之裁档 设定/剧情庭_*.md、改单账、修改清单、单档本身、未在之档。
   --落：照 --立 之法以改前之提交为凭（带 --号 者即其单之「改前」，所动之档补登入单；无 --号 则印 HEAD 之 sha），⛔拷整档；
         验後写前再核盘上未变（他席并写即⛔）；写後再读盘逐条验新恰一见、行数未变。--根：以他目录为仓根（试於副本）。
-  --自测 另渲染 工具/席/剧情庭.js 式段之令（node·假交）验其与本器之约：题档首行之认、单之四键、自验 --施单、守原写空单。
+  （1203 器之大汰：剧情庭.js 删，旧之「式段之令之约」随去。）
 用法：--立 ｜ --毕 ｜ --查 ｜ --单（列清单）｜ --施单 ｜ --自测
 """
 import os as _o, sys as _s
@@ -412,120 +412,6 @@ def 施单(单档, 落=False, 号=None, _写後=None, _验後=None):
     return True
 
 
-# 剧情庭.js 式段之令与本器之约（W60·X11 驳後立：剧情庭.js 无自测，其令以 node 渲染、诸席以假交代之——
-#   验题席之交，以其令中之命令真跑 bash 而得，非手编之首行）
-_庭器 = r"""
-const fs = require('fs'), cp = require('child_process')
-const [, , 档, 案档] = process.argv
-const src = fs.readFileSync(档, 'utf8').replace(/^export const meta/m, 'const meta')
-const AF = Object.getPrototypeOf(async function () {}).constructor
-const 出 = []
-;(async () => {
-  for (const c of JSON.parse(fs.readFileSync(案档, 'utf8'))) {
-    const 令 = [], logs = []
-    const 验 = (prompt) => {
-      const m = /`(f='[^`]*)`/.exec(prompt)
-      const o = cp.execFileSync('bash', ['-c', m[1]], { cwd: c.cwd, encoding: 'utf8' })
-      if (/^题档不在$/m.test(o)) return { topic_exists: false, first_line: '', liao_path: '', liao_exists: false }
-      const 首 = (/^首行=(.*)$/m.exec(o) || [, ''])[1], 料 = /^料=(.*) (有|无)$/m.exec(o) || [, '', '无']
-      return { topic_exists: true, first_line: 首, liao_path: 料[1], liao_exists: 料[2] === '有' }
-    }
-    const 案 = n => ({ name: n, plan: 'p', why_better: 'w', soundness: 's' })
-    const agent = async (prompt, o) => {
-      令.push({ label: o.label, prompt, phase: o.phase, effort: o.effort })
-      if (o.label === '验题·首行') return c.首 || 验(prompt)
-      if (o.label.startsWith('出案')) return c.keep ? { current_judgement: 'x', current_appeal: 9, current_sound: 9, keep: true, proposals: [] }
-        : { current_judgement: 'x', current_appeal: 7, current_sound: 7, keep: false, proposals: [案('a'), 案('b'), 案('c')] }
-      if (o.label === '刺·并攻') return { attacks: ['小说家1', '小说家2', '小说家3', '剧本师1', '剧本师2', '剧本师3'].map(id => ({ id, flaw: 'f', level: '轻', better_claim_true: 'y' })) }
-      if (o.label.startsWith('复评')) return { scores: ['小说家1', '小说家2', '小说家3', '剧本师1', '剧本师2', '剧本师3'].map(id => ({ id, appeal: id === '剧本师1' ? 9 : 6, sound: 8, beats_current: id === '剧本师1', reason: 'r' })), current_appeal: 7, first_choice: '剧本师1' }
-      return '摘要'
-    }
-    let r = null, err = null
-    try { r = await new AF('args', 'agent', 'parallel', 'phase', 'log', src)(c.args, agent, async ts => Promise.all(ts.map(f => f())), () => {}, m => logs.push(m)) }
-    catch (e) { err = String(e && e.message || e) }
-    出.push({ err, r, 令, logs })
-  }
-  process.stdout.write(JSON.stringify(出))
-})().catch(e => { process.stderr.write(String(e && e.stack || e)); process.exit(3) })
-"""
-
-
-def _庭单之约():
-    """→ [(名, 合否)]。剧情庭.js 式段：①题档首行之认（真题档逐一、带／不带反引号、缺、段料不在、题不在、无 W）；
-    ②段裁令与本器之约（单之四键＝_键、自验 --施单、⛔亲改、⛔诸册同步之旧句、⛔grep -c）；③守原之支写空单。"""
-    import tempfile
-    js = os.path.join(ROOT, '工具', '席', '剧情庭.js')
-    if not os.path.isfile(js):
-        return [('㉕约·剧情庭.js 不在（%s）' % js, False)]
-    if not shutil.which('node'):
-        return [('㉕约·node 不在——剧情庭.js 之令渲染不起（⛔以不跑作过）', False)]
-    沙 = tempfile.mkdtemp()
-    os.makedirs(os.path.join(沙, '设定', '剧情庭题')); os.makedirs(os.path.join(沙, '设定', '段案'))
-    open(os.path.join(沙, '设定', '段案', '_料_1-10.md'), 'w', encoding='utf-8').write('料\n')
-    首们 = {'无反引号': '料：设定/段案/_料_1-10.md（段料.py 所汇）', '带反引号': '料：`设定/段案/_料_1-10.md`（段料.py 所汇）',
-           '无料': '# 剧情庭题·势·第 1—10 段', '料不在': '料：`设定/段案/_料_11-20.md`'}
-    for k, 首 in 首们.items():
-        open(os.path.join(沙, '设定', '剧情庭题', k + '.md'), 'w', encoding='utf-8').write(首 + '\n正文\n')
-    真题 = []
-    目 = os.path.join(ROOT, '设定', '剧情庭题')
-    for f in sorted(os.listdir(目)) if os.path.isdir(目) else []:
-        p = os.path.join(目, f)
-        if f.endswith('.md') and os.path.isfile(p):
-            with open(p, encoding='utf-8') as fh:
-                if fh.readline().startswith('料'):
-                    真题.append('设定/剧情庭题/' + f)
-    段 = lambda 题, **k: dict({'题': 题, '名': '试', '式': '段', 'W': 'W99'}, **k)
-    案 = [{'cwd': ROOT, 'args': 段(x), 'keep': False} for x in 真题]
-    案 += [{'cwd': 沙, 'args': 段('设定/剧情庭题/%s.md' % k), 'keep': False} for k in 首们]
-    案 += [{'cwd': 沙, 'args': 段('设定/剧情庭题/无此题.md'), 'keep': False},
-          {'cwd': 沙, 'args': {'题': '设定/剧情庭题/无反引号.md', '名': '试', '式': '段'}, 'keep': False},
-          {'cwd': 沙, 'args': 段('设定/剧情庭题/带反引号.md'), 'keep': True},
-          {'cwd': 沙, 'args': 段('设定/剧情庭题/无反引号.md'), 'keep': False,   # 验题席所报之段料路与首行所点不合（席抄错）⛔认
-           '首': {'topic_exists': True, 'first_line': 首们['无反引号'], 'liao_path': '设定/段案/_料_2-3.md', 'liao_exists': True}}]
-    怪路 = ["设定/剧情庭题/甲'乙.md", '设定/剧情庭题/甲\\乙.md', '设定/剧情庭题/甲\n乙.md']   # X43①：题路入验题之 bash 单引号串，⛔注入
-    案 += [{'cwd': 沙, 'args': 段(x), 'keep': False} for x in 怪路]
-    案档 = os.path.join(沙, '案.json'); 器 = os.path.join(沙, '器.js')
-    open(案档, 'w', encoding='utf-8').write(json.dumps(案, ensure_ascii=False)); open(器, 'w', encoding='utf-8').write(_庭器)
-    try:
-        o = subprocess.run(['node', 器, js, 案档], capture_output=True, text=True, timeout=60)
-        果 = json.loads(o.stdout) if o.returncode == 0 else None
-    except Exception as e:
-        o, 果 = e, None
-    shutil.rmtree(沙, ignore_errors=True)
-    if not 果:
-        return [('㉕约·剧情庭.js 渲染不起：%s' % str(getattr(o, 'stderr', o))[:300], False)]
-    真, 无引, 带引, 无料, 料缺, 无题, 无W, 守, 错路, *怪 = 果[:len(真题)], *果[len(真题):]
-    开 = lambda x, 料='设定/段案/_料_1-10.md': not x['err'] and x['r'] and x['r'].get('料') == 料 and x['r'].get('单') == '设定/_草/W99/剧情庭单.json'
-    闭 = lambda x, 句: bool(x['err']) and '⛔式段不开' in x['err'] and 句 in x['err'] and [c['label'] for c in x['令']] == ['验题·首行']
-    裁令 = next((c['prompt'] for c in 带引['令'] if c['label'] == '裁'), '')
-    单席 = next((c for c in 带引['令'] if c['label'] == '出单'), {})
-    单令 = 单席.get('prompt', '')
-    案令 = [c['prompt'] for c in 带引['令'] if c['label'].startswith('出案')]
-    守令 = next((c['prompt'] for c in 守['令'] if c['label'] == '裁·守原'), '')
-    键 = '{%s}' % ','.join('"%s"' % k for k in _键)
-    return [
-        ('㉕约·真题档首行点段料者俱开庭（%s）' % '、'.join(os.path.basename(x) for x in 真题),
-         bool(真题) and all(not x['err'] and x['r'] and (x['r'].get('料') or '').startswith('设定/段案/_料_') for x in 真)),
-        ('㉖约·首行之认：带／不带反引号俱开；无料、段料不在、题不在、验题席报路不合俱⛔开且只派验题一席；无 W ⛔开、一席不派',
-         开(无引) and 开(带引) and 闭(无料, '首行须写') and 闭(料缺, '段料不在') and 闭(无题, '题档不在') and 闭(错路, '不合')
-         and bool(无W['err']) and 'args.W' in 无W['err'] and not 无W['令']),
-        ('㉖之二约·题路含单引号／反斜杠／换行俱⛔开、一席不派（验题之 bash ⛔注入）',
-         len(怪) == 3 and all(bool(x['err']) and '不许含单引号' in x['err'] and not x['令'] for x in 怪)),
-        ('㉗约·段裁令（1103 X69）：裁席只写裁档——末节「改文之条」、⛔写单、⛔亲改、⛔立改单、⛔grep 大档、来回 ≤25；旧「须同步更新圣经」「当场」「grep -c -F」⛔见；单之四键⛔在裁令',
-         '## 改文之条' in 裁令 and '⛔写单' in 裁令 and '⛔亲改圣经' in 裁令 and '⛔`python3 工具/改单.py --立`' in 裁令
-         and '来回 ≤25' in 裁令 and '⛔grep 大档' in 裁令 and 键 not in 裁令
-         and '须同步更新圣经' not in 裁令 and '当场以' not in 裁令 and '当场改' not in 裁令
-         and 'grep -c -F' not in 裁令 and '★段料（题档首行所点）：`设定/段案/_料_1-10.md`' in 裁令),
-        ('㉗之二约·出单之席（1103 X69）：effort low、单之四键＝本器之键、自验 --施单、⛔再判剧情、⛔立改单、律⑮；出案二席令带「一读段料·⛔grep 大档·来回 ≤40」',
-         单席.get('effort') == 'low' and 键 in 单令 and 'python3 工具/改单.py --施单 设定/_草/W99/剧情庭单.json' in 单令
-         and '⛔再判剧情' in 单令 and '⛔`python3 工具/改单.py --立`' in 单令 and '律⑮' in 单令 and '## 改文之条' in 单令
-         and len(案令) == 2 and all('【限·X69】' in x and '来回 ≤40' in x and '⛔grep 大档' in x for x in 案令)
-         and 带引['r'] and 带引['r'].get('出单') is not None),
-        ('㉘约·式段守原之支：带段料、单写空列 []、返回单与料', '单写空列 `[]`' in 守令 and '★段料（题档首行所点）' in 守令
-         and '须同步更新圣经' not in 守令 and 守['r'] and 守['r'].get('结') == '守原' and 守['r'].get('单') == '设定/_草/W99/剧情庭单.json'),
-    ]
-
-
 def _凭之回灌():
     """→ [(名, 合否)]：丙·改前之凭於真仓回灌——1027 前诸单於 db52f247 俱有其备份目（✓）；以无其目之树（根之笔）作旧备之笔即俱红。"""
     if _git('cat-file', '-e', '%s^{commit}' % 旧备之笔)[0] != 0:
@@ -716,7 +602,6 @@ def 自测():
             shutil.rmtree(d, ignore_errors=True)
     账档, 清单, ROOT = 旧
     shutil.rmtree(t, ignore_errors=True)
-    r += _庭单之约()
     for n, v in r:
         print(('  ✓ ' if v else '  ⛔ ') + n)
     print('负测·改单 %d/%d' % (sum(v for _, v in r), len(r)))

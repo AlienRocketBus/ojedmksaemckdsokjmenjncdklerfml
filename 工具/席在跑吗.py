@@ -20,7 +20,7 @@
 
 **其放行之三种情形**（⛔逐条写明，不许含糊）：
 　①**有席在跑**（心跳新鲜）——放行。
-　②**全书已完本**（`自走.py` 印得出「完本」之判）——放行。
+　②**全书已完本**（正文末章 ≥ 接棒守.终章）——放行。
 　③⛔**作者当面叫停**（盘上有 `设定/_作者叫停.flag`）——放行，**而此档只许作者立，本坐不许自立。**
 
 ⛔⛔**本器头一回真拦人之实（0916 01:14）与其当场露出的一个洞——一并记在此处，不许只记它成了那一半**：
@@ -90,10 +90,12 @@ def 暂停令在():
 
 
 def 完本了吗():
+    """全书初稿已成否（1203 器之大汰：自走 已删——取 接棒守.终章 与 正文之末章 之比，同 接棒守.哨判 之尺）。"""
     try:
-        out = subprocess.run([sys.executable, os.path.join(ROOT, '工具', '自走.py')],
-                             capture_output=True, text=True, timeout=120).stdout
-        return ('完本' in out), out
+        sys.path.insert(0, os.path.join(ROOT, '工具'))
+        import 硬闸, 接棒守
+        末 = 硬闸.末章()
+        return 末 >= 接棒守.终章, '正文末章 %d／终章 %d' % (末, 接棒守.终章)
     except Exception:
         return False, ''
 
@@ -143,7 +145,7 @@ def 我之坐():
         return '未名'
 
 
-後台之器 = ('工具/封版.py', '工具/推.py', '工具/全测.py', '工具/全测并.py', '工具/接棒守.py')   # 1022：⛔认裸 git push（存底守五分一推）
+後台之器 = ('工具/卷後.py', '工具/推.py', '工具/全测.py', '工具/全测并.py', '工具/接棒守.py')   # 1022：⛔认裸 git push（存底守五分一推）
 
 
 def 流在跑(根=None, 今=None, 界=30 * 60):
@@ -299,7 +301,7 @@ def main():
         sys.stdout = sys.stderr
         try:
             print('⛔⛔⛔ 席在跑吗：**本坐持第%s章之锁，而手上无席、无後台之活——收了，书就停**（1022·402 封後书停五时半之形）。' % 锁章)
-            print('   ①第%s章未写：跑 `cd /home/user/the-novel && python3 工具/自走.py`，照其令派席。' % 锁章)
+            print('   ①第%s章未写：读 设定/交接_续跑.md，照新全书大纲续写本十章单元；单元写毕跑 `python3 工具/卷後.py`。' % 锁章)
             print('   ②上一章已封、第%s章该由新会话写（总章三之5 接棒）：' % 锁章)
             print('      `python3 工具/接棒守.py --候主 %s`（run_in_background；报主枝已含方续）→ `python3 工具/心跳.py --收 %s` → '
                   '`python3 工具/接棒守.py --派令 %s`、照其所印 create_trigger 一回 → `python3 工具/接棒守.py --候 %s`（run_in_background）。⛔候人。'
@@ -314,13 +316,12 @@ def main():
         print('⛔⛔⛔ 席在跑吗：**手上没有一样在跑的席——这一回合还没完，不许收。**')
         print('   心跳印：%s' % (行 or '（心跳器无话）'))
         print('')
-        print('★**律⑰**：席一收，头一件事只有一件——**跑 `自走.py`，照它印的那一行派下一席**。')
-        print('　**机制之活、补账之活、治闸之活，一律排在「席已起、Run ID 已回」之後。**')
+        print('★**律⑰**：席一收，头一件事只有一件——**读 设定/交接_续跑.md，照新全书大纲续写本十章单元**。')
+        print('　**机制之活、补账之活、治闸之活，一律排在写书之後。**')
         print('')
-        print('── 现在就跑这一条 ──')
-        print('   cd /home/user/the-novel && python3 工具/自走.py')
-        print('　★它印「起」→ 逐条照抄跑完，末一条 `Workflow(...)`（造章.js——照自走所印；一代 一章.js 已淘汰）')
-        print('　★它印「候」→ 说明另有席在跑；若心跳已死而它仍印「候」，跑 `python3 工具/心跳.py --跳 N` 接手')
+        print('── 十章单元写毕 ──')
+        print('   cd /home/user/the-novel && python3 工具/卷後.py')
+        print('　★若心跳已死，跑 `python3 工具/心跳.py --跳 N` 接手')
         print('⛔**「我现在开它」这六个字不算派席——须回了 Run ID 才算。**')
 
     finally:
@@ -415,9 +416,9 @@ def 自测():
     报('⑱之三 锁在（章非空）→ ⛔交棒中', 交棒之状({'章': 404, '时': _今}, _今)[0], False)
     import tempfile as _t2
     _p = _t2.mkdtemp()
-    for _pid, _c in (('11', b'python3\0/x/\xe5\xb7\xa5\xe5\x85\xb7/\xe5\xb0\x81\xe7\x89\x88.py\0601\0--\xe5\xbe\x8c'), ('12', b'sleep\0' + b'9')):
+    for _pid, _c in (('11', 'python3\0/x/工具/卷後.py\0--演'.encode('utf-8')), ('12', b'sleep\0' + b'9')):
         os.makedirs(os.path.join(_p, _pid)); open(os.path.join(_p, _pid, 'cmdline'), 'wb').write(_c)
-    报('⑯後台之活：/proc 之 cmdline 认得 封版.py', 後台之活(_p), ['工具/封版.py'])
+    报('⑯後台之活：/proc 之 cmdline 认得 卷後.py', 後台之活(_p), ['工具/卷後.py'])
     _sh.rmtree(_p)
     过 = sum(1 for _, ok, _, _ in 格 if ok)
     for 名, ok, 得, 期 in 格:

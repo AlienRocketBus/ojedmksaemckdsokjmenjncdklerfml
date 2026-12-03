@@ -32,10 +32,7 @@
      → rc 3 ⛔交、印「先 python3 工具/体系总图.py --随治 而并交」；`--强` 越之而记。他坐（写书之坐）、含封版之笔（章-N）、未改其源者俱放（⛔增写书之坐一字）。
      〔W921 环3〕兼验：执行清单入库之栏旧（--验 印「⚠ 执行清单 旧／不在」）或未提交、本推新添之法／待缺「等」、新添之器／席／流 ⓪未归
      （负测随主、工具/_*.py 库免）→ 同 rc 3（同律：只拦总编辑之坐；⛔令每器一法）。
-  ⑪ （X195·1129 #12·窗界之棘轮·照纸证之闸之式）图之闸之後：本坐＝接棒守.总编辑、本推改 工具/*.py 或 设定/窗界账.md，
-     而 `窗界哨.py --于 <分叉点>／--于 HEAD --键` 之未答之窗（键＝档＋其界＋其长＋同形第几处·⛔行号）本推有所增 → rc 3 ⛔交，
-     须当场於 设定/窗界账.md 答之（✅ 判对带由）或改其窗；`--强` 越之而记。他坐、章-N 之枝、未改其源、未增 → 放；
-     含「封版#N」之笔（章封·W908 裁八 ⛔拦封）、分叉点不得、逾二十秒、算不得 → 只 ⚠（⛔拦）。
+  ⑪ （窗界之棘轮）1203 器之大汰随窗界哨删。
 
 用法：
   python3 工具/推.py                  # 交 GitHub：推 治-<sha12>（後台跑亦可）→ 印候之令｜rc 3：纸证之闸、图之闸或窗界之棘轮 ⛔交
@@ -139,11 +136,11 @@ def _记(root, s):
 
 
 速检之器 = [('改单', ['改单.py', '--查']), ('工作流账', ['工作流账.py', '--查']), ('复盘', ['复盘.py', '--验']),
-          ('方法坑账', ['方法坑账.py', '--验']), ('剧情庭之关', ['剧情庭之关.py']),
+          ('方法坑账', ['方法坑账.py', '--验']),
           ('法用之废', ['法用之守.py', '--废']),   # ★1027 治-a5d6c101 实踩：新废之去证空验（废前之树亦不红）唯 GitHub 之闸逮（十余分）——四秒先跑
           ('法用之守', ['法用之守.py', '--报', '--无图']),
           # 〔1202 坑74〕改已封之正文（改单）而未跑随改之器即推——G1202-03 补 502:33 一句，推闸九红（阅读器、净重、全书记忆、圣经引号）唯 GitHub 之闸逮（十余分）；四器俱数秒，先跑
-          ('净重对表', ['净重对表.py']), ('全书记忆', ['全书记忆.py']), ('圣经引号', ['圣经引号.py', '--静']),
+          ('全书记忆', ['全书记忆.py']), ('圣经引号', ['圣经引号.py', '--静']),   # 〔1203 器之大汰〕净重对表、剧情庭之关 删
           ('阅读器', ['同步全本阅读器.py', '--check'])]   # ★1103 治-51874fd04c4a 实踩：常令新行缺「法用#」（完备 ⛔·令无证）速检不跑 --报，唯 GitHub 之闸逮——七秒先跑
 
 
@@ -533,64 +530,6 @@ def 图之闸(root=ROOT, 强=False, 基=None, 坐=None, 总=None, 验=None):
                % (改s, 由, 图之档))
 
 
-窗界之源 = ('工具/*.py', '设定/窗界账.md')   # 〔X195 #12〕窗只入於器之改、答只落於窗界账：二者俱未改即⛔算（速）
-
-
-def _未答于(root, 版, 限):
-    """`窗界哨 --于 <版> --键`（root 之器·二版同尺）→ 未答之键之集｜None（版不识、崩、末行不合、键数与所印之数不合）；
-    逾 限 秒 → subprocess.TimeoutExpired（调者 ⚠）。"""
-    r = _跑([sys.executable, os.path.join(root, '工具', '窗界哨.py'), '--于', 版, '--键'], root, timeout=限)
-    行们 = [l for l in (r.stdout or '').split('\n') if l.strip()]
-    m = re.match(r'窗界哨·于 \S+：缺界之窗 \d+｜答过 \d+｜未答 (\d+)$', 行们[-1] if 行们 else '')
-    if r.returncode != 0 or not m:
-        return None
-    键们 = {l.split('\t', 1)[1] for l in 行们 if l.startswith('未答\t')}
-    return 键们 if len(键们) == int(m.group(1)) else None
-
-
-def 窗界之棘轮(root=ROOT, 强=False, 基=None, 坐=None, 总=None, 限=20):
-    """〔X195·1129 #12·接〕交 治-* 前（图之闸之後·照纸证之闸之式）→ (rc, 语)：本推（与 origin/<主枝> 分叉以来）所增之未答之窗
-    （窗界哨 --于 <分叉点> 与 --于 HEAD 之键之差·键＝档＋其界＋其长＋同形第几处、⛔行号；⛔数之差：换形一处、去一添一亦逮）
-    → (3, 语) ⛔交——须当场於 设定/窗界账.md 答之或改其窗；强（--强）→ (0, ⚠语) 越之、记 .git/推.log。
-    只拦总编辑之坐（坐＝接棒守.总编辑）。放 (0, '')：他坐（写书之坐·⛔增一字）、章-N 之枝、未改其源（窗界之源）、未增、器缺；
-    只印 (0, ⚠语)：含「封版#N」之笔（章封·W908 裁八 ⛔拦封）、分叉点不得、二跑合逾 限 秒、算不得。"""
-    坐 = 本坐() if 坐 is None else 坐
-    总 = 总编辑之号() if 总 is None else 总
-    if not 总 or 坐 != 总:
-        return 0, ''
-    if not os.path.exists(os.path.join(root, '工具', '窗界哨.py')):
-        return 0, ''
-    if re.fullmatch(r'章-\d+', _跑(['git', 'rev-parse', '--abbrev-ref', 'HEAD'], root).stdout.strip()):
-        return 0, ''
-    mb = _跑(['git', 'merge-base', 基 or 'refs/remotes/origin/' + 枝, 'HEAD'], root).stdout.strip()
-    if not mb:
-        return 0, '⚠ 窗界之棘轮：分叉点不得，不辨本推添未答之窗否（⛔拦）'
-    if not [x for x in _跑(['git', '-c', 'core.quotepath=off', 'diff', '--name-only', mb, 'HEAD', '--'] + list(窗界之源), root).stdout.split('\n') if x.strip()]:
-        return 0, ''
-    始 = time.time()
-    try:
-        前 = _未答于(root, mb, 限)
-        余 = 限 - (time.time() - 始)
-        if 余 <= 0:
-            raise subprocess.TimeoutExpired('窗界哨', 限)
-        今 = _未答于(root, 'HEAD', 余)
-    except subprocess.TimeoutExpired:
-        return 0, '⚠ 窗界之棘轮：窗界哨 --于 二跑逾 %s 秒（⛔拦）' % 限
-    if 前 is None or 今 is None:
-        return 0, '⚠ 窗界之棘轮：分叉点／HEAD 之未答算不得（%s／%s），不辨本推增否（⛔拦）' % (
-            '?' if 前 is None else len(前), '?' if 今 is None else len(今))
-    增 = sorted(今 - 前)
-    if not 增:
-        return 0, ''
-    列 = '；'.join(增[:6]) + ('等 %d' % len(增) if len(增) > 6 else '')
-    if any(封版之笔.search(x) for x in _跑(['git', 'log', '--format=%s', mb + '..HEAD'], root).stdout.split('\n')):
-        return 0, '⚠ 窗界之棘轮：本推增未答之窗 %d（%s）——含封版之笔（写书之坐之推），⛔拦（章封只 ⚠·W908 裁八）' % (len(增), 列)
-    if 强:
-        _记(root, '窗界之棘轮越（--强）：增未答 %d（%d → %d）：%s' % (len(增), len(前), len(今), 列[:300]))
-        return 0, '⚠ 窗界之棘轮·--强 越之（已记 .git/推.log）：增未答之窗 %d' % len(增)
-    return 3, ('⛔ 窗界之棘轮（X195·只拦总编辑之坐）：本推增未答之窗 %d（未答 %d → %d）：%s\n'
-               '  当场答之：设定/窗界账.md 添「| ✅ | `档` | 行 | `界` | 长 | 缺 | `<其名>` | 判对：<由> |」之行（⛔待窗、⏳ 不算答），'
-               '或改其窗令二界俱全；详 python3 工具/窗界哨.py；确要越之：python3 工具/推.py --强（越而记）' % (len(增), len(前), len(今), 列))
 
 
 def 直推(root=ROOT, 推法=None, 最多=5):
@@ -736,12 +675,6 @@ def 交(root=ROOT, 交法=None, 最多=5, 强=False):
                 if 图rc:
                     _记(root, '图之闸 ⛔交：' + 图语.split('\n')[0][:300])
                     return 图rc
-                窗rc, 窗语 = 窗界之棘轮(root, 强)    # 〔X195·1129 #12〕总编辑之治增未答之窗即 ⛔交（--强 越而记；写书之坐放、章封只 ⚠）
-                if 窗语:
-                    print(窗语)
-                if 窗rc:
-                    _记(root, '窗界之棘轮 ⛔交：' + 窗语.split('\n')[0][:300])
-                    return 窗rc
                 _跑([sys.executable, os.path.join(ROOT, '工具', '存底.py'), '--存'], root, timeout=280)
                 装并器(root)
             sha = _跑(['git', 'rev-parse', 'HEAD'], root).stdout.strip()
@@ -889,7 +822,7 @@ def 自测():
     _r = 速检(_u)
     共 += 1; ok += (len(_r) == 1 and '改单' in _r[0] and '而无改单' in _r[0])
     共 += 1; ok += ('法用之守', ['法用之守.py', '--报', '--无图']) in 速检之器   # ★1103：完备（令无证）推前即逮；〔W912〕--无图：图之行约七秒·⛔拖累写书之推
-    共 += 1; ok += all(k in [x[0] for x in 速检之器] for k in ('净重对表', '全书记忆', '圣经引号', '阅读器'))   # 〔1202 坑74〕改正文之随改四器推前即逮
+    共 += 1; ok += all(k in [x[0] for x in 速检之器] for k in ('全书记忆', '圣经引号', '阅读器'))   # 〔1202 坑74〕改正文之随改四器推前即逮
     共 += 1; ok += ('法用之废', ['法用之守.py', '--废']) in 速检之器   # ★1027：去证空验推前即逮（⛔候 GitHub 之闸）   # ★1016 速检：红者印其末行，绿者⛔报，缺器⛔跑
     _g = tempfile.mkdtemp()                                                  # ★1022 枝正：游离之 HEAD、枝在其祖 → 挪枝检出
     for _c in (['git', 'init', '-q', '-b', 枝], ['git', 'commit', '-q', '--allow-empty', '-m', 'a'], ['git', 'checkout', '-q', '--detach'],
@@ -1015,7 +948,7 @@ def 自测():
     _g2 = lambda *a: subprocess.run(['git'] + list(a), cwd=_w, capture_output=True, text=True, env=_e)
     os.makedirs(os.path.join(_w, '工具')); os.makedirs(os.path.join(_w, '设定', '全书记忆'))
     _旧 = ''.join('旧行 %d\n' % i for i in range(60))
-    open(os.path.join(_w, '工具', '坑账.py'), 'w', encoding='utf-8').write(_旧)
+    open(os.path.join(_w, '工具', '甲器.py'), 'w', encoding='utf-8').write(_旧)
     open(os.path.join(_w, '工具', '乙.py'), 'w', encoding='utf-8').write(_旧)
     open(os.path.join(_w, '设定', '全书记忆', '剧情链.md'), 'w', encoding='utf-8').write(_旧)
     _g2('init', '-q', '-b', 枝); _g2('add', '-A'); _g2('commit', '-q', '-m', '基')
@@ -1025,13 +958,13 @@ def 自测():
     open(os.path.join(_w, '设定', '全书记忆', '剧情链.md'), 'w', encoding='utf-8').write(''.join('重生 %d\n' % i for i in range(60)))
     _g2('add', '-A'); _g2('commit', '-q', '-m', '小改、新档、器生之档')
     _放 = 覆写之检(_w)
-    open(os.path.join(_w, '工具', '坑账.py'), 'w', encoding='utf-8').write(''.join('方法坑账 %d\n' % i for i in range(70)))
+    open(os.path.join(_w, '工具', '甲器.py'), 'w', encoding='utf-8').write(''.join('方法坑账 %d\n' % i for i in range(70)))
     _g2('add', '-A'); _g2('commit', '-q', '-m', '立方法坑账')
     _红 = 覆写之检(_w)
-    _g2('commit', '-q', '--allow-empty', '-m', '覆写：坑账.py 旧器已改名 写作坑账.py，此处係有意重立')
+    _g2('commit', '-q', '--allow-empty', '-m', '覆写：甲器.py 旧器已改名 写作甲器.py，此处係有意重立')
     _有由 = 覆写之检(_w)
     _sh.rmtree(_w, ignore_errors=True)
-    共 += 1; ok += (_放 == [] and len(_红) == 1 and '工具/坑账.py' in _红[0] and '覆写：' in _红[0] and _有由 == [] and 覆写之检(_u) == [])
+    共 += 1; ok += (_放 == [] and len(_红) == 1 and '工具/甲器.py' in _红[0] and '覆写：' in _红[0] and _有由 == [] and 覆写之检(_u) == [])
     # ⑳（1027 #40② #47·坑⑮）费账之检：本会话已毕之 Run 未入费账 → 红、印 费审 --记；在跑之 Run、已记者、无流目 → 放
     _f = tempfile.mkdtemp()
     os.makedirs(os.path.join(_f, '设定'))
@@ -1252,70 +1185,7 @@ print('✓ 纸证之数 %d（待 %d）（底 %d）｜纸证之数 %d ＝ 底 %d'
     if not all(_清细.values()):
         print('  ✗ ㉔ 图之闸兼验（W921 环3）：%s｜%s' % ('、'.join(k for k, v in _清细.items() if not v), str((_缺等, _未归))[:200]))
     共 += 1; ok += all(_清细.values())
-    # ㉘（X195·1129 #12）窗界之棘轮：临时之仓、真之 窗界哨.py（拷入·其 --于 二跑）——总编辑之坐增未答之窗 → 3（印其名、答之路、--强）；
-    #   写书之坐、未改其源、答之（窗界账 ✅ 其名）→ 放；换形（去一旧窗、添一新窗·数不升）→ 3（⛔数之差：杀「len 之比」之变）；
-    #   --强 → 0、记 .git/推.log；含封版之笔 → ⚠ 放；分叉点不得、逾时（限极小）、算不得（器之末行不合）→ ⚠ 放；章-N 之枝 → 放；
-    #   真仓之约：--于 HEAD 之键数 ＝ 盘上 窗界哨.扫／对档 之未答（树未改之档时）；交() 之序：图之闸 → 窗界之棘轮 → 存底。
-    #   ⛔本段之码不书窗之字面（窗界哨扫本档即认作真窗）：窗与其名俱当场拼出。
-    _w = tempfile.mkdtemp()
-    _gw = lambda *a: subprocess.run(['git'] + list(a), cwd=_w, capture_output=True, text=True, env=_e)
-    os.makedirs(os.path.join(_w, '工具')); os.makedirs(os.path.join(_w, '设定'))
-    __import__('shutil').copy(os.path.join(ROOT, '工具', '窗界哨.py'), os.path.join(_w, '工具', '窗界哨.py'))
-    def _落w(p, 字, 提=None):
-        open(os.path.join(_w, p), 'w', encoding='utf-8').write(字 + '\n')
-        if 提:
-            _gw('add', '-A'); _gw('commit', '-q', '-m', 提)
-    _式 = lambda 界, 长: 'r' + "'" + '[' + '^' + 界 + ']{0,%d}' % 长 + "'"           # 窗之字面（拼）
-    _名 = lambda 档, 界, 长: '%s ‖ [' % 档 + '^' + 界 + ']{0,%d} ‖ #1' % 长          # 窗界哨.键 之式（拼）
-    _答 = lambda *名们: '# 窗界账\n' + ''.join('| ✅ | `x` | 1 | `y` | 2 | 。 | `%s` | 判对：样 |\n' % k for k in 名们)
-    _gw('init', '-q', '-b', 枝)
-    _落w('工具/甲.py', 'x = ' + _式('。\\n', 9)); _落w('工具/旧.py', 'y = ' + _式('。', 12)); _落w('设定/窗界账.md', _答())
-    _落w('a.md', '正', '基'); _gw('update-ref', 'refs/remotes/origin/' + 枝, 'HEAD')
-    _W = lambda **k: 窗界之棘轮(_w, 坐=k.pop('坐', '总甲'), 总='总甲', **k)
-    _落w('a.md', '正二', '写书之治（正文）'); _窗未改 = _W()
-    _落w('工具/乙.py', 'z = ' + _式('\\n', 30), '总编辑之治：添一窗缺句号')
-    _窗拦, _窗写 = _W(), _W(坐='写乙')
-    _原坐, _原总 = 本坐, 总编辑之号                                               # 交() 之默路真调之（坐＝总）→ 3、⛔交、记之
-    try:
-        globals()['本坐'] = globals()['总编辑之号'] = lambda: '总甲'
-        with _cl.redirect_stdout(_io.StringIO()) as _ow:
-            _窗交rc = 交(_w)
-    finally:
-        globals()['本坐'], globals()['总编辑之号'] = _原坐, _原总
-    _窗强 = _W(强=True)
-    _志窗 = open(os.path.join(_w, '.git', '推.log'), encoding='utf-8').read() if os.path.exists(os.path.join(_w, '.git', '推.log')) else ''
-    _窗无基, _窗逾 = _W(基='refs/remotes/origin/无此枝'), _W(限=0.0001)
-    __import__('shutil').copy(os.path.join(_w, '工具', '窗界哨.py'), os.path.join(_w, '.git', '窗.bak'))
-    _落w('工具/窗界哨.py', "print('窗界哨·于 HEAD：坏')"); _窗崩 = _W()
-    __import__('shutil').copy(os.path.join(_w, '.git', '窗.bak'), os.path.join(_w, '工具', '窗界哨.py'))
-    _落w('设定/窗界账.md', _答(_名('乙.py', '\\n', 30)), '总编辑之治：答之'); _窗答 = _W()
-    _落w('工具/旧.py', 'y = 1'); _落w('工具/丁.py', 'w = ' + _式('；', 6), '总编辑之治：去一旧窗、添一新窗'); _窗换 = _W()
-    _落w('工具/戊.py', 'v = ' + _式('，', 5), '第503章《某》封版（造式二代·封版#503）'); _窗封 = _W()
-    _gw('checkout', '-q', '-b', '章-503'); _窗章 = _W()
-    __import__('shutil').rmtree(_w, ignore_errors=True)
-    try:                                                                         # 真仓之约：--于 HEAD 之未答 ＝ 盘上之未答（盘上 工具/*.py、窗界账 未改於 HEAD 时）
-        import 窗界哨 as _窗器
-        _真键 = _未答于(ROOT, 'HEAD', 20)
-        _盘净 = _跑(['git', 'diff', '--quiet', 'HEAD', '--'] + list(窗界之源), ROOT).returncode == 0
-        _真约 = isinstance(_真键, set) and (not _盘净 or _真键 == _窗器.未答(_窗器.扫(), open(os.path.join(ROOT, '设定', '窗界账.md'), encoding='utf-8').read()))
-    except Exception as _e28:
-        print('  ✗ ㉘ 真仓之约崩：%s' % _e28); _真约 = False
-    _窗交体 = open(os.path.abspath(__file__), encoding='utf-8').read().split('\ndef 交(')[1].split('\ndef ')[0]
-    _乙名 = _名('乙.py', '\\n', 30)
-    _窗细 = {'未改': _窗未改 == (0, ''),
-            '拦': _窗拦[0] == 3 and '⛔ 窗界之棘轮' in _窗拦[1] and _乙名 in _窗拦[1] and '未答 1 → 2' in _窗拦[1]
-                  and '设定/窗界账.md' in _窗拦[1] and 'python3 工具/推.py --强' in _窗拦[1],
-            '写书放': _窗写 == (0, ''), '强': _窗强[0] == 0 and '越之' in _窗强[1] and '窗界之棘轮越（--强）' in _志窗 and _乙名 in _志窗,
-            '无基': _窗无基[0] == 0 and '分叉点不得' in _窗无基[1], '逾时': _窗逾[0] == 0 and '逾' in _窗逾[1],
-            '崩⚠': _窗崩[0] == 0 and '算不得' in _窗崩[1], '答放': _窗答 == (0, ''),
-            '换形拦': _窗换[0] == 3 and '丁.py' in _窗换[1] and '未答 1 → 1' in _窗换[1],
-            '封⚠': _窗封[0] == 0 and '含封版之笔' in _窗封[1] and '戊.py' in _窗封[1], '章放': _窗章 == (0, ''), '真约': _真约,
-            '交': _窗交rc == 3 and '⛔ 窗界之棘轮' in _ow.getvalue() and '已交' not in _ow.getvalue() and '窗界之棘轮 ⛔交' in _志窗,
-            '序': -1 < _窗交体.find('图rc, 图语 = 图之闸(root, 强)') < _窗交体.find('窗rc, 窗语 = 窗界之棘轮(root, 强)') < _窗交体.find("'存底.py'")
-                  and 'return 窗rc' in _窗交体}
-    if not all(_窗细.values()):
-        print('  ✗ ㉘ 窗界之棘轮：%s｜%s' % ('、'.join(k for k, v in _窗细.items() if not v), str(_窗拦)[:160]))
-    共 += 1; ok += all(_窗细.values())
+    # ㉘（窗界之棘轮）1203 随窗界哨删
     # 〔W919 落地之查·病十〕手排之检 崩 → 只 ⚠、返 []（⛔落 速检 之「判不出」之红而拦治枝之推）
     import _手排 as _手, contextlib, io
     _原手 = _手.手排之检

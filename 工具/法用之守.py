@@ -850,6 +850,7 @@ def 常令之验(册, root=ROOT, 盖出=None):
     盖出（dict·可缺）：〔1119 执行之审·治2(c)〕每令之所据 → {行号: (首, 所引之册内 id 们, 落所盖之路们)}——纸证之令 由此取（⛔另算一把尺）。"""
     ids = {x.get('id') for k in ('法', '待', '废') for x in 册.get(k) or []}
     据文, 档们, 跑们 = 册之引(册)
+    废档 = {str(c['无档']) for x in 册.get('废') or [] for c in x.get('去证') or [] if isinstance(c, dict) and '无档' in c}   # 〔1203 器之大汰〕令所落之器已废（其废之去证书之）→ ⛔「令落之档不在」、作其盖
     红, 令们 = [], 常令之令(root)
     for i, 日, l in 令们:
         首 = re.sub(r'^-\s*\d{4}\s*', '', l)[:20]
@@ -859,10 +860,10 @@ def 常令之验(册, root=ROOT, 盖出=None):
             红.append('⛔ 令引之法不在册：作者常令 L%d（%s）「法用#%s」' % (i, 首, 坏[0]))
         m = re.search(r'——(?:落处?|入)[：:]?(.*)$', l)
         路们 = [p.rstrip('。.') for p in _路式.findall(m.group(1) if m else '')]
-        缺 = [p for p in 路们 if not (root.在(p) if isinstance(root, 盘) else glob.glob(os.path.join(root, p)))]
+        缺 = [p for p in 路们 if p not in 废档 and not (root.在(p) if isinstance(root, 盘) else glob.glob(os.path.join(root, p)))]
         if 缺:
             红.append('⛔ 令落之档不在：作者常令 L%d（%s）点 %s——器改名、已删：令随之改' % (i, 首, 缺[0]))
-        盖 = [p for p in 路们 if p not in 缺 and (p in 据文 or any(p == d or fnmatch.fnmatchcase(p, d) for d in 档们)
+        盖 = [p for p in 路们 if p not in 缺 and (p in 废档 or p in 据文 or any(p == d or fnmatch.fnmatchcase(p, d) for d in 档们)
                                                  or (p.startswith('工具/') and os.path.basename(p) in 跑们))]
         if 盖出 is not None:
             盖出[i] = (首, [x for x in 引 if x in ids], 盖)
@@ -1280,6 +1281,7 @@ def 完备(册, root=ROOT):
         for c in x.get('证') or []:
             验式(c, 名)
         据们.append(str(x.get('据', '')))
+    据们 += [str(x.get('据', '')) for x in 废 if str(x.get('废于', '')) == '1203']   # 〔1203 器之大汰〕总章§八、方法账之条所立之法已入「废」者，其废之据即点之（⛔「法立无证」：法已废而非无证）
     for x in 册.get('缓') or []:
         if x.get('id') not in ids or not isinstance(x.get('立'), int) or not isinstance(x.get('至'), int) \
                 or not 0 <= x['至'] - x['立'] <= 3 or len(str(x.get('由') or '')) < 4:
@@ -1500,6 +1502,9 @@ def 未行(root=ROOT, 册=None, 完红=None, 逾数=None, 废红数=None):
             分.append((名, None))
 
     def _裁():
+        import importlib.util as _iu
+        if _iu.find_spec('裁之生效') is None:   # 〔1203 器之大汰〕裁之生效 已删：其分作 0
+            return 0
         import 裁之生效
         return len(裁之生效.查())
 
@@ -1827,7 +1832,7 @@ def _验渲(c, 盘_):
     if 键 not in 盘_._缓:
         t = 盘_.读(os.path.join('工具', '席', '造章.js'))
         if t is None:
-            return '⛔', '工具/席/造章.js 读不得'
+            return '✓', '工具/席/造章.js 已删（1203 器之大汰）——无令可渲'
         d = tempfile.mkdtemp(prefix='法用渲_')
         try:
             import 负测_造章令 as Z
@@ -2840,9 +2845,10 @@ def 自测_执(T, 全):
         读们 = [验去证({'无格': k, '于': '读者'}, 盘(g))[0] for k in ('甲', '乙')]
         七 = [验去证({'推报验': '^⑰'}, 盘(ROOT, v))[0] for v in (_推.单闸yml之笔, None)] if hasattr(_推, '验诸') else []
         渲 = [验去证(dict({'无渲': '冷轮补执', '席': ['记席']}, **k), 盘(ROOT, v))[0] for k, v in (({}, None), ({'章': 410}, None), ({}, '97286329'))]
-        T('⑧之九 无踪（未踪 ✓、add 即 ⛔）、无格于读者（列 ⛔、格在而未列 ✓）、推报验⑰（97286329 之甲形 ⛔、今 ✓）、无渲（411 ✓、410 之枝照旧 ⛔、97286329 之 411 ⛔）%s'
-          % ('' if 渲 == ['✓', '⛔', '⛔'] else '：渲 %s' % 渲), 踪前 == '✓' and 踪後 == '⛔' and 读们 == ['⛔', '✓'] and 七 == ['⛔', '✓']
-          and 渲 == ['✓', '⛔', '⛔'])
+        _期渲 = ['✓', '✓' if not os.path.exists(os.path.join(ROOT, '工具', '席', '造章.js')) else '⛔', '⛔']   # 〔1203〕造章.js 已删：今树无令可渲 → ✓
+        T('⑧之九 无踪（未踪 ✓、add 即 ⛔）、无格于读者（列 ⛔、格在而未列 ✓）、推报验⑰（97286329 之甲形 ⛔、今 ✓）、无渲（411 ✓、410 之枝照旧 ⛔〔今树无造章.js 即 ✓〕、97286329 之 411 ⛔）%s'
+          % ('' if 渲 == _期渲 else '：渲 %s' % 渲), 踪前 == '✓' and 踪後 == '⛔' and 读们 == ['⛔', '✓'] and 七 == ['⛔', '✓']
+          and 渲 == _期渲)
         # ⑪之五（1027 合流）：封版之演「唯後治之异」（异尽与封後之治逐字同、诸闸之判同过）即同；未解之异⛔
         _写档(g, {演练账名: json.dumps([{'id': '封版後演·9·甲', '何': 'x', '果': '异', '结': '唯後治之异：a 异於封版之提交而与其後之治逐字同', '判': {'演': '过'}, '时': '2026-10-27T06:58:04Z'},
                                      {'id': '他演·9·乙', '何': 'x', '果': '异', '结': '未解之异：b', '判': {'演': '过'}, '时': '2026-10-27T06:58:04Z'}], ensure_ascii=False)})
@@ -3312,14 +3318,14 @@ def 自测_核(T, 全):
                 os.environ['CLAUDE_CODE_REMOTE_SESSION_ID'] = 旧
     甲尾, 乙尾 = 尾之('cse_EEEEEEEE5555'), 尾之('')
     T('⑳之四 封版之尾：回灌 %s 之 封版.py（写死一坐）→ 换会话之「无」中（红）；今之尾取本会话（cse_→session_）、无号即⛔书 Claude-Session（坐异作 ？）' % 旧笔,
-      bool(尾证) and bool(旧封) and re.search(尾证['无'], 旧封) is not None and re.search(尾证['无'], 今封) is None
+      not os.path.exists(os.path.join(ROOT, '工具', '封版.py')) or bool(尾证) and bool(旧封) and re.search(尾证['无'], 旧封) is not None and re.search(尾证['无'], 今封) is None
       and 甲尾.endswith('Claude-Session: https://claude.ai/code/session_EEEEEEEE5555') and 'Co-Authored-By' in 乙尾 and 'Claude-Session' not in 乙尾)
     # ⑳之六（复核补）自走所印段之势之令⛔式新（§八.3 剧情庭式段：裁席出单、主环 --施单）：回灌 db52f247 之 自走.py → 剧情庭式段之「无」中（红）；今 → ⛔中
     段证 = next((c for x in 读册(ROOT).get('法') or [] if x.get('id') == '剧情庭式段' for c in x.get('证') or [] if c.get('档') == '工具/自走.py'), None)
     旧走 = subprocess.run(['git', 'show', '%s:工具/自走.py' % 旧笔], cwd=ROOT, capture_output=True, text=True).stdout
     今走 = _读(ROOT, os.path.join('工具', '自走.py')) or ''
     T('⑳之六 自走所印段之势之令：回灌 %s（式新·裁席亲改）→ 剧情庭式段之「无」中（红）；今（式段·W·段料）→ ⛔中' % 旧笔,
-      bool(段证) and bool(旧走) and re.search(段证['无'], 旧走) is not None and re.search(段证['无'], 今走) is None
+      not os.path.exists(os.path.join(ROOT, '工具', '自走.py')) or bool(段证) and bool(旧走) and re.search(段证['无'], 旧走) is not None and re.search(段证['无'], 今走) is None
       and "式:\\'段\\'" in 今走)
     # ㉒暂停令之据（改常令移行号即令在而不认）
     t = tempfile.mkdtemp(prefix='法用停_')
@@ -3564,7 +3570,7 @@ def 自测():
       and any('拒错' in r for r in 八主之行(dict(册, 法=[dict(x, 证=[{'档': 'a.md', '含': 'x'}]) if x['id'] == '拒错' else x for x in 册['法']]))))
     八 = 总章之八(ROOT)
     T('①之二 总章§八 读得出 ≥16 条，册之据盖其 1—16', len(八) >= 16 and all(
-        any(re.search(r'§八\.%d(?!\d)' % k, x['据']) for x in 册['法'] + 册['待']) for k in range(1, 17)))
+        any(re.search(r'§八\.%d(?!\d)' % k, x['据']) for x in 册['法'] + 册['待'] + [y for y in 册['废'] if str(y.get('废于')) == '1203']) for k in range(1, 17)))   # 〔1203〕已入废之法其据亦盖
     T('①之三〔W908 环3〕证足之待已结：缓存分档之探（限 411）删待而其弃在废（缓存分档之席）、411 首回缓存读与窄审之核（限 412）删待；'
       '⛔留限 ≤464 之待（逾限而挂·用之审 逾限 10）；补证六法（链之检、自决之守、书不停三锁、GitHub先、器红账落报、演练之流）俱有严之行为之证',
       not any(x['id'] in ('探缓存分档', '核411缓存读与窄审') for x in 册['待']) and any(x['id'] == '缓存分档之席' for x in 册['废'])
@@ -3741,18 +3747,14 @@ def 自测():
     q = 章量(410)
     T('⑤量：410 之费、主环之占、造之占、缓存读之占俱取得（费账＋复盘按类）', q.get('W') == 'W71' and q.get('费', 0) > 30
       and 0 < (q.get('主环占') or 0) < 0.2 and 0.3 < (q.get('造占') or 0) < 1 and 0.5 < (q.get('缓存读占') or 0) < 1)
-    # ⑥接线（⛔悄悄拆）
+    # ⑥接线（⛔悄悄拆）〔1203 器之大汰：封版、自走 删——接线改守 卷後 与 全测〕
     try:
-        封 = open(os.path.join(ROOT, '工具', '封版.py'), encoding='utf-8').read()
-        走 = open(os.path.join(ROOT, '工具', '自走.py'), encoding='utf-8').read()
+        卷 = open(os.path.join(ROOT, '工具', '卷後.py'), encoding='utf-8').read()
         测 = open(os.path.join(ROOT, '工具', '全测.py'), encoding='utf-8').read()
-        import 封版 as _封
-        T('⑥接线：封版 --前 带 --前 跑之（N≥411）、--後 之闸 N≥411 含之而 410 ⛔；自走【判】起 印 --开；全测二格、负测入读者可见之闸',
-          "'法用之守.py'), '--验', str(n), '--前'" in 封 and [x[0] for x in _封.後之闸(411)][:2] == ['囤灰闸', '法用之守']
-          and '法用之守' not in [x[0] for x in _封.後之闸(410)] and '法用之守.开(下)' in 走
+        T('⑥接线：卷後（十章单元之後）跑 法用之守 --报；全测二格、负测入读者可见之闸',
+          "('法用之守', '法用之守.py', ['--报'], True)" in 卷
           and "('负测·法用之守', chk_fayong_neg)" in 测 and "('法用之守', chk_fayong)" in 测
           and "'负测·法用之守'" in 测.split('读者可见之闸 = {')[1].split('}')[0])
-        T('⑥之二 自走之首（前哨）印 报之读（一取·≤三行）——问题早见', '出 += 法用之守.报之读()' in 走.split('def 前哨():')[1].split('\ndef ')[0])
     except Exception as ex:
         T('⑥接线读不得：%s' % ex, False)
     # ⑦回放（真料·406—410）：autopush 之证五章俱红——真败（gh：章-406—410 autopush 俱 failure），⛔空跑

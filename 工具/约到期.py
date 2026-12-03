@@ -44,9 +44,23 @@ import sys
 import importlib.util as _iu
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-_sp = _iu.spec_from_file_location('_bd', os.path.join(ROOT, '工具', '比带.py'))
-_mb = _iu.module_from_spec(_sp)
-_sp.loader.exec_module(_mb)
+class _mb:
+    """〔1203 器之大汰〕比带、开轮六检 已删——其 _白（章之白文：【本章亮点】以前）、_拍（以＊分拍）移此。"""
+    @staticmethod
+    def _白(c):
+        try:
+            if not hasattr(_mb, '_图'):
+                sys.path.insert(0, os.path.join(ROOT, '工具'))
+                from 硬闸 import 诸章
+                _mb._图 = 诸章()
+            f = _mb._图.get(c)
+            return open(f, encoding='utf-8').read().split('【本章亮点')[0] if f else ''
+        except Exception:
+            return ''
+
+    @staticmethod
+    def _拍(b):
+        return [re.sub(r'\s', '', p) for p in b.split('＊') if p.strip()]
 
 _HAN = {'一': 1, '二': 2, '两': 2, '三': 3, '四': 4, '五': 5,
         '六': 6, '七': 7, '八': 8, '九': 9, '十': 10}

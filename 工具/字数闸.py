@@ -57,7 +57,7 @@ import io, os, re, sys
 
 根 = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(根, '工具'))
-from 亮点对表 import 诸章  # noqa: E402
+from 硬闸 import 诸章  # noqa: E402
 
 CN = {'零': 0, '一': 1, '二': 2, '三': 3, '四': 4, '五': 5, '六': 6, '七': 7, '八': 8, '九': 9, '两': 2}
 式 = re.compile(r'[“「]([^”」]{1,30})[”」]([^，。！？\n这那]{0,2}?)([一二三四五六七八九十两]+)个字')

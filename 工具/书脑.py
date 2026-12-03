@@ -39,8 +39,15 @@ def _num(s):
     s = str(s)
     if s.isdigit():
         return int(s)
-    import 自走
-    return 自走._num(s)
+    tot, cur = 0, 0   # 〔1203 器之大汰〕自走 已删，其 _num 移此
+    CN = {'零': 0, '〇': 0, '一': 1, '二': 2, '两': 2, '三': 3, '四': 4, '五': 5, '六': 6, '七': 7, '八': 8, '九': 9}
+    for ch in s:
+        if ch in CN:
+            cur = CN[ch]
+        elif ch in '十百千':
+            tot += (cur or 1) * {'十': 10, '百': 100, '千': 1000}[ch]
+            cur = 0
+    return tot + cur
 
 
 _正文图 = {}
@@ -430,7 +437,7 @@ def 开篇(k=10, root=ROOT, 全=False):
         三证 = os.path.join(root, '设定', '_草', 'W930', '三证_第1-3章.md')
         if os.path.exists(三证):
             print('  〔第1—3章之三证〕%s' % os.path.relpath(三证, root))
-    for 档, 言 in (('设定升级_W937.md', '二稿之设定升级案·W937（约 16）'), ('设定升级_W937_约.json', '二稿之设定之约·W937（机读）'), ('裁_1203_永禁词之废.md', '永禁词之机制已废·1203')):
+    for 档, 言 in (('03_人物新册.md', '二稿之料·人物新册'), ('剧情不合理区.md', '二稿之料·一稿剧情不合理之区'), ('人物之审_至第388章.md', '二稿之料·人物之审'), ('大升级通读', '二稿之料·一稿通读之诊（目）'), ('设定升级_W937.md', '二稿之设定升级案·W937（约 16）'), ('设定升级_W937_约.json', '二稿之设定之约·W937（机读）'), ('裁_1203_永禁词之废.md', '永禁词之机制已废·1203')):
         if os.path.exists(os.path.join(root, '设定', 档)):
             print('  〔%s〕设定/%s' % (言, 档))
     for f in sorted(glob.glob(os.path.join(root, '设定', '大升级通读', '第1-10章_*.md'))):
