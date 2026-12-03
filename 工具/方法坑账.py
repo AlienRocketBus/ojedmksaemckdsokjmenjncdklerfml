@@ -14,7 +14,7 @@
 逐坑写新法如何排除之；新坑一入账，凡待立之法俱红，至补其排除方绿。工作流账 --开 亦逐坑印、有效之据须写坑之检。
 **1027 执行之核（作者令「要避之坑须全部执行起来，并核查执行没有」）**：
   ①坑必有格：已守之坑（不论号）须点名守它之全测之格；㊲起之坑已治未守亦须格；复踩 ≥2 之坑（不论状）须有格——同错⛔犯三回。
-    格须在读者可见之闸（红即拦推）；唯「器红级」之坑（费审、方法之坑，⛔关稿、书停、推）许其格只在全测（器红入账、逾三章即拦）。
+    格在全测即可（〔1203〕「格须在读者可见之闸」之棘轮删）；「器红级」之标照留（只记）。
   ②已治未守／未治之计须带「限：NNN章」或「限：MMDD」——末章 ≥ 限、或今日 > 限 即红（⛔无期之计：纸上之治永不落）。
 ⛔一刀切：凡新律须同枝内把现存之违者治平（已守而有现成之格者 --格 回填；无格可配者降「已治未守」带限）。
 
@@ -222,7 +222,7 @@ def 验(root=ROOT, 章=None, 今=None):
                 elif 逾:
                     坏.append('%s %s而逾限（%s）——照计治落、--守 %d <档>，或降其坑另立新计（⛔悄悄续期）' % (号, 状, 逾, k.get('号', 0)))
         # ★1022 坑必有格；1027 执行之核：已守之坑不论号须格（纸上之守⛔算守）；㊲起已治未守亦须格；复踩 ≥2 之坑须格——
-        #   格须在读者可见之闸（红即拦推）；器红级（费审、方法之坑）许只在全测（器红入账、逾三章即拦）。
+        #   〔1203〕「格须在读者可见之闸」（闸只增⛔减之棘轮）删：格在全测即可，⛔逼其拦推。
         复 = len(k.get('复踩') or [])
         须格 = (状 == '已守') or (k.get('号', 0) >= 有格之起 and 状 != '未治') or 复 >= 2
         格们 = k.get('格') or []
@@ -232,8 +232,6 @@ def 验(root=ROOT, 章=None, 今=None):
         for g in 格们:
             if g not in 名们:
                 坏.append('%s 之格「%s」不在全测' % (号, g))
-            elif g not in 拦们 and k.get('级') != '器红':
-                坏.append('%s 之格「%s」不在读者可见之闸（红不拦推，守可被悄悄改坏；费审、方法之坑可 --级 %d 器红 "由"）' % (号, g, k.get('号', 0)))
             elif 状 == '已守' and 器之.get(g) and not (器之[g] & set(k.get('守', []))):
                 坏.append('%s 之格「%s」所验之器（%s）不在其守之档——格⛔借他坑之格充数' % (号, g, '、'.join(sorted(器之[g]))))
         if k.get('级') == '器红' and len(str(k.get('级由', '')).strip()) < 4:
@@ -272,6 +270,8 @@ def 验(root=ROOT, 章=None, 今=None):
         漏 = [圈(k['号']) for k in d['坑'] if k.get('状') != '已汰' and 圈(k['号']) not in m.group(1)]
         if 漏:
             坏.append('%s 之坑之检漏：%s（新坑入账，凡待立之法俱须补其排除）' % (名, ''.join(漏)))
+    for p, i, 词, 片 in 限写之扫(root):
+        坏.append('坑78 限写之规复立：%s:%d「%s」——%s（1203 作者令：限写书者一律删、永⛔复立；改书为正面之实）' % (p, i, 词, 片))
     fp = os.path.join(root, 法典)
     if os.path.exists(fp):
         法 = open(fp, encoding='utf-8').read()
@@ -283,12 +283,54 @@ def 验(root=ROOT, 章=None, 今=None):
     return not 坏, 坏
 
 
+# ★1203 坑78·限写之规复立（作者令「限制写书的……以後这种东西永远不再弄」）：扫二稿之档，凡见禁词表、上页之禁、禁写之口吻即红。
+#   只扫新书之档（新圣经、二稿圣经.json、新纲、W189 诸设计、九鼎镇气/ 之设计与令·正文之章⛔扫）；⛔扫常令与删单（其记作者废禁之令，含此等字为史）。
+#   豁免：词前八字内有「无／废／删／不设／没有／作罢」或词後八字内有「废／删／作罢」——述「已废、本书无」之句非立禁。
+限写之式 = re.compile(r'禁词表|禁用之词|禁词|上页之禁|⛔\s*写|⛔\s*上页|禁写|禁止写|不准写|不许写|不得早出|不许上页|不上页|页上⛔')
+限写豁免前 = re.compile(r'无|废|删|不设|没有|作罢')
+限写豁免後 = re.compile(r'废|删|作罢')
+章名式 = re.compile(r'第[0-9〇零一二三四五六七八九十百千]+章')
+
+
+def 新书之档(root=ROOT):
+    出 = [os.path.join('设定', '00_九鼎镇气_圣经.md'), os.path.join('设定', '书脑', '二稿圣经.json'),
+         os.path.join('设定', '全书新纲_W939.md')]
+    出 += sorted(os.path.relpath(f, root) for f in glob.glob(os.path.join(root, '设定', '_草', 'W189', '*.js')))
+    书 = os.path.join(root, '九鼎镇气')
+    if os.path.isdir(书):
+        for dp, _, fs in os.walk(书):
+            # 正文之章⛔扫：人物之对白可自然有「不准写」之类（慎重主义：守⛔伤书）——只扫设计、圣经、执笔之令
+            if '正文' in os.path.relpath(dp, 书).split(os.sep):
+                continue
+            出 += sorted(os.path.relpath(os.path.join(dp, f), root) for f in fs
+                        if f.endswith(('.md', '.js', '.json', '.txt')) and not 章名式.search(f))
+    return [p for p in 出 if os.path.exists(os.path.join(root, p))]
+
+
+def 限写之扫(root=ROOT):
+    """→ [(档, 行号, 词, 片)]：新书之档中限写之式（坑78）。"""
+    出 = []
+    for p in 新书之档(root):
+        try:
+            L = open(os.path.join(root, p), encoding='utf-8').read().split('\n')
+        except Exception:
+            continue
+        for i, l in enumerate(L, 1):
+            for m in 限写之式.finditer(l):
+                前, 後 = l[max(0, m.start() - 8):m.start()], l[m.end():m.end() + 8]
+                if 限写豁免前.search(前) or 限写豁免後.search(後):
+                    continue
+                出.append((p, i, m.group(0), l[max(0, m.start() - 15):m.end() + 15]))
+    return 出
+
+
 def 待立之档(root=ROOT):
     """设定/方法升级_*.md 之档首（首二十行）书「状：待立」者。"""
     出 = []
     for f in sorted(glob.glob(os.path.join(root, '设定', '方法升级_*.md'))):
         首 = '\n'.join(open(f, encoding='utf-8').read().split('\n')[:20])
-        if re.search(r'状[:：]\s*待立', 首):
+        m = re.search(r'状[:：]\s*(待立|已立)', 首)   # 〔1203〕取首见之状：已立之档首行後引「状：待立」之述⛔误认作待立
+        if m and m.group(1) == '待立':
             出.append(f)
     return 出
 
@@ -308,7 +350,7 @@ def 查(root=ROOT):
 
 def 立(名, 根, 治, 计, 踩='', 费='', root=ROOT):
     d = 读(root)
-    n = len(d['坑']) + 1
+    n = len(d['坑']) + len(d.get('删号', [])) + 1   # 〔1203〕删号空而⛔复用：新号接其後
     d['坑'].append({'号': n, '名': 名, '踩': 踩 or time.strftime('%Y-%m-%d', time.gmtime()), '费': 费, '根': 根, '治': 治,
                    '守': [], '状': '未治' if 计.strip() == '未治' else '已治未守', '计': 计, '复踩': []})
     写(d, root); 同步(root, d)
@@ -444,7 +486,7 @@ def 自测():
             g0 = V()                                           # 回灌：② 号 <37、已守而无格（旧律之免）→ 今即红
             g1 = 格(2, ['负测·无'], t)
             格(2, ['负测·乙'], t)
-            g2 = V()                                           # 格不在读者可见之闸（注中之名⛔算）→ 红
+            g2 = V()                                           # 〔1203〕格不在读者可见之闸 → ⛔红（棘轮删）
             g2b = 级(2, '器红', '', t)                          # 器红级无由 → 拒
             级(2, '器红', '费审之坑·⛔关稿', t)
             g3 = V()[0]                                        # 器红级：其格许只在全测
@@ -452,7 +494,7 @@ def 自测():
             d = 读(t); d['坑'][1]['格'] = ['负测·甲']; 写(d, t); 同步(t, d)
             g4 = V()[0]
         共 += 1; ok += (g0[0] is False and any('② 已守而无格' in x for x in g0[1]) and g1 is False
-                      and g2[0] is False and any('不在读者可见之闸' in x for x in g2[1]) and g2b is False and g3 is True and g4 is True)
+                      and g2[0] is True and g2b is False and g3 is True and g4 is True)   # 〔1203〕格不在读者可见之闸⛔红
         # 1022 复核：㊲起已治未守亦须格；格所验之器不在守之档即红（⛔借格）
         open(os.path.join(t, '工具', '全测.py'), 'w', encoding='utf-8').write(
             "读者可见之闸 = {\n    '负测·甲', '负测·丙',\n}\ndef chk_a():\n    return _自测之项('负测·甲', '工具/甲.py')\n\n"
@@ -523,6 +565,25 @@ def 自测():
                       and '已汰' in open(os.path.join(t, 'README.md'), encoding='utf-8').read())
         # ★1027（#48 #138）：入口三档（第一铁律之档已删）；回灌：旧之四档表即红
         共 += 1; ok += (len(入口) == 3 and not any('第一铁律' in p for p in 入口) and 'README.md' in 入口)
+        # ★1203 坑78：新书之档立禁即红（负测）；述「本书无禁用之词」「禁词机制废」⛔红；常令含禁字⛔扫
+        os.makedirs(os.path.join(t, '设定', '书脑'), exist_ok=True)
+        圣 = os.path.join(t, '设定', '00_九鼎镇气_圣经.md')
+        常 = os.path.join(t, '设定', '00_作者常令_不停之律.md')
+        open(常, 'a', encoding='utf-8').write('作者令：禁写、禁词表、上页之禁俱删\n')
+        open(圣, 'w', encoding='utf-8').write('一\n本书无任何禁用之词、无「上页之禁」（作者令：禁词机制彻底废除）\n')
+        z0 = 限写之扫(t)
+        for 坏句 in ('赵阙之名⛔写', '禁写：钱满之县名', '第53章前不准写断口', '禁词表：九息', '此事不上页', '鼎心不得早出'):
+            open(圣, 'a', encoding='utf-8').write(坏句 + '\n')
+        z1 = 限写之扫(t)
+        os.makedirs(os.path.join(t, '九鼎镇气'), exist_ok=True)
+        open(os.path.join(t, '九鼎镇气', '卷一设计.md'), 'w', encoding='utf-8').write('上页之禁：骊山\n')
+        open(os.path.join(t, '九鼎镇气', '第1章_地窖.md'), 'w', encoding='utf-8').write('「这事不准写进账里。」他说\n')
+        os.makedirs(os.path.join(t, '九鼎镇气', '正文'), exist_ok=True)
+        open(os.path.join(t, '九鼎镇气', '正文', '一.md'), 'w', encoding='utf-8').write('老师不许写这个字\n')
+        z2 = 限写之扫(t)
+        oz, 坏z = 验(t)
+        共 += 1; ok += (z0 == [] and len(z1) == 6 and len(z2) == 7 and not any('常令' in x[0] for x in z2)
+                      and oz is False and sum('坑78 限写之规复立' in x for x in 坏z) == 7)
     finally:
         shutil.rmtree(t)
     # ★1027 回灌旧树：db52f247 之坑账照今之律验即红（① 已守而无格、② 计无限……）——⛔空验

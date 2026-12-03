@@ -1,6 +1,12 @@
 # -*- coding: utf-8 -*-
 """席在跑吗（2026-09-15 立·**律⑰之机化**）——**本坐想收回合的那一刻，由机器拦一次。**
 
+〔1203 作者令「写书不允许有任何的限制」·今之行〕本钩只问护稿一事：**末一存底逾十五分而盘上有未存之稿**即顶回一次，
+　令先存底（`python3 工具/存底守.py --一回`）再收；余俱放行（Stop 钩之 stop_hook_active 已在即放，⛔循环）。
+　⛔再以「手上无席」「己持锁而闲」「己撤锁未候接棒」顶回、⛔令「必须续写」、⛔指一稿之交接——
+　二稿之序（写一单元→读者团与作者亲读→作者点头→下一单元）候读、候点头俱係正当之停。二稿依 设定/全书新纲_W939.md 与 设定/00_九鼎镇气_圣经.md。
+　下文係立器之史（一稿·律⑰），只作参考。
+
 ★**其所由来·说实话**：**「不许停」这一条，作者当面说过不止一次；本坐也把它写成了律⑮⑯⑰**，
 　**而 0915 当日仍旧停了一回**（333 之席跑完→去补机制→收回合，手上一样在跑的席也没有）。
 ⛔**故：再写第四条律没有用。**
@@ -231,101 +237,52 @@ def 子席在跑(根=None, 界=10 * 60, 今=None):
     return any(今 - os.path.getmtime(f) <= 界 for f in _g.glob(os.path.join(根, '*', '*', 'subagents', 'agent-*.jsonl')))
 
 
-def 判路(叫停=False, 暂停=False, 有席=False, 锁坐='', 我坐='', 转录活=False, 後台活=False, 完本=False,
-        交棒中=False, 撤锁者='', 流活=False, 守书=False):
-    """⛔纯判（main 只走此一条路）：回 (rc, 由)。rc=0 放行｜2 拦（无席）｜3 拦（己持锁而闲）｜4 拦（己撤锁而未候接棒）。"""
+存底迟分 = 15        # 分：末一存底逾此而盘上有未存之稿 → 顶回一次（同 接棒守.存底迟分）
+
+
+def 判路(未存=None, 末存分=None, 续=False, 叫停=False):
+    """⛔纯判（main 只走此一条路）：护稿之问 → (rc, 由)。rc=0 放行｜2 拦（末存逾界而有未存之稿）。
+    〔1203〕⛔以「无席」「己持锁而闲」「己撤锁」顶回、⛔令续写。续（stop_hook_active）即放（⛔循环）；未存、末存分 读不得（None）即放。"""
     if 叫停:
         return 0, '叫停'
-    if 暂停:
-        return 0, '暂停令'
-    if 守书:
-        return 0, '守书之坐（只查、⛔写书）'
-    己 = bool(我坐) and 我坐 != '未名'
-    if 有席 and 己 and 锁坐 == 我坐:
-        # ★1022（402 封後书停五时半）：锁为本坐所持——唯真在跑之工作流或流程之後台活方许收；
-        #   ⛔以「十五分内有转录写过」充之（复核所逮：流毕之後十五分，持锁者得闲收，书停至定时之保）。
-        if 流活 or 後台活:
-            return 0, '己锁·流或後台在跑'
-        return 3, '己持锁而闲'
-    if 转录活:
-        return 0, '转录在写'
-    if 後台活:
-        return 0, '後台之活'
-    if 有席:
-        return 0, '他坐在跑'
-    if 完本:
-        return 0, '完本'   # 〔1203·X221〕全书止於终章：终章已封而本坐撤锁，⛔逼候接棒（无下章可接）
-    if 己 and 撤锁者 == 我坐:
-        # ★1022：锁空而撤者係本坐——交了棒须候人接住（接棒守 --候 在跑即上一条放行）；⛔限三十分（复核所逮：候逾时醒来即被令自写）
-        return 4, '己撤锁而未候接棒'
-    if 交棒中:
-        return 0, '交棒中'
-    if 完本:
-        return 0, '完本'
-    return 2, '无席'
+    if 续:
+        return 0, '已顶回一次（stop_hook_active）'
+    if 未存 and 末存分 is not None and 末存分 > 存底迟分:
+        return 2, '有未存之稿'
+    return 0, '无未存之稿'
+
+
+def 存之况(根=None, 今=None):
+    """→ (未存之路们｜None, 末存距今之分｜None)：取 接棒守.存底末刻／未存之算（⛔另造尺）。读不得即 (None, None)。"""
+    try:
+        sys.path.insert(0, os.path.join(ROOT, '工具'))
+        import 接棒守
+        import 存底守
+        今 = int(今 or time.time())
+        行们 = open(存底守.日志, encoding='utf-8', errors='ignore').read().split('\n')[-400:]
+        存, _ = 接棒守.存底末刻(行们, 今)
+        if not 存:
+            return None, None
+        return 接棒守.未存之算(根 or ROOT, 存), (今 - 存) // 60
+    except Exception:
+        return None, None
 
 
 def main():
-    if os.path.exists(叫停):
-        print('✓席在跑吗：作者已叫停（设定/_作者叫停.flag 在盘上）——放行。')
-        return 0
-    # ★1017（坑⑭复踩：作者令「大审毕即暂停」已立於盘上之暂停令，自走.py 判「停」，而本钩不认，逼派 398）：暂停令在即放行
-    在停, 停由 = 暂停令在()
-    if 在停:
-        print('✓席在跑吗：%s——放行（⛔派席；作者令下方 `python3 工具/暂停令.py --解`）。' % 停由[:120])
-        return 0
-    有席, 行 = 问心跳()
-    锁 = 锁之档()
-    锁坐, 锁章 = 锁之主(锁) if 有席 else ('', None)
-    交, _, 毕章 = (False, '', None) if 有席 else 交棒之状(锁)
-    撤者 = str(锁.get('坐') or '') if (not 有席 and isinstance(锁, dict) and 锁.get('章') is None) else ''
-    毕章 = 毕章 if 毕章 is not None else (锁.get('毕') if isinstance(锁, dict) else None)
-    转, 档 = 席之转录在写()
-    後 = 後台之活()
-    流 = 流在跑() or 子席在跑()
-    rc, 由 = 判路(有席=有席, 锁坐=锁坐, 我坐=我之坐(), 转录活=转, 後台活=bool(後), 交棒中=交, 撤锁者=撤者,
-                流活=流, 守书=守书之坐(),
-                完本=(False if (有席 or 转 or 後 or 交) else 完本了吗()[0]))
-    if rc == 0:
-        print('✓席在跑吗：%s——放行。%s' % (由, ('（%s）' % '、'.join(後)) if 後 else ''))
-        if 行:
-            print('   心跳印：%s' % 行)
-        return 0
-    if rc == 4:
-        print('⛔⛔⛔ 席在跑吗：**本坐已撤锁、交第%s章之棒，而无人接住、本坐亦未候——⛔交了棒不看就收工**（1022）。' % 毕章, file=sys.stderr)
-        print('   跑 `python3 工具/接棒守.py --候 %s`（run_in_background）；候逾时则再跑 `python3 工具/接棒守.py --派令 %s`、'
-              '照其所印 create_trigger 一回，再候。⛔本坐自写（防两坐同写）。' % (毕章, 毕章), file=sys.stderr)
-        return 2
-    if rc == 3:
-        _o = sys.stdout
-        sys.stdout = sys.stderr
-        try:
-            print('⛔⛔⛔ 席在跑吗：**本坐持第%s章之锁，而手上无席、无後台之活——收了，书就停**（1022·402 封後书停五时半之形）。' % 锁章)
-            print('   ①第%s章未写：读 设定/交接_续跑.md，照新全书大纲续写本十章单元；单元写毕跑 `python3 工具/卷後.py`。' % 锁章)
-            print('   ②上一章已封、第%s章该由新会话写（总章三之5 接棒）：' % 锁章)
-            print('      `python3 工具/接棒守.py --候主 %s`（run_in_background；报主枝已含方续）→ `python3 工具/心跳.py --收 %s` → '
-                  '`python3 工具/接棒守.py --派令 %s`、照其所印 create_trigger 一回 → `python3 工具/接棒守.py --候 %s`（run_in_background）。⛔候人。'
-                  % ((锁章 or 1) - 1 if str(锁章).isdigit() else 锁章, 锁章, 锁章, 锁章))
-        finally:
-            sys.stdout = _o
-        return 2
-    # ⛔拦（★印到 stderr：Stop 钩只把 stderr 给模型——1013 实踩，印在 stdout 则模型只见「No stderr output」）
-    _o = sys.stdout
-    sys.stdout = sys.stderr
+    续 = False
     try:
-        print('⛔⛔⛔ 席在跑吗：**手上没有一样在跑的席——这一回合还没完，不许收。**')
-        print('   心跳印：%s' % (行 or '（心跳器无话）'))
-        print('')
-        print('★**律⑰**：席一收，头一件事只有一件——**读 设定/交接_续跑.md，照新全书大纲续写本十章单元**。')
-        print('　**机制之活、补账之活、治闸之活，一律排在写书之後。**')
-        print('')
-        print('── 十章单元写毕 ──')
-        print('   cd /home/user/the-novel && python3 工具/卷後.py')
-        print('　★若心跳已死，跑 `python3 工具/心跳.py --跳 N` 接手')
-        print('⛔**「我现在开它」这六个字不算派席——须回了 Run ID 才算。**')
-
-    finally:
-        sys.stdout = _o
+        if not sys.stdin.isatty():
+            入 = json.loads(sys.stdin.read() or '{}')
+            续 = bool(isinstance(入, dict) and 入.get('stop_hook_active'))
+    except Exception:
+        续 = False
+    未, 分 = (None, None) if 续 else 存之况()
+    rc, 由 = 判路(未存=未, 末存分=分, 续=续, 叫停=os.path.exists(叫停))
+    if rc == 0:
+        print('✓席在跑吗（护稿）：%s——放行。' % 由)
+        return 0
+    print('⛔ 席在跑吗（护稿）：末一存底 %d 分前（逾 %d 分），其後未存 %d 档（首 %s）——先 `python3 工具/存底守.py --一回` 存一回'
+          '（或提交、`python3 工具/推.py`），再收。' % (分, 存底迟分, len(未), 未[0]), file=sys.stderr)
     return 2
 
 
@@ -334,46 +291,21 @@ def 自测():
     格 = []
     def 报(名, 得, 期): 格.append((名, 得 == 期, 得, 期))
 
-    def 判(有席, 有叫停, 完本, 转录活=False, 暂停=False):
-        """⛔不另写一份：直调 main 所走之 判路（他坐之锁）。"""
-        return 判路(叫停=有叫停, 暂停=暂停, 有席=有席, 锁坐='B', 我坐='A', 转录活=转录活, 完本=完本)[0]
-
-    报('①有席即放行', 判(True, False, False), 0)
-    报('②⛔无席即拦', 判(False, False, False), 2)
-    报('③完本即放行', 判(False, False, True), 0)
-    报('④作者叫停即放行', 判(False, True, False), 0)
-    # ⑤★叫停之权在作者，不在本坐：本器只认那一档在不在，⛔不自立
-    报('⑤叫停压过无席', 判(False, True, False), 0)
-    # ⑥⛔「有席」不许由本坐自称：其据只认 心跳.py 之 rc
+    报('①〔1203〕无席、己持锁而闲、己撤锁 → 俱⛔顶回（只护稿）', 判路()[0], 0)
+    报('②末存逾界而有未存之稿 → 拦（rc=2）', 判路(未存=['正文/x.md'], 末存分=40)[0], 2)
+    报('③末存未逾界 → 放', 判路(未存=['正文/x.md'], 末存分=5)[0], 0)
+    报('④无未存 → 放', 判路(未存=[], 末存分=99)[0], 0)
+    报('⑤stop_hook_active（已顶回一次）→ 放（⛔循环）', 判路(未存=['a'], 末存分=99, 续=True)[0], 0)
+    报('⑤之二 作者叫停 → 放', 判路(未存=['a'], 末存分=99, 叫停=True)[0], 0)
+    报('⑤之三 读不得（None）→ 放', 判路(未存=None, 末存分=None)[0], 0)
     import inspect
-    src = inspect.getsource(问心跳)
-    报('⑥其据只认心跳之rc', ('心跳.py' in src) and ('returncode == 1' in src), True)
-    # ⑦⛔不许自己去读心跳档（头一版之病：心跳不在工作区，读不着即误判无席）
-    报('⑦不自读心跳档', '_心跳.json' not in src, True)
-
-    报('⑧二代之席不报心跳而转录在写即放行', 判(False, False, False, True), 0)
     import tempfile as _t
     _d = _t.mkdtemp(); _f = os.path.join(_d, 'a.jsonl'); open(_f, 'w').write('x')
     报('⑨转录之活以末改时刻判（十五分钟之界）', (time.time() - os.path.getmtime(_f) < 活之界, time.time() + 2 * 活之界 - os.path.getmtime(_f) < 活之界), (True, False))
     import shutil as _sh; _sh.rmtree(_d)
     src2 = inspect.getsource(main)
-    报('⑩拦时印到 stderr', 'sys.stdout = sys.stderr' in src2, True)
-    报('⑪盘上暂停令在即放行（坑⑭：与自走、接力同认）', 判(False, False, False, False, True), 0)
-    报('⑪之二·main 真调暂停令之判', '暂停令在()' in src2 and 'import 暂停令' in inspect.getsource(暂停令在), True)
-    # ⑫—⑮·1022（402 封後书停五时半）：己持锁而闲即拦；後台之活、他坐之锁放行
-    报('⑫己持锁、无席无後台 → 拦（rc=3）', 判路(有席=True, 锁坐='A', 我坐='A')[0], 3)
-    报('⑫之二 他坐持锁 → 放行', 判路(有席=True, 锁坐='B', 我坐='A')[0], 0)
-    报('⑫之三 己持锁而工作流真在跑 → 放行', 判路(有席=True, 锁坐='A', 我坐='A', 流活=True)[0], 0)
-    报('⑫之四 己持锁、只十五分内有转录（流已毕）→ 拦（复核所逮）', 判路(有席=True, 锁坐='A', 我坐='A', 转录活=True)[0], 3)
-    报('⑬己持锁而封版／推／接棒守在後台 → 放行', 判路(有席=True, 锁坐='A', 我坐='A', 後台活=True)[0], 0)
-    报('⑬之二 已收锁而接棒守在候 → 放行', 判路(有席=False, 後台活=True)[0], 0)
-    报('⑭未名之坐（旧锁）⛔认作己锁', 判路(有席=True, 锁坐='未名', 我坐='未名')[0], 0)
-    报('⑮main 只走 判路、真认後台与锁主', '判路(' in src2 and '後台之活()' in src2 and '锁之主(' in src2 and '交棒之状(' in src2, True)
-    报('⑰他坐撤锁未满三十分（交棒中）→ 放行（守书之会话⛔误起一坐）', 判路(交棒中=True, 撤锁者='B', 我坐='A')[0], 0)
-    报('⑰之二 己撤锁而未候接棒 → 拦（rc=4）', 判路(交棒中=True, 撤锁者='A', 我坐='A')[0], 4)
-    报('⑰之三 己撤锁而接棒守在候 → 放行', 判路(交棒中=True, 撤锁者='A', 我坐='A', 後台活=True)[0], 0)
-    报('⑰之四 己撤锁逾三十分（候已逾时）→ 仍 rc=4（⛔令其自写）', 判路(交棒中=False, 撤锁者='A', 我坐='A')[0], 4)
-    报('⑲守书之坐 → 放行（⛔令其写书）', 判路(守书=True)[0], 0)
+    报('⑥拦时印到 stderr；main 只走 判路；⛔指一稿之交接、⛔令续写', ('file=sys.stderr' in src2 and '判路(' in src2
+       and '交接_续跑' not in src2 and '续写' not in src2), True)
     报('⑲之二 开头之判：守书之坐 → 是；总编辑之坐虽有旗 → 否（1024）；非守书 → 否',
        (守书开头之判('01HCXDm7LtSf4nECX75WCL3D', True), 守书开头之判(__import__('接棒守').总编辑.replace('session_', ''), True),
         守书开头之判('cse_' + __import__('接棒守').总编辑.replace('session_', ''), True), 守书开头之判('X', False)), (True, False, False, False))
@@ -384,17 +316,11 @@ def 自测():
         报('⑲之三 开头之钩：{ 守书之判 ; } || { …cat 总章… ; }、坐号⛔入 settings',
            (len(_c) == 1 and _c[0].startswith('{ python3 "${CLAUDE_PROJECT_DIR:-/home/user/the-novel}"/工具/席在跑吗.py --守书之坐') and ' ; } || { ' in _c[0]
             and _c[0].rstrip().endswith('; }'), any(x in _st for x in 守书之号)), (True, False))
-        # 1106·坑57：钩之输出逾限即被截、醒来只见前二千字——钩只印总章首段（至「## 一、」），首段须含痛之录且 ≤五千字
-        _t = open(os.path.join(ROOT, '00_总章.md'), encoding='utf-8').read()
-        _h = re.split(r'(?m)^## 一、', _t, maxsplit=1)[0]
-        报('⑲之四 开头之钩只印总章首段（awk 至「## 一、」）、首段含痛之录且 ≤5000 字（今 %d）' % len(_h),
-           (len(_c) == 1 and "awk '/^## 一、/{exit}1' 00_总章.md" in _c[0] and 'cat 00_总章.md' not in _c[0],
-            '**痛之录' in _h, len(_h) <= 5000), (True, True, True))
-        # 1106 作者令「每次在开写的时候你也要读到，并且要严格执行起来」：开写三纲（唯一之的→第一律·自决→六大主义）俱在首段、依此序，自决以二者为裁之尺
-        _i = [_h.find(k) for k in ('**开写三纲', '**★唯一之的**', '**★第一律·自决', '**★十大主义')]   # 1119：GitHub 主义入为第七
-        _z = _h[_i[2]:_i[3]] if -1 not in _i else ''
-        报('⑲之五 首段带开写三纲：唯一之的→第一律·自决→六大主义依序；自决除作者之令外一切自决、以唯一之的与六大主义为裁之尺',
-           (-1 not in _i and _i == sorted(_i), '除作者亲下之令' in _z and '唯一之的' in _z and '十大主义' in _z), (True, True))
+        报('⑲之四 开头之钩只印总章首段（awk 至「## 一、」）；〔1203〕⛔灌费哨之章检（每章之的、配额）',
+           (len(_c) == 1 and "awk '/^## 一、/{exit}1' 00_总章.md" in _c[0] and 'cat 00_总章.md' not in _c[0], '费哨' not in _c[0]), (True, True))
+        # 坑57（护·非限写）：钩之输出逾限即被截、醒来只见前二千字——首段须含痛之录且 ≤五千字（总章首段之「≤五千字·席在跑吗 守」即此）
+        _h = re.split(r'(?m)^## 一、', open(os.path.join(ROOT, '00_总章.md'), encoding='utf-8').read(), maxsplit=1)[0]
+        报('⑲之五 总章首段含痛之录且 ≤5000 字（今 %d）——钩⛔被截' % len(_h), ('**痛之录' in _h, len(_h) <= 5000), (True, True))
     except Exception as e:
         报('⑲之三 settings 读不出：%s' % e, False, True)
     import json as _jj

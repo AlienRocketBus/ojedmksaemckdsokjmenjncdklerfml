@@ -137,7 +137,7 @@ def 生(数, 纲, 写, 出):
         卷块.append('<section class="vol" id="v%d"><h3>%s <small>第%d—%d章｜%s｜已写 %d/%d</small></h3>'
                     '<p class="k k-许诺"><span>许诺</span>%s</p><p class="k k-兑现"><span>兑现</span>%s</p><p class="k k-新谜"><span>新谜</span>%s</p>'
                     '<p class="k"><span>鼎</span>%s</p><p class="k"><span>钟</span>%s</p>'
-                    '<dl class="card" style="margin-top:8px"><dt>出场之人</dt><dd>%s</dd><dt>首演之律</dt><dd>%s</dd><dt>首上页之词</dt><dd>%s</dd><dt>兑现之词</dt><dd>%s</dd><dt>首上页之物</dt><dd>%s</dd><dt>地</dt><dd>%s</dd></dl></section>' % (
+                    '<dl class="card" style="margin-top:8px"><dt>出场之人</dt><dd>%s</dd><dt>首演之律</dt><dd>%s</dd><dt>计划初见之词（可提前）</dt><dd>%s</dd><dt>兑现之词</dt><dd>%s</dd><dt>计划初见之物（可提前）</dt><dd>%s</dd><dt>地</dt><dd>%s</dd></dl></section>' % (
             i, e(v['name']), v['chapters'][0], v['chapters'][1], e(c.get('strands', '')), w, v['chapters'][1] - v['chapters'][0] + 1,
             e(v['promise']), e(v['payoff']), e(v['new_mystery']),
             e('%s（%s）·职：%s·病：%s·物：%s' % (d.get('name', '—'), d.get('place', ''), d.get('duty', ''), d.get('sickness', ''), d.get('creature', ''))) if d else '—',
@@ -152,19 +152,19 @@ def 生(数, 纲, 写, 出):
             e(t['name']), a, b if b != a else '', (a - 1) / 总章数 * 100, max(0.6, (b - a + 1) / 总章数 * 100)))
     鼎表 = 表(['鼎', '所在', '卷', '章', '职', '病', '物', '代价', '当面之问', '答'], [
         (d['name'], d['place'], d['vol'], '%s—%s' % (d['ch_from'], d['ch_to']), d['duty'], d['sickness'], d['creature'], d['cost'], d['question'], d['answer']) for d in A.get('ding', [])])
-    律表 = 表(['律', '律文', '首演', '代价', '⛔'], [(r['name'], r['statement'], r['first_shown_ch'] or '—', r['cost'], r['forbid']) for r in A.get('rules', [])])
+    律表 = 表(['律', '律文', '首演', '代价'], [(r['name'], r['statement'], r.get('first_shown_ch') or '—', r.get('cost', '')) for r in A.get('rules', [])])   # 〔1203〕⛔栏（forbid·禁写之清单）删：律只书正面之实
     钟表 = 表(['卷', '起', '止', '节令', '股', '记'], [(c['vol'], c['start'], c['end'], c['season'], c['strands'], c['notes']) for c in C.get('calendar', [])])
     史表 = 表(['何时', '何事', '谁', '揭於'], [(p['when'], p['event'], p['who'], p['revealed_ch'] or '—') for p in C.get('prehistory', [])])
     地表 = 表(['地', '卷', '章', '样子', '事'], [(p['name'], p['vol'], '%s—%s' % (p['ch_from'], p['ch_to']), p['look'], p['events']) for p in C.get('places', [])])
-    物表 = 表(['物', '样', '用', '律', '首上页', '去向'], [(x['name'], x['look'], x['use'], x['rules'], x['first_ch'] or '—', x['fate']) for x in C.get('items', [])])
-    词表 = 表(['词', '义', '首上页', '兑现'], [(t['name'], t['def'], t['first_ch'] or '—', t['payoff_ch'] or '—') for t in A.get('terms', [])])
+    物表 = 表(['物', '样', '用', '律', '计划初见（可提前）', '去向'], [(x['name'], x['look'], x['use'], x['rules'], x['first_ch'] or '—', x['fate']) for x in C.get('items', [])])
+    词表 = 表(['词', '义', '计划初见（可提前）', '兑现'], [(t['name'], t['def'], t['first_ch'] or '—', t['payoff_ch'] or '—') for t in A.get('terms', [])])
     体 = ('<header class="band"><div class="in"><div class="seal">二稿 · 总站即总图</div><h1>《九鼎镇气》总站</h1>'
           '<p class="lede">全书一张图：十卷、九鼎、诸律、伏笔与兑现、人物与动机、时间与地，俱自二稿唯一圣经与全书新纲自动生成；每写完十章随更。</p>'
           '<div class="prog" aria-label="写作进度"><i style="width:%.2f%%"></i></div><p class="note">二稿已写 %d / %d 章%s。源：设定/00_九鼎镇气_圣经.md（机读 设定/书脑/二稿圣经.json）、设定/全书新纲_W939.md。</p>%s'
           '<nav class="road" aria-label="十卷之路">%s</nav><div class="road-cap"><span>正月·关中守灵</span><span>每段宽度按章数</span><span>除夕·骊山</span></div></div></header>'
           '<main class="band"><div class="in main"><nav class="toc"><a href="#map">总图·十卷</a><a href="#ding">九鼎谱</a><a href="#rules">世界之律</a><a href="#ladder">揭示之线</a><a href="#clock">全书之钟</a><a href="#pre">前史</a><a href="#place">地之册</a><a href="#item">物之册</a><a href="#term">术语</a></nav><div class="read" style="max-width:none">'
           '<h2 id="map">总图·十卷</h2>%s<h2 id="ding" style="margin-top:40px">九鼎谱</h2>%s<h2 id="rules" style="margin-top:40px">世界之律</h2>%s'
-          '<h2 id="ladder" style="margin-top:40px">揭示之线（词之首上页→兑现·横轴第1—288章）</h2>%s<h2 id="clock" style="margin-top:40px">全书之钟</h2>%s'
+          '<h2 id="ladder" style="margin-top:40px">揭示之线（词之计划初见（可提前）→兑现·横轴第1—288章）</h2>%s<h2 id="clock" style="margin-top:40px">全书之钟</h2>%s'
           '<h2 id="pre" style="margin-top:40px">前史年表</h2>%s<h2 id="place" style="margin-top:40px">地之册</h2>%s<h2 id="item" style="margin-top:40px">物之册</h2>%s<h2 id="term" style="margin-top:40px">术语</h2>%s'
           '</div></div></main>') % (n写 / 总章数 * 100, n写, 总章数, ('（第%d—%d章）' % (min(写), max(写))) if 写 else '', 导('总站'), 路,
                                   ''.join(卷块), 鼎表, 律表, ''.join(梯), 钟表, 史表, 地表, 物表, 词表)
@@ -173,7 +173,7 @@ def 生(数, 纲, 写, 出):
     def 卡(p, 大):
         mine = sorted([k for k in 知 if k['who'] == p['name']], key=lambda k: k['ch'] or 0)
         rel = [r for r in 系 if p['name'] in (r['a'], r['b'])]
-        f = [('又名', p['aliases']), ('身份', p['role']), ('岁', p['age']), ('首上页', p['first_ch'] or '—'), ('样子', p['look']), ('声口', p['voice']),
+        f = [('又名', p['aliases']), ('身份', p['role']), ('岁', p['age']), ('计划初见（可提前）', p['first_ch'] or '—'), ('样子', p['look']), ('声口', p['voice']),
              ('所欲', p['want']), ('所惧', p['fear']), ('所瞒', p['secret']), ('病根', p['flaw']), ('全书之弧', p['arc']), ('终局', p['fate'])]
         dl = ''.join('<dt>%s</dt><dd>%s</dd>' % (e(a), e(b)) for a, b in f if b not in ('', None))
         if rel: dl += '<dt>与诸人</dt><dd>%s</dd>' % '；'.join(e('%s：%s' % (r['b'] if r['a'] == p['name'] else r['a'], r['how'])) for r in rel)
@@ -198,7 +198,7 @@ def 生(数, 纲, 写, 出):
 def 自测():
     R = []
     数 = {'域': {'A': {'ding': [{'name': '雍鼎', 'place': '柏冢', 'vol': 1, 'ch_from': 1, 'ch_to': 30, 'duty': '定盘', 'sickness': '堵', 'creature': '无', 'cost': '白发', 'question': '你是谁', 'answer': '赵阙'}],
-                      'rules': [{'name': '次序之律', 'statement': '管接不管站', 'first_shown_ch': 4, 'cost': '血', 'forbid': '跳'}], 'terms': [{'name': '鼎', 'def': '闸', 'first_ch': 4, 'payoff_ch': 21}]},
+                      'rules': [{'name': '次序之律', 'statement': '管接不管站', 'first_shown_ch': 4, 'cost': '血'}], 'terms': [{'name': '鼎', 'def': '闸', 'first_ch': 4, 'payoff_ch': 21}]},
                 'B1': {'characters': [{'name': '苏衍', 'aliases': '我', 'role': '主角', 'age': '23', 'first_ch': 1, 'look': '白发', 'voice': '短句', 'want': '活', 'fear': '死', 'secret': '无', 'flaw': '等不起', 'arc': '弧', 'fate': '终'}],
                        'relations': [{'a': '苏衍', 'b': '沈鸢', 'how': '同行'}], 'motives': [{'who': '苏衍', 'vol': 1, 'want': '弄明白', 'does': '下窖', 'hides': '线'}], 'knowledge': [{'who': '苏衍', 'ch': 1, 'learns': '古尸'}]},
                 'B2': {'characters': [], 'relations': [], 'motives': [], 'knowledge': []},

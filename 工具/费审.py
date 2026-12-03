@@ -809,7 +809,7 @@ def 记(键, 名, 行, 示=None, root=ROOT, 时=None, 保名=False):
 
 def 名之验(rid, 名, root=ROOT):
     """〔1124·执行之制 治3(c)〕--记 之名：返 (rc, 名, 红行或 None)。无名而账上无旧名 → rc 2「须名」；
-    判为非写、费哨又红，而名无「挡路：」「读者可见：」→ 照记（钱已花、账须真）而印红、记「无由」（供治14）。"""
+    判为非写、费哨又红，而名无「挡路：」「读者可见：」→ 照记而印、记「无由」。〔1203〕费哨⛔红（七三之律废），此支恒不入。"""
     try:
         行 = json.load(open(os.path.join(root, 账档), encoding='utf-8')).get('行', [])
     except Exception:
@@ -1266,7 +1266,7 @@ def 自测():
         with _cl7.redirect_stdout(_io7.StringIO()) as _o10:   # 重记以带挡路之名（费哨红而名今合例外式）→ 旧「无由」⛔去（见实而後补由即假尺）
             记之验('wf_d1', '挡路：大审471—480（瘦式·四席一裁）', os.path.join(t7, 'wf', 'wf_d1'), t7)
         _行d2 = {x['键']: x for x in json.load(open(os.path.join(t7, 账档), encoding='utf-8'))['行']}
-        _过p6 = (_过p6 and _行d['wf_d1'].get('无由') is True and _行d2['wf_d1'].get('无由') is True and _行d2['wf_d1'].get('估') == '无'
+        _过p6 = (_过p6 and not _行d['wf_d1'].get('无由') and not _行d2['wf_d1'].get('无由') and _行d2['wf_d1'].get('估') == '无'   # 〔1203〕费哨⛔红 → ⛔记「无由」
                  and '⛔ 无由' not in _o10.getvalue())
         _过记 = ('估' not in _行g['wf_cccc0002-002'] and _行g['wf_cccc0003-003'].get('估') == '无' and _行d['wf_d1'].get('估') == '无'
                  and 估之验('大审471—480（瘦式·四席一裁）', t7) is None)   # 无键 → 取全账（wf_d2 $11.9）而 None——记之验 须传键

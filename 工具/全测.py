@@ -305,7 +305,7 @@ def chk_gongzuoliu():
 
 
 def chk_fupan():
-    """复盘（1009 立·作者令「每一回任务都要复盘：坑、无用功、具体改进方案、详细耗费」）：起草器自测须过；诸复盘四节俱在、坑节点坑账之号（--验）；无复盘不许结案（工作流账.py 守）。见 工具/复盘.py。"""
+    """复盘（1009 立）：起草器自测须过；诸复盘四节俱在、坑节点坑账之号（--验）。〔1203〕逾估、机器之活之占、每章一进之验删；无复盘只 ⚠（⛔拒结案）。见 工具/复盘.py。"""
     import subprocess as _sp
     a = _sp.run([sys.executable, '工具/复盘.py', '--自测'], cwd=ROOT, capture_output=True, text=True)
     b = _sp.run([sys.executable, '工具/复盘.py', '--验'], cwd=ROOT, capture_output=True, text=True)
@@ -318,6 +318,15 @@ def chk_kengzhang():
     a = _sp.run([sys.executable, '工具/方法坑账.py', '--自测'], cwd=ROOT, capture_output=True, text=True)
     b = _sp.run([sys.executable, '工具/方法坑账.py', '--验'], cwd=ROOT, capture_output=True, text=True)
     return a.returncode == 0 and b.returncode == 0, (a.stdout.strip() + '｜' + b.stdout.strip())[-200:]
+
+
+def chk_xianxie():
+    """〔1203·坑78〕限写之规复立：新书之档（新圣经、新纲、第一卷设计、九鼎镇气/）中见禁词表、上页之禁、禁写之口吻即红——读者可见之闸·红即拦推（作者 1203 令「以後这种东西永远不再弄」）。见 工具/方法坑账.py 限写之扫。"""
+    import importlib.util as _u
+    sp = _u.spec_from_file_location('_坑账', os.path.join(ROOT, '工具', '方法坑账.py'))
+    m = _u.module_from_spec(sp); sp.loader.exec_module(m)
+    z = m.限写之扫(ROOT)
+    return not z, ('0 处' if not z else '；'.join('%s:%d「%s」' % (a, b, c) for a, b, c, _ in z[:5]))
 
 
 def chk_shoupai():
@@ -391,8 +400,8 @@ def chk_feishen():
 
 
 def chk_feishao_neg():
-    """负测·费哨（1021·裁_1021_省律）：`工具/费哨.py --自测`——写书／非写书之分、主会话⛔重加、末 N 件、红时非写书之件须「挡路：」「读者可见：」之由。
-    ⛔此只验其器；费哨之红（今局之占）係工作流账 --开 之拦，不入全测之红（全测守器，不守钱之分配）。"""
+    """负测·费哨：`工具/费哨.py --自测`——写书／非写书之分（二稿之设计、读者验、圣经、新纲俱认写书）、主会话⛔重加、末 N 件。
+    〔1203〕七三之律之拦、配额、立停俱废：费哨只报花费，⛔红、⛔拦开件、⛔停跑。"""
     return _自测之项('负测·费哨', '工具/费哨.py')
 
 def chk_zhangxian_neg():
@@ -582,7 +591,9 @@ def _末章():
     # 〔1203 器之二汰〕一稿正文、圣经之诸检（书级之检、管档之单、抄袭、引号、字数、含拍、数、约之到期）俱删——其所读係旧正文、旧圣经
     '钩子挂载', '负测留字',
     '负测·存底', '负测·会话之守', '负测·存底守',   # 1021·402 之失：稿之存亡係读者读得到与否——红即拦
-    '负测·席在跑吗', '负测·接棒守', '负测·心跳', '坑账', '暂停令', '负测·推闸中', '负测·跑账', '负测·推',   # 1022：书停即读者无书可读
+    '负测·席在跑吗', '负测·接棒守', '负测·心跳', '暂停令', '负测·推闸中', '负测·跑账', '负测·推',   # 1022：书停即读者无书可读
+    # 〔1203〕「坑账」（三入口档同步之账）出读者可见之闸：记账之事⛔拦推（只器红·只报）
+    '限写复立',   # 1203 坑78：限写书之规复立即拦推（作者令「永远不再弄」）
     '负测·重取',   # 1024·盘坏：容器之盘坏块即稿与库读不出、存底亦死——红即拦
     '负测·autopush',   # 1027 坑51：主枝之进係读者读得到与否——守闸之闸，红即拦
     '负测·法用之守',   # 1027 坑52：守已取之法之守被悄悄改坏，则诸法复归闲置——红即拦
@@ -918,7 +929,7 @@ def 诸项(quick):
     # 1008 总编辑：快测须含设定层诸闸——否则改设定後快测全绿而推时被拦（1008 D3 之教）；〔1203 器之二汰〕一稿正文、圣经之诸闸俱删（其管档冻为参考）
     if quick:
         items += [('工作流账', chk_gongzuoliu), ('费审', chk_feishen), ('费审对拍', chk_duipai), ('方案', chk_fangan), ('复盘', chk_fupan),
-                  ('坑账', chk_kengzhang), ('暂停令', chk_zanting)]
+                  ('坑账', chk_kengzhang), ('限写复立', chk_xianxie), ('暂停令', chk_zanting)]
 
 
     if not quick:
@@ -930,6 +941,7 @@ def 诸项(quick):
         items.append(('费审', chk_feishen))
         items.append(('复盘', chk_fupan))
         items.append(('坑账', chk_kengzhang))
+        items.append(('限写复立', chk_xianxie))   # 〔1203·坑78〕读者可见·红即拦
         items.append(('手排之检', chk_shoupai))       # 〔W919·坑66〕器红
         items.append(('费审对拍', chk_duipai))
         items.append(('方案', chk_fangan))

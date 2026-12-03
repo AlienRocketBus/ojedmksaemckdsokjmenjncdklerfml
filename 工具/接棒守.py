@@ -147,20 +147,20 @@ def 务之名(n, 上审=None, 待至=None, 段至=None):
 
 
 def 派之参(n, 重=False, 名=None, 治=None):
-    """开第 n 章之会话之 create_session 参——唯此一形（会话之守逐键比之，⛔手拟）。
+    """开第 n 章之会话之 create_session 参（备参·〔1203〕会话之守⛔再逐键比之；二稿之词：书名、新纲、新圣经）。
     治（1027 A2·死锁之治）：前章（n-1）已封而未入主枝、且其报红／拒／败（或缺章标而 备份/存底 有其封版之提交）——
       【重派】之会话自 治（「章-(n-1)」或其治枝、封版之提交之 sha）起（⛔自主枝：主枝无其章），首务治其红；令之首个章号仍係 n（会话之守认之）。"""
     n = int(n)
     if 治:
-        令 = ('接《镇冢秘术》第 %d 章之棒（先治第 %d 章：其封版已交而未入主枝——GitHub 之报红／拒／败或缺章标；本会话自「%s」起）：'
-              '先 `python3 工具/心跳.py --跳 %d`（被拒即止——他坐已写）、再读总章与交接（设定/交接_续跑.md）——照其所判治 治第 %d 章'
+        令 = ('接《九鼎镇气》第 %d 章之棒（先治第 %d 章：其封版已交而未入主枝——GitHub 之报红／拒／败或缺章标；本会话自「%s」起）：'
+              '先 `python3 工具/心跳.py --跳 %d`（被拒即止——他坐已写）、再读总章、设定/全书新纲_W939.md 与 设定/00_九鼎镇气_圣经.md——照其所判治 治第 %d 章'
               '（红者逐条治、提交、`python3 工具/推.py` 交治枝、`python3 工具/接棒守.py --候主 %d`；⛔绕、⛔弱化），'
               '主枝含第 %d 章後照交接所判续办；末了照总章三之5 接棒；⛔候人' % (n, n - 1, 治, n, n - 1, n - 1, n - 1))
-        return {'title': '镇冢秘术·治第%d章（後接第%d章）' % (n - 1, n), 'model': 'claude-opus-5-5', 'source_url': 源,
+        return {'title': '九鼎镇气·治第%d章（後接第%d章）' % (n - 1, n), 'model': 'claude-opus-5-5', 'source_url': 源,
                 'source_revision': 治, 'outcome_branch': 主枝, 'prompt': '【重派】' + 令}
-    令 = ('接《镇冢秘术》第 %d 章之棒：先 `python3 工具/心跳.py --跳 %d`（被拒即止——他坐已写）、再读总章与交接（设定/交接_续跑.md）、'
-          '照其所判办（写此单元、或照暂停令停）；末了照总章三之5 接棒；⛔候人' % (n, n))
-    return {'title': '镇冢秘术·' + (名 or 务之名(n)), 'model': 'claude-opus-5-5', 'source_url': 源,
+    令 = ('接《九鼎镇气》第 %d 章之棒：先 `python3 工具/心跳.py --跳 %d`（被拒即止——他坐已写）、再读总章、设定/全书新纲_W939.md 与 设定/00_九鼎镇气_圣经.md、'
+          '照其所判办（写此单元、或照暂停令停）；末了照总章三之5 接棒' % (n, n))
+    return {'title': '九鼎镇气·' + (名 or 务之名(n)), 'model': 'claude-opus-5-5', 'source_url': 源,
             'source_revision': 主枝, 'outcome_branch': 主枝, 'prompt': ('【重派】' if 重 else '') + 令}
 
 
@@ -1023,7 +1023,7 @@ def 再闸(仓, n, 报=None, 标=None, 今主=None, 派=None, 态=None):
 #   (c) 钩死即 Stop 钩不在：以 自决之守.中问() 扫本坐转录自末活之巡以来之答（「自决红」）；首见钩死、其後每见 compact_boundary，
 #       补印开头之钩之串（.claude/settings.json 之 SessionStart「startup|compact|clear」原令·⛔另拟）；
 #   (d) 每日首巡记本坐昨日之费（费审 之主环「总编辑之坐·<昨日>」·写书之坐之主环行由其复盘记、⛔重计；本坐自开之件（W9xx）之复盘亦记本坐之主环切片——
-#       日行让其交（〔1119 执行之审·复核〕⛔重计：见 本坐日行）；本坐上下文逾 巡压之界（〔W919〕二十万）即印「减本坐之活」（一日一印）；
+#       日行让其交（〔1119 执行之审·复核〕⛔重计：见 本坐日行）；本坐上下文只记（〔1203〕「减本坐之活」之印删）；
 #   (e) 落巡应带「钩」「存底刻」「钩死起」：云巡唯见存底迟逾二十四时，态变方唤而红（键唯存底迟之起）；旧巡应无此三键⛔红。
 #       〔W910〕钩死⛔作红与唤之由：钩复载已弃（方法账「钩复载…弃」·以巡代钩——本坐 cwd 为 /home/user、仓之钩永不载，
 #       (c) 每巡代扫自决、代印开头之串），钩死即已裁之常态；钩之态仍记於巡应、沙盒之巡仍印其 ⚠。
@@ -1477,7 +1477,7 @@ def 活守(今=None, 守先在=True, 态档=None, 迹=None, 志=None, 录=None, 
     态['自决'] = 决 or {'扫至': None, '红': 0, '片': [], '首': None,
                      '由': {'活': '钩活（Stop 之自决之守在·⛔代扫）', '疑': '钩疑（未满三巡·⛔扫）'}.get(态['钩'], '转录读不出（⛔能代扫）')}
     态['自决首'] = 态['自决']['首']
-    # (d) 每日首巡：记本坐昨日之费；上下文逾 巡压之界（二十万·〔W919〕1124 作者压缩之令③）即印「减本坐之活」（一日一印）
+    # (d) 每日首巡：记本坐昨日之费；上下文只记
     日 = time.strftime('%Y-%m-%d', time.gmtime(今))
     if 旧.get('日') != 日:
         try:
@@ -1485,19 +1485,9 @@ def 活守(今=None, 守先在=True, 态档=None, 迹=None, 志=None, 录=None, 
         except Exception as e:
             print('⚠ 记本坐之费不成：%s' % e)
         态['日'] = 日
-    界 = 巡压之界                     # 〔W919〕巡之压之界一源（⑧ 上下文之察 同取）；自决之守.压之界（Stop 钩·诸坐）照三十万⛔动
+    # 〔1203〕「减本坐之活／请作者 /compact」之印删（总编辑读全圣经、新纲、全稿係写书之本；⛔以上下文之数压其读）；立停之巡删（⛔以费停写）
     上 = 上 or int(旧.get('上下文') or 0)
     态['上下文'] = 上
-    if 上 > 界 and 旧.get('压日') != 日:
-        print('⚠ 减本坐之活：本坐上下文约 %d 万（逾 %d 万）——读档、审、算交给子席或 Workflow，主坐只裁；'
-              '与作者对谈即照常令 1024 令（压缩对话）② 於答末一行请作者按 /compact（〔1119 执行之审·复核〕器⛔与常令分歧·删否待总编辑另裁）' % (round(上 / 10000), 界 // 10000))
-        态['压日'] = 日
-    # (e)〔执行之制·治13(b)（1124·482 主环收批）〕立停之巡：工作流账「进行」之件带 Run（--标 W wf_）者，跑中之费对其估——逾 1.5 倍即印立停
-    try:
-        for 行 in 立停之巡(今=今):
-            print(行)
-    except Exception as e:
-        print('⚠ 立停之巡不成：%s' % e)
     态['末巡'] = 今
     try:
         tmp = 态档 + '.tmp%d' % os.getpid()
@@ -1507,52 +1497,6 @@ def 活守(今=None, 守先在=True, 态档=None, 迹=None, 志=None, 录=None, 
     except Exception as e:
         print('⚠ 钩之态落不成：%s' % e)
     return 态
-
-
-立停之鲜 = 3600          # Run 之目录一时内有动方算「跑中」（已毕之 Run ⛔每巡复印立停）
-
-
-def 立停之巡(今=None, 件们=None, 跑中=None, 估之=None, 鲜之=None):
-    """〔执行之制·治13(b)〕→ [印行]。件们（工作流账之件）、跑中（费哨.跑中）、估之（复盘.估之元）、鲜之（rid → 末动之秒｜None）可注（自测）。
-    唯「进行」之件、其末一 Run 跑中（目录一时内有动）者对估；逾 1.5 倍即「立停：TaskStop <id>」；件无估即印「无估」（⛔当 $0·治13(c)）。"""
-    今 = 今 or int(time.time())
-    if 件们 is None:
-        try:
-            件们 = json.load(open(os.path.join(_仓目(), '设定', '工作流账.json'), encoding='utf-8'))['件']
-        except Exception:
-            return []
-    if 跑中 is None:
-        import 费哨
-        跑中 = 费哨.跑中
-    if 估之 is None:
-        import 复盘
-        估之 = 复盘.估之元
-    if 鲜之 is None:
-        def 鲜之(rid):
-            import 费审
-            d = 费审.找目录(rid)
-            if not d:
-                return None
-            try:
-                return max([os.path.getmtime(os.path.join(a, f)) for a, _, fs in os.walk(d) for f in fs] or [os.path.getmtime(d)])
-            except Exception:
-                return None
-    出 = []
-    for x in 件们 or []:
-        if x.get('状态') != '进行' or not x.get('Run'):
-            continue
-        rid = x['Run'][-1]
-        t = 鲜之(rid)
-        if t is None or 今 - t > 立停之鲜:
-            continue
-        估 = 估之(x.get('id'))
-        if not 估:
-            出.append('⚠ 立停之巡：%s 跑中 %s 而件无估（工作流账之预估、方案之费俱无 $）——⛔当 $0，补估（治13(c)·无估之件）' % (x.get('id'), rid))
-            continue
-        逾, 述 = 跑中(rid, 估)
-        if 逾:
-            出.append('⛔ 立停：TaskStop %s（%s %s）——%s' % (rid, x.get('id'), str(x.get('名', ''))[:20], 述))
-    return 出
 
 
 def _活守之起(应d, 今, 界时=活守之界时):
@@ -2127,16 +2071,16 @@ def _已封():
         return None
 
 
-终章 = 510   # 〔1203·X221〕全书止於第 510 章（W187 终局三关·总交接一）——终章已封而无锁即「全书初稿成」，⛔判停写、⛔【重派】写章；二稿另立式时改此
+终章 = 510   # 〔1203·X221〕一稿正文止於第 510 章——终章已封而无锁即「一稿成」，⛔判停写、⛔【重派】写章（二稿依 设定/全书新纲_W939.md 重写·其进度⛔以此常量判）
 
 
 def 哨判(d, 今, 限, 已封=None):
     """⛔纯判（定时之保用）：云端心跳 d（dict 或 None）→ (rc, 由)。rc=0 有人在写或交棒中｜2 停写。
-    已封：正文已有之末章（_章.末章()）——≥终章 而锁空（章 None）即「全书初稿成」rc=0（X221）。"""
+    已封：正文已有之末章（_章.末章()）——≥终章 而锁空（章 None）即「一稿成」rc=0（X221）。"""
     if not isinstance(d, dict):
         return 2, '⛔停写：心跳读不出或不在'
     if d.get('章') is None and 已封 is not None and 已封 >= 终章:
-        return 0, '✓全书初稿成（止於第%d章）——⛔派写章；总编辑照 W930／W931 办' % 终章
+        return 0, '✓一稿成（止於第%d章）——⛔派写一稿之章；二稿照 设定/全书新纲_W939.md 与 设定/00_九鼎镇气_圣经.md 办' % 终章
     try:
         时 = int(d.get('时') or 0)
     except (TypeError, ValueError):
@@ -2477,8 +2421,8 @@ def 自测():
       _源 == ('章-404', 红报) and _源治 and _源治[0] == '治-cccccccccccc')
     治参 = 派之参(411, True, 治='章-410')
     T('⑨之三 治之参：自「章-410」起（⛔主枝）、【重派】、令之首个章号仍 411、题名「治第410章」；派令同形且名带「先治」',
-      治参['source_revision'] == '章-410' and 治参['outcome_branch'] == 主枝 and 治参['prompt'].startswith('【重派】接《镇冢秘术》第 411 章之棒')
-      and 治参['title'] == '镇冢秘术·治第410章（後接第411章）' and '所判治' in 治参['prompt'] and 'python3 工具/推.py' in 治参['prompt']
+      治参['source_revision'] == '章-410' and 治参['outcome_branch'] == 主枝 and 治参['prompt'].startswith('【重派】接《九鼎镇气》第 411 章之棒')
+      and 治参['title'] == '九鼎镇气·治第410章（後接第411章）' and '所判治' in 治参['prompt'] and 'python3 工具/推.py' in 治参['prompt']
       and 派之参(411, False, 治='章-410') == 治参
       and json.JSONDecoder().raw_decode(派令(411, 今=lambda: 0, 治='章-410')['prompt'].split('⛔改参：', 1)[1])[0] == 治参
       and '先治第410章' in 派令(411, 今=lambda: 0, 治='章-410')['name'] and '先治' not in 派令(411, 今=lambda: 0)['name'])
@@ -2487,7 +2431,8 @@ def 自测():
       and 派令之治(411, 主=lambda n: 1 / 0) is None and '治 = 派令之治(int(a[i + 1]))' in open(os.path.abspath(__file__), encoding='utf-8').read())
     T('⑥之二 主含真查云端：章-N 之标为主枝之祖', all(k in 段主含 for k in ("'merge-base', '--is-ancestor'", "'refs/heads/章-%d'", 'ls-remote')))
     参 = 派之参(411, 名='第411章')
-    T('⑦派之参：题、模、源、枝、令俱定形', 参['title'] == '镇冢秘术·第411章' and 参['model'] == 'claude-opus-5-5'
+    T('⑦派之参：题、模、源、枝、令俱定形（〔1203〕二稿之词：新纲、新圣经，⛔指一稿之交接）', 参['title'] == '九鼎镇气·第411章'
+      and '全书新纲_W939' in 参['prompt'] and '九鼎镇气_圣经' in 参['prompt'] and '交接_续跑' not in 参['prompt'] and 参['model'] == 'claude-opus-5-5'
       and 参['source_revision'] == 参['outcome_branch'] == 主枝 and 参['source_url'] == 源 and __import__('re').match(r'^https://github\.com/[^/]+/[^/]+$', 源)
       and '第 411 章' in 参['prompt'] and '--跳 411' in 参['prompt'] and not 参['prompt'].startswith('【重派】'))
     T('⑦之二 重派：令首带【重派】、余同', 派之参(411, True, '第411章')['prompt'] == '【重派】' + 参['prompt'])
@@ -3165,10 +3110,9 @@ def 自测():
         T('活守③之二 其後之巡只扫增量（⛔复红旧句）、见 compact_boundary 即再补印；钩复活即清（⛔扫、⛔补、钩死起空、偏进至末）',
           _o2.count('自决红') == 1 and '要不要我' in _o2 and _补 == ['首见钩死', 'compact 之後 1 回']
           and _s3['钩'] == '活' and _s3['钩死起'] is None and '自决红' not in _o3 and len(_补) == 2 and _s3['偏'] == os.path.getsize(_录))
-        T('活守③之三〔治1·d〕每日首巡记本坐之费（一日一回）；上下文逾 巡压之界（〔W919〕二十万·其印随界）即印「减本坐之活」（一日一印·与作者对谈照常令 1024 令（压缩对话）②·器⛔与常令分歧）；记费之参取昨日；'
+        T('活守③之三〔治1·d〕每日首巡记本坐之费（一日一回）；〔1203〕上下文逾界⛔再印「减本坐之活」（⛔压总编辑之读）、上下文照记；记费之参取昨日；'
           '日行之键同 `费审 --记主`（主环:<昨日 00:00Z>）',
-          _费 == ['2026-11-16'] and '减本坐之活' in _o1 and '约 33 万（逾 20 万）' in _o1 and '逾三十万' not in src.split('def 活守(')[1].split('\ndef ')[0] and '减本坐之活' not in _o2 and _s1['上下文'] == 334567
-          and '常令 1024 令（压缩对话）②' in _o1 and '⛔请作者按键' not in _o1
+          _费 == ['2026-11-16'] and '减本坐之活' not in _o1 and '/compact' not in _o1 and '减本坐之活' not in _o2 and _s1['上下文'] == 334567
           and 记费之参('2026-11-19') == ('总编辑之坐·2026-11-18', '2026-11-18T00:00:00Z', '2026-11-19T00:00:00Z')
           and "费审.记('主环:%s' % 起, 名, [行], None, root, 时=起)" in src.split('def 记本坐之费(')[1].split('\ndef ')[0])
         json.dump({}, open(_态档, 'w'))
@@ -3236,8 +3180,8 @@ def 自测():
       and '_态 = 活守(守先在=_守先在)' in _段沙 and 'redirect_stdout(sys.stderr):\n                _态 = 活守(' in _段沙
       and _段沙.find('_态 = 活守(') < _段沙.find('_rc = 巡(查印=True)') and '落巡应(_rc, 态=_态, 前=_前巡应)' in _段沙)
     _串 = 开头之串()
-    T('活守⑥〔治1·c〕补印之串＝ .claude/settings.json 之 SessionStart（startup|compact|clear）原令（总章至「## 一、」、法用之守 --报 --首 前六行、费哨 --章）——⛔另拟',
-      "awk '/^## 一、/{exit}1' 00_总章.md" in _串 and '法用之守.py --报 --首' in _串 and '费哨.py --章' in _串
+    T('活守⑥〔治1·c〕补印之串＝ .claude/settings.json 之 SessionStart（startup|compact|clear）原令（总章至「## 一、」、法用之守 --报 --首 前六行；〔1203〕⛔费哨 --章）——⛔另拟',
+      "awk '/^## 一、/{exit}1' 00_总章.md" in _串 and '法用之守.py --报 --首' in _串 and '费哨.py --章' not in _串
       and "'CLAUDE_PROJECT_DIR=根'" not in src and 'CLAUDE_PROJECT_DIR=根' in src.split('def 补印(')[1].split('\ndef ')[0])
     # 〔W908 环12〕自决之机·GitHub 之半：①--巡 首行印第一律之首句（唯一之源）；②代扫之果入巡应；③云巡读之、自决红未清即唤（同局一唤）。
     #   回灌：首行另写其文或移於活守之後、句断於括引之内、巡应缺「自决」或漏余态、连红之巡易其首（同局二唤）、红 0 亦取哨 PR、暂停中唤、云巡⛔调或调於私停之前 → 各即红。
@@ -3711,9 +3655,8 @@ def 自测():
       '三十兆之转录倒读其尾（_读尾·至 8MB·⛔全读）≤ 1 秒（%.3f 秒·末回後二兆⛔usage 亦得）；沙盒之 --巡 於 巡(查印=True) 之後、落巡应之前调之，GitHub 之 --巡 与云巡⛔调' % _秒11,
       _言31 == '⚠ 本坐上下文 21 万（逾 20 万）：每唤约 $0.13——宜作者键 /compact（压後约 $0.06）；答「止」并转此行告作者' and _言大 == _言31 and _秒11 <= 1.0
       and _界言[0] == '' and _界言[1].startswith('⚠ 本坐上下文 20 万（逾 20 万）') and _默言 == _言31 and _默静 == ''
-      and 巡压之界 == 200000 and 压後之上下文 == 100000 and 巡压之界 < __import__('自决之守').压之界
-      and '界 = 巡压之界' in src.split('def 上下文之察(')[1].split('\ndef ')[0] and '界 = 巡压之界' in src.split('def 活守(')[1].split('\ndef ')[0]
-      and '界 = 自决之守.压之界' not in src.split('def 上下文之察(')[1].split('\ndef ')[0] and '界 = 自决之守.压之界' not in src.split('def 活守(')[1].split('\ndef ')[0]
+      and 巡压之界 == 200000 and 压後之上下文 == 100000
+      and '界 = 巡压之界' in src.split('def 上下文之察(')[1].split('\ndef ')[0] and '界 = 自决之守.压之界' not in src.split('def 上下文之察(')[1].split('\ndef ')[0]
       and _o11.getvalue().split('\n')[:2] == ['止', _言31] and _印rc is None and _o29.getvalue() == '止\n'
       and _o2.getvalue() == '' and _o坏.getvalue() == '' and _静 == [''] * 7
       and 'reversed(_读尾(路, n))' in src.split('def 末回之用(')[1].split('\ndef ')[0] and '.read()' not in src.split('def 末回之用(')[1].split('\ndef ')[0]
@@ -3779,20 +3722,7 @@ def 自测():
     T('坑61 之钉（W911 重造·独立之断言：一日之刻取 cron 之分与时二栏）：常态兜底之隔 %d 分 < 60、兜底之隔分 < 60——'
       '坑61：唤隔逾一时则缓存恒冷——每唤约十倍（1120 驳席实测冷唤 $3.3—4.1·费反为每三十分之 2.3 倍）' % _隔11,
       _隔11 < 60 and 兜底之隔分 < 60 and len(_刻11) >= 24)
-    # 〔执行之制·治13(b)〕立停之巡：伪 Run 金 $30、估 $15 → 印立停；未逾、已毕（目录逾一时无动）、非进行 → ⛔印；无估 → 印「无估」
-    _件13 = [{'id': 'W990', '名': '伪件', '状态': '进行', 'Run': ['wf_00000000-aaa']},
-             {'id': 'W991', '名': '已成之件', '状态': '已成', 'Run': ['wf_00000000-bbb']},
-             {'id': 'W992', '名': '无估之件', '状态': '进行', 'Run': ['wf_00000000-ccc']},
-             {'id': 'W993', '名': '已毕', '状态': '进行', 'Run': ['wf_00000000-ddd']}]
-    _金13 = {'wf_00000000-aaa': 30.0, 'wf_00000000-bbb': 99.0, 'wf_00000000-ccc': 5.0, 'wf_00000000-ddd': 99.0}
-    _跑13 = lambda rid, 估: (_金13[rid] > 1.5 * 估, '已花 $%.2f／估 $%.2f' % (_金13[rid], 估))
-    _印13 = 立停之巡(今=10000, 件们=_件13, 跑中=_跑13, 估之=lambda w: None if w == 'W992' else 15.0,
-                  鲜之=lambda rid: 10000 - (7200 if rid.endswith('ddd') else 60))
-    T('治13(b) 立停之巡：伪 Run 金 $30／估 $15 → 「⛔ 立停：TaskStop wf_…aaa」；已成、已毕之 Run ⛔印；无估 → 「无估」（⛔当 $0）',
-      any('立停：TaskStop wf_00000000-aaa' in x for x in _印13) and not any('bbb' in x or 'ddd' in x for x in _印13)
-      and any('W992' in x and '无估' in x for x in _印13) and len(_印13) == 2)
-    _件13b = [dict(_件13[0])]
-    T('治13(b) 之二 金未逾 1.5 倍（$20／$15）→ ⛔印立停', not 立停之巡(今=10000, 件们=_件13b, 跑中=lambda rid, 估: (False, ''), 估之=lambda w: 15.0, 鲜之=lambda rid: 9990))
+    T('〔1203〕立停之巡已删（⛔以费停写、停设计、停读者验）', 'def 立停之巡' not in src and '立停：TaskStop' not in src)
     # 〔W921 环6〕X132 之三义、巡印之源與環时、版之鲜、败之必见、唯异方印、云巡之期、【重派】⛔试派
     try:
         今6 = 1_800_000_000

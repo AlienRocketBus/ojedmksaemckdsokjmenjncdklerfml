@@ -4,7 +4,7 @@
 
 其由：491 执笔乙丙、492 丁己、494 甲乙俱遭平台之检拒——拒後平台自续九至十一来回、终於二拒或 invalid_request，俱无稿，三章白耗 $6.46—$8.96。
 造章.js 之门（X138·拒後不再请）只管进程间⛔同令再请；席之内拒後之自续，脚本管不着——此钩管之。
-此钩只令其席止，⛔改令、⛔换路、⛔重请（平台之检⛔绕）：止损而已。
+此钩只令被拒之席止（平台之检⛔绕）：止损而已。〔1203〕被拒而缺之席由主环另派新席补足本章执笔之数（照常重新请写）——⛔因拒而少执笔（承.py 已删）。
 
 判：钩之输入（stdin JSON）带 agent_transcript_path，或 agent_id（於 ~/.claude/projects/*/*/subagents/workflows/*/agent-<id>.jsonl 寻）；
 其档在 subagents/workflows/ 下且有 assistant 之行 stop_reason＝refusal → 拒（permissionDecision deny）。
@@ -23,7 +23,7 @@ import os
 import sys
 
 由 = ('本席已遭平台之检拒（refusal）——拒即止（X161·法用#拒即止）：⛔再调工具、⛔改措辞重试、⛔另路续写（平台之检⛔绕）。'
-     '即结束本回合：StructuredOutput 若可交，只交 flaws「拒」；主环以 承.py 分因。')
+     '即结束本回合：StructuredOutput 若可交，只交 flaws「拒」；主环见拒即另派新席补足本章执笔之数（照常重新请写，⛔绕平台之检）。')
 
 
 def 席档(inp):
