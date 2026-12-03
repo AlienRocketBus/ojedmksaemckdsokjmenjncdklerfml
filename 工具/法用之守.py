@@ -696,7 +696,7 @@ def 法账之新行(root=ROOT, 自=立日):
 
 # ───────── 完备之律·扩（1027 执行之核：作者常令、总章诸条、行为之证、所废较旧） ─────────
 _汉 = {'一': 1, '二': 2, '三': 3, '四': 4, '五': 5, '六': 6, '七': 7, '八': 8, '九': 9}
-五主 = ('虫洞', '虹吸', '完美', '丝滑', '执行', '进化', 'GitHub', '拒错', '隐患')   # 1203：隐患主义入为第九（九大主义）   # 1202：拒错主义入为第八（八大主义）   # 1106：进化主义入总章（六大主义）；1119：GitHub 主义入为第七（七大主义）——七条俱须有据、俱入执行之守
+五主 = ('虫洞', '虹吸', '完美', '丝滑', '执行', '进化', 'GitHub', '拒错', '隐患', '不拖')   # 1203：隐患主义入为第九（九大主义）   # 1202：拒错主义入为第八（八大主义）   # 1106：进化主义入总章（六大主义）；1119：GitHub 主义入为第七（七大主义）——七条俱须有据、俱入执行之守
 _路式 = re.compile(r'(?:工具|设定|正文|版本)/[^\s`\'"）)，,、；;」〕\]。：:（(·]+|\.claude/settings\.json|00_总章\.md|README\.md')
 _较旧式 = re.compile(r'较旧[：:]\s*(?:无|[^|\n]*效[^|\n]*费)')
 
@@ -724,7 +724,7 @@ def 总章之条(root=ROOT):
         题, _, 体 = 节.partition('\n')
         if 题.startswith('心诀'):
             for m in re.finditer(r'(?m)^(\d+)\.\s*(.*)$', 体):
-                if not re.match(r'\*\*[^*]+\*\*[：:]\s*见[五六七八九]大主义[^。；;\n]*。?\s*$', m.group(2)):   # 纯指（其後无他规）方⛔计——「见五大主义…。另：新规」照计
+                if not re.match(r'\*\*[^*]+\*\*[：:]\s*见[五六七八九十]大主义[^。；;\n]*。?\s*$', m.group(2)):   # 纯指（其後无他规）方⛔计——「见五大主义…。另：新规」照计
                     出.append(('心诀%s' % m.group(1), m.group(2)))
             continue
         k = 题[:1]
@@ -754,7 +754,7 @@ def 据之引(s):
     for m in re.finditer(r'心诀((?:[一二三四五六七八1-8][、，,]?)+)', s):
         for ch in re.findall(r'[一二三四五六七八1-8]', m.group(1)):
             键.add('心诀%d' % (_汉.get(ch) or int(ch)))
-    for m in re.finditer(r'[五六七八九]大主义((?:[·・、]?(?:%s))+)' % '|'.join(五主), s):
+    for m in re.finditer(r'[五六七八九十]大主义((?:[·・、]?(?:%s))+)' % '|'.join(五主), s):
         for x in re.findall('|'.join(五主), m.group(1)):
             键.add('五大·' + x)
     for m in re.finditer(r'§五((?:「[^」]+」|·[^\s；;，,。）)「·]+)+)', s):
@@ -1526,12 +1526,16 @@ def 未行(root=ROOT, 册=None, 完红=None, 逾数=None, 废红数=None):
     def _废():
         return 废红数 if 废红数 is not None else len(验废(册, 盘(root), 末封(root) or None)[0])
 
+    def _拖():
+        # 1203 第十主义·不拖（作者令「设定好的事情立马就做……坚决不能说拖到以後执行」）：册⛔许存「待」——每一待即一拖，即入未行之数
+        return len(册.get('待') or [])
+
     def _复():
         import 总编辑复核
         return sum(1 for x in 总编辑复核.查(印=False)[1] if str(x).startswith('甲'))
     # 〔1119 执行之审·治2(d)〕进化链之源冻於 1027、其分标为史；〔W908 环7〕进化链之器废（裁九），其分去
     for 名, f in (('裁未生效', _裁), ('坑已治未守', _坑), ('令无证', _令), ('待逾限', _待),
-                 ('废而未除', _废), ('复核未行', _复)):
+                 ('废而未除', _废), ('复核未行', _复), ('待之存·不拖', _拖)):
         取(名, f)
     数 = None if any(v is None for _, v in 分) else sum(v for _, v in 分)
     return 数, 分
@@ -2748,6 +2752,8 @@ def 自测_成章(T):
       bool(法) and 法.get('立') == 483 and 法.get('起') == 485 and 法.get('时') == '封後' and 法.get('流程') is False
       and not any(x.get('id') == '成章之法' for x in 册.get('待') or [])
       and any(c.get('阶') == '後' and '{N}' in str(c.get('含')) and '--成章 {N}' in str(c.get('示')) for c in 法.get('证') or []))
+    if not 待 and any(x.get('id') == '大审490之二问' for x in 册.get('废') or []):
+        return   # 1203：大审490之二问随旧流水线入废（第十主义·不拖），其後之验无所附
     if not 法 or not 待:
         T('W920·真册无 成章之法 或 大审490之二问 之条', False)
         return
@@ -3235,9 +3241,9 @@ def 自测_核(T, 全):
     数, 分 = 未行(ROOT)
     册 = 读册(ROOT)
     首 = 报首(ROOT)
-    T('⑲之三 真算：六分（%s；底 %s——棘轮之红归 --报 之格·器红，⛔入此读者可见之负测）；--报 --首 一行（%s）' % (
+    T('⑲之三 真算：七分（1203 添 待之存·不拖）（%s；底 %s——棘轮之红归 --报 之格·器红，⛔入此读者可见之负测）；--报 --首 一行（%s）' % (
         '＋'.join('%s %s' % x for x in 分), (册.get('未行') or {}).get('底'), 首[:40]),
-      len(分) == 6 and sum(v is not None for _, v in 分) >= 4 and '\n' not in 首 and 首[:1] in '✓⛔⚠' and ('未行之数' in 首 or 首[:1] == '⚠'))
+      len(分) == 7 and sum(v is not None for _, v in 分) >= 4 and '\n' not in 首 and 首[:1] in '✓⛔⚠' and ('未行之数' in 首 or 首[:1] == '⚠'))
     # ⑳坐异（换会话之证）与 git 改之「自」：假仓
     t = tempfile.mkdtemp(prefix='法用坐_')
     try:
