@@ -3498,8 +3498,8 @@ def diff_gate(n, base="HEAD"):
         for _x in _rl:
             print(_x)
     print('\n  ── 一·机械层（仅变动段及左右邻段） ──')
-    for name,pat in [('破折号','—'),('半角逗号',','),('英文',r'[A-Za-z]'),
-                     ('抖族','哆嗦|颤'),('永禁机制词','点亮|鼎心|气运|换锚|阵眼'),('骊山僵尸','骊山|僵尸')]:
+    # 1203 作者令：永禁词与文风之禁俱废（「抖族」「永禁机制词」「骊山僵尸」三格已删·裁_1203_永禁词之废）
+    for name,pat in [('破折号','—'),('半角逗号',','),('英文',r'[A-Za-z]')]:
         m=re.findall(pat,zone)
         if m: bad+=len(m); print('    ⛔%s×%d'%(name,len(m)))
     five=[s.strip() for s in re.split(r'(?<=[。！？…])',zone) if s.count('，')>=5]
@@ -4897,7 +4897,7 @@ def _load_lib():
             else: lib['facts'].append(f)
         seen={(m['ch'],m['pat']) for m in lib['musts']}
         lib['musts']+= [m for m in ext.get('musts',[]) if (m['ch'],m['pat']) not in seen]
-        lib['reveal'].update(ext.get('reveal',{}))
+        lib['reveal']=dict(ext.get('reveal',{}))   # 1203：外部为准、⛔并内嵌旧锁（专名首现之锁已废）
         # 外部 canon 是强制镜像；不与内嵌旧红线取并集，否则旧“沈鸢永禁”会压过第58章揭名新 canon。
         lib['perm_forbidden']=list(ext.get('perm_forbidden',lib['perm_forbidden']))
         for k in ('abs_ok','foreshadows','state_canon','timeline','roster','concept_canon'):
@@ -5746,15 +5746,13 @@ def selftest(files,lib):
         got=hits(s,ch); good=bool(got)==should_hit; passed+=good
         print(('  ✓' if good else '  ✗作用域错'),f'[{name}]',('→'+','.join(got) if got else ''),':',s)
     reveal_checks=[
-      ('沈鸢第57章仍禁名', lib.get('reveal',{}).get('沈鸢') == 58 and 57 < lib['reveal']['沈鸢']),
-      ('沈鸢第58章起放行', lib.get('reveal',{}).get('沈鸢') == 58 and 58 >= lib['reveal']['沈鸢']),
-      ('沈鸢不在永禁表', '沈鸢' not in lib.get('perm_forbidden',[])),
+      ('永禁词之表已废（1203）', lib.get('perm_forbidden',[]) == []),
+      ('专名首现之锁已废（1203）', lib.get('reveal',{}) == {}),
     ]
     for name,good in reveal_checks:
         passed+=good
         print(('  ✓' if good else '  ✗接线错'),f'[{name}]')
     abolish_checks=[
-      ('废除鼎心·词留永禁表作墓碑', '鼎心' in lib.get('perm_forbidden',[])),
       ('废除鼎心·F088废除令在册', any(f['id']=='F088_废除鼎心概念' for f in lib['facts'])),
       ('废除鼎心·F072已改名为血脉承载', any(f['id']=='F072_血脉承载不可转移' for f in lib['facts'])),
     ]

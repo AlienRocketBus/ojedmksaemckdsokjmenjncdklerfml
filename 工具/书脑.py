@@ -430,6 +430,9 @@ def 开篇(k=10, root=ROOT, 全=False):
         三证 = os.path.join(root, '设定', '_草', 'W930', '三证_第1-3章.md')
         if os.path.exists(三证):
             print('  〔第1—3章之三证〕%s' % os.path.relpath(三证, root))
+    for 档, 言 in (('设定升级_W937.md', '二稿之设定升级案·W937（约 16）'), ('设定升级_W937_约.json', '二稿之设定之约·W937（机读）'), ('裁_1203_永禁词之废.md', '永禁词之机制已废·1203')):
+        if os.path.exists(os.path.join(root, '设定', 档)):
+            print('  〔%s〕设定/%s' % (言, 档))
     for f in sorted(glob.glob(os.path.join(root, '设定', '大升级通读', '第1-10章_*.md'))):
         L = open(f, encoding='utf-8').read().split('\n')
         目 = [(i + 1, x) for i, x in enumerate(L) if re.match(r'^##\s', x) and not re.search(r'第(\d+|[%s]+)章' % 汉, x)]
