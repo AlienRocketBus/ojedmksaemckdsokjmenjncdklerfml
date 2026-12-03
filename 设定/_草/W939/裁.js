@@ -7,7 +7,7 @@ export const meta = {
 const 料 = `料：\`设定/_草/W939/构_果.json\`（五席之全书架构、现书之对照、读者之排与弃书之处、二攻之驳与分）；\`设定/_草/W939/判_印.txt\`（判.py 之机算：Borda、SE、胜原、分项）；\`设定/_草/W939/全书料.md\`（只许 grep）。⛔改任何档、⛔git。`
 const 愿 = `作者之愿（1203）：《镇冢秘术》要成中国第一、最好看的小说；二稿从头到尾重写；整本书读者一口气追到底；谜每卷兑现、⛔吊没胃口；逻辑闭环、紧凑、连贯、人物动人；鼎、不死药、长生、秦始皇、玄微、赵阙、骊山、九鼎之罪八项俱上页（⛔压在第 100 章後首见）、反派以名与面与主角当面。`
 const 纲S = {type:'object', properties:{
-  text:{type:'string', description:'《全书新纲》全文 markdown：①总判（胜者与其由、嫁接之物逐条注所自）；②全书之卷（每卷之章段、许诺、经过、兑现、新谜）；③揭示之阶（八项与诸真相：首上页之章、兑现之章、借何场面）；④反派之弧（现身、当面诸场、骊山终局逐拍）；⑤主角之钟；⑥第1—30章逐章之拍与钩；⑦现书可取之场面（未核·逐卷方案以脚本定位）；⑧与 W937 设定升级案之合与抵（逐条）；⑨重写之序与全书重写总费之区间（据费账：一稿每章均 $77；书 Opus 执笔与 Fable 执笔各一估）；⑩圣经与 W937 之改单（逐条：原要点、改为何、由——作者 1203 令：旧书之优质设定⛔扔，此番主在写好；设定之核照旧，改一条须有足由，无足由即照旧；改单落地前逐卷重写⛔开）'},
+  text:{type:'string', description:'《全书新纲》全文 markdown：①总判（胜者与其由、嫁接之物逐条注所自）；②全书之卷（每卷之章段、许诺、经过、兑现、新谜）；③揭示之阶（八项与诸真相：首上页之章、兑现之章、借何场面）；④反派之弧（现身、当面诸场、骊山终局逐拍）；⑤主角之钟；⑥第1—30章逐章之拍与钩；⑦现书可取之场面（未核·逐卷方案以脚本定位）；⑧与 W937 设定升级案之合与抵（逐条）；⑨重写之序（作者 1203 令：以十章为一整体而写——全书依新纲分为十章之单元，每单元之拍、钩、设定之约与上下单元之交接）与全书重写总费之区间（据费账：一稿每章均 $77；新写法目标每章 ≤$10；书 Opus 执笔与 Fable 执笔各一估）；⑩圣经与 W937 之改单（逐条：原要点、改为何、由——作者 1203 令：旧书之优质设定⛔扔，此番主在写好；设定之核照旧，改一条须有足由，无足由即照旧；改单落地前逐卷重写⛔开）'},
   outline:{type:'string', description:'新纲之读者大纲（5000—6000 字·按卷：许诺、经过、兑现、新谜·每卷首注章段·⛔自评）——供裁後盲读'},
   ladder:{type:'array', items:{type:'object', properties:{term:{type:'string'}, first_on_page:{type:'integer'}, payoff_ch:{type:'integer'}, how:{type:'string'}}, required:['term','first_on_page','payoff_ch','how']}},
   volumes:{type:'array', items:{type:'object', properties:{name:{type:'string'}, chapters:{type:'array', items:{type:'integer'}}, promise:{type:'string'}, payoff:{type:'string'}, new_mystery:{type:'string'}}, required:['name','chapters','promise','payoff','new_mystery']}}},
