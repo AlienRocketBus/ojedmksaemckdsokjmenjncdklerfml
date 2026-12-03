@@ -3,6 +3,13 @@
  "源": "https://platform.claude.com/docs/en/about-claude/pricing",
  "抓": "2026-10-09",
  "模型": {
+  "claude-fable-5-2": {
+   "新入": 8,
+   "缓存写5m": 10,
+   "缓存写1h": 16,
+   "缓存读": 0.2,
+   "产出": 40
+  },
   "claude-opus-5-5": {
    "新入": 4,
    "缓存写5m": 5,
