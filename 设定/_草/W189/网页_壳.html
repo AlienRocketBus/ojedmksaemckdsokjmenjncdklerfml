@@ -1,0 +1,123 @@
+<title>第一卷守灵剧情</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700;900&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a design document the author reads to sign off
+   IDEA a wake-night ledger: thirty chapters as thirty nights' candles along one line
+   PICTURE a 30-step strip: each chapter a candle column, coloured by unit, reader hesitations as marks under it
+   COLOUR night ink ground, candle amber leading, jade supporting, ash neutrals
+   TYPE Noto Serif SC display + Noto Sans SC text
+   LAYOUT title + finding top, full-width strip beneath; phone: stack, strip scrolls inside its own box */
+:root{color-scheme:dark;--bg:#121317;--panel:#1b1d23;--line:#2c2f38;--ink:#ece7dc;--mute:#a7a195;--amber:#f0b54a;--jade:#7cc6a6;--rose:#e0786b;--u1:#f0b54a;--u2:#7cc6a6;--u3:#9aa6e8}
+*{box-sizing:border-box;min-width:0}
+html{overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Noto Sans SC",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font:900 clamp(34px,5vw,52px)/1.08 "Noto Serif SC",serif;letter-spacing:-.01em;margin:0 0 12px}
+h2{font:700 clamp(22px,3vw,30px)/1.2 "Noto Serif SC",serif;margin:0 0 14px}
+h3{font:700 19px/1.3 "Noto Serif SC",serif;margin:0}
+.lead{font-size:17px;max-width:62em;color:var(--ink);margin:0}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:14px;margin-top:22px}
+.fg{border-top:2px solid var(--line);padding-top:8px}
+.fg b{display:block;font:900 clamp(28px,4vw,40px)/1.1 "Noto Serif SC",serif;color:var(--amber);white-space:nowrap}
+.fg span{color:var(--mute);font-size:14px}
+.strip{overflow-x:auto;max-width:100%;contain:inline-size;margin-top:26px;padding-bottom:6px}
+.cols{display:grid;grid-template-columns:repeat(30,minmax(30px,1fr));gap:4px;min-width:960px;align-items:end}
+.c{display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;background:none;border:0;color:inherit;padding:0;font:inherit}
+.c .flame{width:8px;height:12px;border-radius:50% 50% 45% 45%;background:var(--amber);opacity:.9}
+.c .wax{width:100%;border-radius:3px 3px 0 0}
+.c .n{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+.c .t{writing-mode:vertical-rl;font:500 14px/1 "Noto Serif SC",serif;height:5.2em;overflow:hidden}
+.c .h{display:flex;flex-direction:column;gap:2px;min-height:40px;justify-content:flex-start}
+.c .h i{width:7px;height:7px;border-radius:50%;background:var(--rose);display:block}
+.c:hover .t,.c:focus-visible .t{color:var(--amber)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:12px;color:var(--mute);font-size:14px}
+.legend em{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px;font-style:normal}
+.units{display:grid;grid-template-columns:repeat(auto-fit,minmax(18em,1fr));gap:16px}
+.u{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}
+.u h3{margin-bottom:8px}
+.u p{margin:0 0 10px}
+.k{color:var(--mute);font-size:14px;display:block;margin-top:6px}
+.ch{border-top:1px solid var(--line);padding-block:14px}
+.ch>summary{cursor:pointer;list-style:none;display:grid;grid-template-columns:3.2em 1fr auto;gap:12px;align-items:baseline}
+.ch>summary::-webkit-details-marker{display:none}
+.ch .no{font:900 22px/1 "Noto Serif SC",serif;color:var(--amber);font-variant-numeric:tabular-nums}
+.ch .dt{color:var(--mute);font-size:14px;white-space:nowrap}
+.ch .hk{grid-column:2/4;color:var(--mute);font-size:15px;margin-top:4px}
+.body{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:20px;margin:14px 0 4px 3.2em}
+.body ol{margin:0;padding-left:1.3em}
+.body li{margin-bottom:8px}
+.box{background:var(--panel);border-radius:8px;padding:12px 14px;margin-bottom:10px}
+.box .k{margin:0 0 4px}
+.box ul{margin:0;padding-left:1.1em;font-size:15px}
+pre.doc{white-space:pre-wrap;overflow-wrap:anywhere;font:15px/1.75 "Noto Sans SC",sans-serif;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px;margin:0}
+details.more{margin-top:14px}
+details.more>summary{cursor:pointer;font:700 18px/1.4 "Noto Serif SC",serif;padding-block:8px}
+.unitbar{height:4px;border-radius:2px;margin-bottom:12px}
+@media(max-width:720px){.body{grid-template-columns:1fr;margin-left:0}.ch>summary{grid-template-columns:2.6em 1fr}.ch .dt{grid-column:2}.ch .hk{grid-column:1/3}}
+</style>
+
+<header class="band"><div class="wrap">
+  <h1>《九鼎镇气》第一卷 · 守灵（第1—30章）剧情定稿</h1>
+  <p class="lead" id="lead"></p>
+  <div class="figs" id="figs"></div>
+  <div class="strip" aria-label="三十章一览"><div class="cols" id="cols"></div></div>
+  <div class="legend"><span><em style="background:var(--u1)"></em>第1—10章</span><span><em style="background:var(--u2)"></em>第11—20章</span><span><em style="background:var(--u3)"></em>第21—30章</span><span><em style="background:var(--rose);border-radius:50%"></em>复验读者在此章第一次犹豫（每点一人，改前之稿；第4章已据此重写）</span><span>点任一章跳到细案</span></div>
+</div></header>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>三个单元</h2>
+  <div class="units" id="units"></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>逐章细案</h2>
+  <div id="chs"></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>附：总则、伏笔账、取舍与改记</h2>
+  <details class="more"><summary>前三章写法总则与细案</summary><pre class="doc" id="first3"></pre></details>
+  <details class="more"><summary>伏笔账（埋在何章、兑在何章）</summary><pre class="doc" id="ledger"></pre></details>
+  <details class="more"><summary>取舍、风险与须作者裁之处</summary><pre class="doc" id="risks"></pre></details>
+  <details class="more"><summary>定稿改记（复核十五条之治）</summary><pre class="doc" id="gai"></pre></details>
+</div></section>
+
+<script>
+{
+const D = /*DATA*/null;
+const S = D.定, CH = S.chapters;
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uc = n => n <= 10 ? 'var(--u1)' : n <= 20 ? 'var(--u2)' : 'var(--u3)';
+const hes = {}; D.犹.forEach(n => { if (n > 0) hes[n] = (hes[n] || 0) + 1; });
+document.getElementById('lead').textContent = S.pitch;
+const figs = [['16 / 16', '复验读者追完 30 章，无一弃书'], ['16 / 16', '读完第 3 章仍留'], ['13 : 3', '盲读对比，读者选此稿'], ['15 条', '复核所查「重」级漏洞，已全治']];
+document.getElementById('figs').innerHTML = figs.map(([b, s]) => `<div class="fg"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
+const words = CH.map(c => +c.words || 4000), wmax = Math.max(...words);
+document.getElementById('cols').innerHTML = CH.map((c, i) => `<button class="c" data-ch="${c.ch}" title="第${c.ch}章 ${esc(c.title)}">
+  <span class="flame"></span><span class="wax" style="height:${Math.round(40 + 70 * words[i] / wmax)}px;background:${uc(c.ch)}"></span>
+  <span class="n">${c.ch}</span><span class="t">${esc(c.title)}</span>
+  <span class="h">${'<i></i>'.repeat(hes[c.ch] || 0)}</span></button>`).join('');
+document.getElementById('units').innerHTML = S.units.map((u, i) => `<div class="u"><div class="unitbar" style="background:var(--u${i + 1})"></div>
+  <h3>${esc(u.range)}</h3><span class="k">走向</span><p>${esc(u.arc)}</p><span class="k">高潮</span><p>${esc(u.climax)}</p><span class="k">单元末之钩</span><p>${esc(u.end_hook)}</p></div>`).join('');
+const li = a => (Array.isArray(a) ? a : [a]).filter(Boolean).map(x => `<li>${esc(x)}</li>`).join('');
+document.getElementById('chs').innerHTML = CH.map(c => `<details class="ch" id="ch${c.ch}"><summary>
+  <span class="no">${c.ch}</span><h3>${esc(c.title)}</h3><span class="dt">${esc(c.date)} · 约${esc(c.words)}字</span>
+  <span class="hk">章末：${esc(c.hook)}</span></summary>
+  <div class="body"><div><div class="box"><span class="k">开篇</span>${esc(c.open)}</div><span class="k">场次</span><ol>${li(c.scenes)}</ol></div>
+  <div><div class="box"><span class="k">本章揭示</span>${esc(c.reveal)}</div>
+  <div class="box"><span class="k">情</span>${esc(c.emotion)}</div>
+  <div class="box"><span class="k">埋</span><ul>${li(c.setups)}</ul></div>
+  <div class="box"><span class="k">兑</span><ul>${li(c.payoffs)}</ul></div></div></div></details>`).join('');
+document.getElementById('first3').textContent = S.first3;
+document.getElementById('ledger').textContent = S.ledger;
+document.getElementById('risks').textContent = S.risks;
+document.getElementById('gai').textContent = D.改;
+document.getElementById('cols').addEventListener('click', e => {
+  const b = e.target.closest('.c'); if (!b) return;
+  const d = document.getElementById('ch' + b.dataset.ch); d.open = true; d.scrollIntoView({behavior: 'smooth', block: 'start'});
+});
+}
+</script>
