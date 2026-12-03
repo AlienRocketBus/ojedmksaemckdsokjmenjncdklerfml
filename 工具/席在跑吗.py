@@ -125,7 +125,7 @@ def 锁之主(d=None):
 def 交棒之状(d, 今=None):
     """→ (交棒中?, 撤锁者, 毕章)：锁空而撤锁未满三十分。"""
     今 = 今 or time.time()
-    if isinstance(d, dict) and d.get('章') is None:
+    if isinstance(d, dict) and d.get('章') is None and d.get('毕') is not None:   # 〔1203〕毕＝None 之撤锁（会话起落·无章交出）⛔作交棒——曾误印「交第None章之棒」
         try:
             if 今 - int(d.get('时') or 0) < 交棒之宽:
                 return True, str(d.get('坐') or ''), d.get('毕')
