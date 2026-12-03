@@ -13,6 +13,7 @@
   python3 工具/书脑.py 问 词…          # 查典之诸层＋剧情全图一线之迹
   python3 工具/书脑.py 引 N[:L] [--全] # 被引之网（五式）：承载／诊分栏、账档默⛔入；＋词之回声（无行号引≠无下游）
   python3 工具/书脑.py --引验 <还账单.json> | --引验 --章 N   # 改前之查：所改诸行之下游｜整章重写之全部被引（带引後之文）
+  python3 工具/书脑.py --验            # 今树之实跑之验（全测之格调之）
   python3 工具/书脑.py --自测
 """
 import os, re, sys, glob, json, io, time, subprocess, contextlib
@@ -485,12 +486,37 @@ def 自测():
     return 0 if ok == len(R) else 1
 
 
+def 验(root=ROOT):
+    """今树之实跑之验（全测之格调之）：开篇 1—3 三章俱有三席之节；弱 1 100 出序；引 1:5 有承载之引；末章之诊⛔崩。"""
+    红 = []
+    for n in (1, 2, 3):
+        if len({x[0] for x in _席节(n, root)}) < 3:
+            红.append('第%d章三席之节不全' % n)
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        弱(1, 100, root)
+    if '病册引行之数' not in buf.getvalue():
+        红.append('弱 1 100 无序')
+    if not 被引(1, 5, root)['承载']:
+        红.append('引 1:5 无承载之引')
+    try:
+        一章之诊(末章(root), root, 详=False)
+    except Exception as e:
+        红.append('末章之诊崩：%s' % e)
+    for x in 红:
+        print('⛔ ' + x)
+    print('书脑·验：%s' % ('红 %d' % len(红) if 红 else '绿（开篇三章、弱之序、引之网、末章之诊俱成）'))
+    return 1 if 红 else 0
+
+
 def main(a):
     if not a or a[0] in ('-h', '--help'):
         print(__doc__)
         return 0
     if a[0] == '--自测':
         return 自测()
+    if a[0] == '--验':
+        return 验()
     if a[0] == '--引验':
         return 引验(a[1:])
     if a[0] == '章':
