@@ -427,7 +427,8 @@ def 裁(i, 法, 由, 新时限=None, root=ROOT, 今=None):
                 加 = float(新时限)
             except (TypeError, ValueError):
                 print('⛔ 续须给新加之时（时）'); return False
-            x['时限'] = float(x.get('时限', 0)) + 加
+            # 〔1202 坑73·W187〕逾时而续：加自今起算（旧：加於原时限——已跑 4.6 时续 1.5 → 时限 4.0 ＜ 已跑，续成空转、即红）
+            x['时限'] = round(max(float(x.get('时限', 0)), 已跑时(x, 今)) + 加, 2)
         elif 法 == '重造':
             if sum(1 for r in 记 if r['法'] == '重造') >= 2:
                 print('⛔ 已重造两回仍未达标——自裁换法（另一合规之路）、记由入裁档（设定/裁_<日>_<W>.md）、办毕报所为（⛔撂下、⛔烂尾、⛔停工候作者）'); return False
@@ -516,6 +517,7 @@ def 自测():
         共 += 1; ok += (r0 is False and r1 is False and r2 is True and r3 is False and r4 is True and r5 is False)
         共 += 1; ok += (len(查(t, H(7))) == 1 and '逾时限' in 查(t, H(7))[0])  # 逾时 → 红
         共 += 1; ok += (裁('A', '续', '由', 3, t, H(7)) is True and 查(t, H(8)) == [])   # 续一回
+        共 += 1; ok += (读(t)['件'][0]['时限'] == 10 and 查(t, H(9)) == [])   # 〔1202 坑73〕逾时而续：加自今起算（时限 6、已跑 7、续 3 → 10；旧 9 即 H(9) 红）
         共 += 1; ok += (裁('A', '续', '由', 3, t, H(8)) is False)               # 再续拒
         共 += 1; ok += (裁('A', '重造', '新法', 4, t, H(10)) is False)          # 无复盘不许重造（1009）
         os.makedirs(os.path.join(t, '设定', '复盘'), exist_ok=True)

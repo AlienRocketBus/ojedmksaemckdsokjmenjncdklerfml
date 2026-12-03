@@ -776,8 +776,10 @@ def 後(n, 演=False, root=ROOT):
     名 = re.sub(r'^.*?第.+?章_?', '', os.path.basename(正文档(n, root) or ''))[:-3]
     subprocess.run(['git', 'add', '--'] + 收, cwd=root, check=True)
     # ★1013：说明须标「封版#N」——改单闸认之为「新章封版之追记（係添不係改）」；缺之则推时改单红（381 实逮）
-    msg = ('第%d章《%s》封版（造式二代·封版#%d）：诸闸、第十一轮、读者可见之快格与慢格、医生、末章硬闸俱过（全闸交 GitHub autopush）——'   # 〔1119 执行之审·治7〕
-           '记席之档（回执、锁定行、创作记录、全书记忆、状态册、open_brief、第%d章开镜卡）、复盘、交接\n\n%s' % (n, 名, n, n + 1, 尾))
+    _改 = os.environ.get('FENGBAN_GAIDAN', '').strip()   # 〔1203〕封版同回所带之改单（如 canon 销账）：信标「封版#N·改单#G…」（改单闸认之·857 之式）
+    _改标 = ('·改单#' + _改) if re.fullmatch(r'G\d{4}-\d{2}', _改) else ''
+    msg = ('第%d章《%s》封版（造式二代·封版#%d%s）：诸闸、第十一轮、读者可见之快格与慢格、医生、末章硬闸俱过（全闸交 GitHub autopush）——'   # 〔1119 执行之审·治7〕
+           '记席之档（回执、锁定行、创作记录、全书记忆、状态册、open_brief、第%d章开镜卡）、复盘、交接\n\n%s' % (n, 名, n, _改标, n + 1, 尾))
     r = subprocess.run(['git', 'commit', '-q', '-m', msg], cwd=root, capture_output=True, text=True)
     print('  %s 提交 %s' % ('✓' if r.returncode == 0 else '⛔', subprocess.run(['git', 'log', '--oneline', '-1'], cwd=root, capture_output=True, text=True).stdout.strip()[:100]))
     if r.returncode != 0:
