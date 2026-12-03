@@ -15,9 +15,10 @@ const 纲S = {type:'object', properties:{
 phase('裁')
 const 纲 = await agent(`你裁《镇冢秘术》之全书新纲。${愿}
 ${料}
-法（书死）：胜者＝${(args && args.胜) || '判_印.txt 所书之胜'}（读者 Borda 第一、并列以攻分定）。胜者之骨⛔大改；他席之长可嫁接（逐条注所自）；胜者之致命之病（二攻所书）须於本纲中治——治不了即书明，交主环改取次者。八项须俱在 ladder，首上页俱 ≤100。只交结构化之答。`,
+法（书死）：胜者＝${(args && args.胜) || '判_印.txt 所书之胜'}（其全纲在 构_果.json 之「构」中 席＝该号者）（读者 Borda 第一、并列以攻分定）。胜者之骨⛔大改；他席之长可嫁接（逐条注所自）；胜者之致命之病（二攻所书）须於本纲中治——治不了即书明，交主环改取次者。八项须俱在 ladder，首上页俱 ≤100。只交结构化之答。`,
   {label: '裁·纲', phase: '裁', schema: 纲S, model: 'fable', effort: 'xhigh'})
 if (!纲) return {纲: null, 复核: null}
+if (!(args && args.胜纲)) return {纲, 复核: null, 盲: null}   // 段一：只裁；盲读与复核由 设定/_草/W939/盲.js 另跑（读档、免大参）
 const 核S = {type:'object', properties:{fatal:{type:'array', items:{type:'string'}}, verdict:{type:'string', enum:['可施','须补']}}, required:['fatal','verdict']}
 phase('复核')
 // 裁後之小盲读（预审 wf_ee18df65-f97 之防）：八席 Opus 读「裁後新纲、胜者原纲、现书」三本（序轮转），新纲须⛔输胜者且胜现书
