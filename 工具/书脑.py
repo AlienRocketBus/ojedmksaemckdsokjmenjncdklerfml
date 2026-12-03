@@ -393,6 +393,14 @@ def 弱(起=1, 止=100, root=ROOT):
 
 def 开篇(k=10, root=ROOT, 全=False):
     print('════ 书脑·开篇之专诊（第 1—%d 章·W932 首诊料）════' % k)
+    法 = os.path.join(root, '设定', '後续总法.md')      # W930 已裁之二稿之法：路由表与段之法（W932 照行）
+    if os.path.exists(法):
+        L = open(法, encoding='utf-8').read().split('\n')
+        节 = [(i + 1, x.lstrip('# ')) for i, x in enumerate(L) if re.match(r'^###? ', x) and re.search(r'路由表|段一|段二|段三|审之单元', x)]
+        print('  〔二稿之法·W930 已裁〕设定/後续总法.md：%s' % '；'.join('%d %s' % (i, x[:16]) for i, x in 节))
+        三证 = os.path.join(root, '设定', '_草', 'W930', '三证_第1-3章.md')
+        if os.path.exists(三证):
+            print('  〔第1—3章之三证〕%s' % os.path.relpath(三证, root))
     for f in sorted(glob.glob(os.path.join(root, '设定', '大升级通读', '第1-10章_*.md'))):
         L = open(f, encoding='utf-8').read().split('\n')
         目 = [(i + 1, x) for i, x in enumerate(L) if re.match(r'^##\s', x) and not re.search(r'第(\d+|[%s]+)章' % 汉, x)]
