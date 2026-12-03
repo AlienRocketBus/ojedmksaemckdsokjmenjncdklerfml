@@ -187,7 +187,9 @@ def 验(root=ROOT, 章=None, 今=None):
               for c in x.get('去证') or [] if isinstance(c, dict) and '无档' in c}
     except Exception:
         废档 = set()
-    for i, k in enumerate(d['坑'], 1):
+    删号 = set(d.get('删号', []))   # 〔1203 作者令〕作者亲令删去之坑：号空而⛔复用、⛔重排（他档之引照旧）
+    序 = [n for n in range(1, len(d['坑']) + len(删号) + 1) if n not in 删号]
+    for i, k in zip(序, d['坑']):
         号 = 圈(k.get('号', 0))
         状 = k.get('状')
         if k.get('号') != i:
