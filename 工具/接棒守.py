@@ -183,14 +183,14 @@ def 派令(n, 重=False, 今=time.time, 治=None):
 解停之令 = "python3 -c \"import sys;sys.path.insert(0,'工具');import 心跳,自走;print(心跳.解停(自走.末章()+1))\""
 
 
-def 巡判(d, 今, 限, 停在=True, 末=None):
+def 巡判(d, 今, 限, 停在=True, 末=None, 已封=None):
     """⛔纯判（停书之巡）：云端心跳 d → (形, 号, 由)。形：'止' 有人在写／交棒中／暂停｜'派' 停写→【重派】第 号 章｜'解' 停锁残留而令已解。
     读不出 → 作停写（fail→派，与 哨判 同）；号取心跳之章（或毕），皆无则 末（自走.末章()+1）。"""
     if isinstance(d, dict) and d.get('章') == '暂停':
         if 停在:
             return '止', None, '暂停令在（停锁）'
         return '解', None, '⛔停锁残留而暂停令已解（解停之推未成）——书⛔能续'
-    rc, 由 = 哨判(d, 今, 限)
+    rc, 由 = 哨判(d, 今, 限, 已封=已封)
     if rc == 0:
         return '止', None, 由
     号 = None
@@ -409,7 +409,7 @@ def 巡(查印=False):
             末 = 自走.末章() + 1
         except Exception:
             末 = None
-    形, 号, 由 = 巡判(d if 在 else None, int(time.time()), 心跳.限, 停在=停在, 末=末)
+    形, 号, 由 = 巡判(d if 在 else None, int(time.time()), 心跳.限, 停在=停在, 末=末, 已封=_已封())
     if 形 == '止':
         卡 = 合入之卡(d)
         if 卡:
@@ -923,7 +923,7 @@ def 对拍判(印d, 心d, 停在, 限):
         return ''
     if 云rc not in (0, 2, 3) or not 心时 or 我心时 != 心时:
         return ''
-    当 = {'止': 0, '派': 2, '解': 3}[巡判(心d, 印时, 限, 停在=停在)[0]]
+    当 = {'止': 0, '派': 2, '解': 3}[巡判(心d, 印时, 限, 停在=停在, 已封=_已封())[0]]
     if 当 == 云rc:
         return ''
     return ('⚠ 对拍不合：云巡（%s）判 rc=%d，沙盒以同一心跳（时 %d）复其时之判当 rc=%d——GitHub 之判与沙盒异：'
@@ -2103,10 +2103,25 @@ def 存底包之语(n):
 交棒之宽分 = 20     # 撤锁後此内无人接，作「交棒中」（⛔误判停写而另开一坐）；1116 一时之令 30→20（与 席在跑吗.交棒之宽 同）
 
 
-def 哨判(d, 今, 限):
-    """⛔纯判（定时之保用）：云端心跳 d（dict 或 None）→ (rc, 由)。rc=0 有人在写或交棒中｜2 停写。"""
+def _已封():
+    """〔X221〕正文已有之末章（自走.末章()）；读不得即 None（⛔因之误判全书成）。"""
+    try:
+        import 自走 as _自走
+        return _自走.末章()
+    except Exception:
+        return None
+
+
+终章 = 510   # 〔1203·X221〕全书止於第 510 章（W187 终局三关·总交接一）——终章已封而无锁即「全书初稿成」，⛔判停写、⛔【重派】写章；二稿另立式时改此
+
+
+def 哨判(d, 今, 限, 已封=None):
+    """⛔纯判（定时之保用）：云端心跳 d（dict 或 None）→ (rc, 由)。rc=0 有人在写或交棒中｜2 停写。
+    已封：正文已有之末章（自走.末章()）——≥终章 而锁空（章 None）即「全书初稿成」rc=0（X221）。"""
     if not isinstance(d, dict):
         return 2, '⛔停写：心跳读不出或不在'
+    if d.get('章') is None and 已封 is not None and 已封 >= 终章:
+        return 0, '✓全书初稿成（止於第%d章）——⛔派写章；总编辑照 W930／W931 办' % 终章
     try:
         时 = int(d.get('时') or 0)
     except (TypeError, ValueError):
@@ -2124,7 +2139,12 @@ def 哨判(d, 今, 限):
 def 哨():
     import 心跳
     在, d = 心跳._远()
-    rc, 由 = 哨判(d if 在 else None, int(time.time()), 心跳.限)
+    try:
+        import 自走 as _自走
+        _封 = _自走.末章()
+    except Exception:
+        _封 = None
+    rc, 由 = 哨判(d if 在 else None, int(time.time()), 心跳.限, 已封=_封)
     print(由)
     if rc:
         N = (d or {}).get('章') or (d or {}).get('毕') if (在 and isinstance(d, dict)) else None
@@ -2368,6 +2388,7 @@ def 自测():
     T('④之三 撤锁十分（交棒中）→ rc=0（⛔另开一坐）', 哨判({'章': None, '毕': 403, '时': 今 - 600}, 今, 限)[0] == 0)
     T('④之四 撤锁逾三十分无人接 → rc=2 停写（402 封後书停之形）', 哨判({'章': None, '毕': 402, '时': 今 - 31 * 60}, 今, 限)[0] == 2)
     T('④之五 心跳读不出 → rc=2', 哨判(None, 今, 限)[0] == 2)
+    T('④之六 X221 终章已封而锁空 → rc=0 全书初稿成（⛔重派）；未至终章照判停写', 哨判({'章': None, '毕': 终章, '时': 今 - 99 * 60}, 今, 限, 已封=终章)[0] == 0 and 哨判({'章': None, '毕': 终章, '时': 今 - 99 * 60}, 今, 限, 已封=终章 - 1)[0] == 2)
     import io, contextlib
     钟 = [0.0]
     序 = iter([False, False, True])
