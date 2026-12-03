@@ -10,6 +10,7 @@
   python3 工具/书脑.py 节 起 止        # 一节之诊料汇（一回 生 之 ctx·⛔逐章重跑）
   python3 工具/书脑.py 开篇 [k]        # 前 k 章（默 10）之专诊：三席逐章之节之摘＋十章段之总判诸节之目＋判後改否（W932 第1—3章之首诊）
   python3 工具/书脑.py 弱 [起 止]      # 诊之序（默 1—100）：1—379 以病册引行之数按千字归一、380 起以 soft——两尺不可比、⛔跨段合排、⛔为改之判
+  python3 工具/书脑.py 线料 名 词       # 环3 之片料（设定线之账之席只读此）
   python3 工具/书脑.py 问 词…          # 查典之诸层＋剧情全图一线之迹
   python3 工具/书脑.py 引 N[:L] [--全] # 被引之网（五式）：承载／诊分栏、账档默⛔入；＋词之回声（无行号引≠无下游）
   python3 工具/书脑.py --引验 <还账单.json> | --引验 --章 N   # 改前之查：所改诸行之下游｜整章重写之全部被引（带引後之文）
@@ -486,6 +487,39 @@ def 自测():
     return 0 if ok == len(R) else 1
 
 
+def 线料(名, 词, root=ROOT, 窗=5, 至多窗=36):
+    """环3 之片料（⛔全书正文）：剧情全图一线之全迹＋查典诸层之数与首处＋圣经／裁档首二处之窗（±8）＋正文所现之窗（±窗·至多 至多窗 处）。→ 文。"""
+    import 剧情全图, 查典
+    出 = ['# 线料：%s（词「%s」·书脑 环3 器切）' % (名, 词), '']
+    出.append('## 查典诸层')
+    出.append(_截印(查典.印, [词], root).strip()[:3000])
+    出.append('\n## 剧情全图·一线之迹（全）')
+    with _一回生(root) as (器, _):
+        出.append(_截印(器.一线, 词, root).strip()[:12000])
+    出.append('\n## 圣经与裁档之窗（首二处·±8 行）')
+    fs = [os.path.join(root, '设定', '00_镇冢秘术_唯一总圣经.md')] + sorted(glob.glob(os.path.join(root, '设定', '裁_*.md')))
+    for f in fs:
+        L = open(f, encoding='utf-8').read().split('\n')
+        hits = [i for i, x in enumerate(L) if 词 in x][:2]
+        for i in hits:
+            出.append('### %s:%d' % (os.path.relpath(f, root), i + 1))
+            出.append('\n'.join(L[max(0, i - 8): i + 9])[:1800])
+    出.append('\n## 正文所现之窗（±%d 行·至多 %d 处）' % (窗, 至多窗))
+    正文档(1, root)
+    n_窗 = 0
+    for n in sorted(_正文图[root]):
+        L = 正文之行(n, root)
+        k = next((i for i, x in enumerate(L) if '【本章亮点】' in x), len(L))
+        for i in range(k):
+            if 词 in L[i] and n_窗 < 至多窗:
+                出.append('### 第%d章:%d' % (n, i + 1))
+                出.append('\n'.join(L[max(0, i - 窗): i + 窗 + 1]))
+                n_窗 += 1
+    if n_窗 == 0:
+        出.append('（正文零见「%s」——落与否须凭一线之迹与其义之所现判之；无正文之档:行者书「未证」）' % 词)
+    return '\n'.join(出)
+
+
 def 验(root=ROOT):
     """今树之实跑之验（全测之格调之）：开篇 1—3 三章俱有三席之节；弱 1 100 出序；引 1:5 有承载之引；末章之诊⛔崩。"""
     红 = []
@@ -534,6 +568,9 @@ def main(a):
         return 开篇(int(a[1]) if len(a) > 1 and a[1].isdigit() else 10, 全='--全' in a)
     if a[0] == '弱':
         return 弱(int(a[1]), int(a[2])) if len(a) >= 3 else 弱()
+    if a[0] == '线料':
+        print(线料(a[1], a[2] if len(a) > 2 else a[1]))
+        return 0
     if a[0] == '问':
         return 问(a[1:])
     if a[0] == '引':
