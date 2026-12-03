@@ -8,6 +8,7 @@ import sys, re, subprocess, os
 仓 = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..'))
 留节 = ('一', '二', '三', '四', '五', '六', '七')
 留canon = re.compile(r'^\s*F0(0[1-6]|24|48)_')
+文风之禁 = ('F007', 'F008', 'F010', 'F011', 'F013')   # 1203 作者令：禁字、禁式、禁描述之规俱破——写席本⛔列
 禁 = ['玄微', '霍钧暗线', '终局', '师父临终']
 def 出(起, 止):
     t = subprocess.run([sys.executable, '工具/书脑.py', '约', str(起), str(止)], cwd=仓, capture_output=True, text=True).stdout
@@ -27,7 +28,7 @@ def 出(起, 止):
             if 二之段 == '甲': 行们.append(l)
         elif 今节 in 留节:
             行们.append(re.sub(r'（剧情庭[^）]*）', '', l))   # 来源之名（如「终局庭_510」）⛔入写席本
-        elif 今节 == '附' and (留canon.search(l) or l.strip().startswith('canon facts')):
+        elif 今节 == '附' and 留canon.search(l) and not any(f in l for f in 文风之禁):
             行们.append(l)
     行们 += ['', '  ── 总编辑之裁 ──', '    年月之锚：爷爷之死与殡在「年头上」（103:328、12:173、圣经:2185）——⛔书殡时为腊月、年根；往年之腊月（电话之忆）不涉。',
              '    称谓：「衍娃子」唯爷爷（及来人学爷爷之口）；「衍娃」⛔用（59:45 首现）。地名：⛔直书，只作「那个地名」（13 章方写出）。']
