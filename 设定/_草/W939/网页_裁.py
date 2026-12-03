@@ -6,7 +6,7 @@ import json, os, re, html
 g = json.load(open(os.path.join(根, '裁_果.json'), encoding='utf-8'))['纲']
 e = lambda s: html.escape(str(s or ''))
 壳 = open(os.path.join(根, '网页_壳.html'), encoding='utf-8').read()
-头 = 壳[:壳.index('</style>') + 8].replace('<title>问鼎·全书剧情</title>', '<title>问鼎·裁定版</title>')
+头 = 壳[:壳.index('</style>') + 8].replace('<title>问鼎·全书剧情</title>', '<title>九鼎镇气·裁定版</title>')
 def 行内(s):
     s = e(s)
     s = re.sub(r'\*\*(.+?)\*\*', r'<b>\1</b>', s)
@@ -81,9 +81,9 @@ if not 盲:
 页 = 头 + '''
 <header class="band"><div class="in"><div class="top"><div>
 <div class="seal">裁定版 · 请作者亲审</div>
-<h1>新全书剧情·裁定版：问鼎·一鼎一问</h1>
+<h1>《九鼎镇气》全书剧情·裁定版</h1>
 <p class="lede">以读者首选的方案五为骨架，治好二攻挑出的十处硬伤，并从其余四个方案嫁接二十处长处。全书十卷、288 章，从丙戌年正月守灵走到除夕骊山。</p>
-<p class="note">书名未定（作者在考虑新名）；此页暂沿方案名。全文 markdown 同存 GitHub：设定/总剧情/全书新纲_W939_裁定.md。</p>
+<p class="note">书名《九鼎镇气》（1203 作者定）；骨架为方案五「一鼎一问」。全文 markdown 同存 GitHub：设定/总剧情/全书新纲_W939_裁定.md。</p>
 </div>%s</div>
 <nav class="road" aria-label="十卷之路">%s</nav>
 <div class="road-cap"><span>正月·关中守灵</span><span>每段宽度按章数</span><span>除夕·骊山</span></div>
