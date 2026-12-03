@@ -14,10 +14,12 @@
   python3 工具/书脑.py 问 词…          # 查典之诸层＋剧情全图一线之迹
   python3 工具/书脑.py 引 N[:L] [--全] # 被引之网（五式）：承载／诊分栏、账档默⛔入；＋词之回声（无行号引≠无下游）
   python3 工具/书脑.py --引验 <还账单.json> | --引验 --章 N   # 改前之查：所改诸行之下游｜整章重写之全部被引（带引後之文）
+  python3 工具/书脑.py 约 N | 约 起 止  # 约单（後续总法 环0·甲）：守锚、後揭、称谓之独、年月之锚、地理之距、物之形、护／锁／留、二稿账、未闭之环、设定线、预示之禁、canon 之禁
+  python3 工具/书脑.py 新词 <稿.md> N | 新词 <稿.md> 起 止   # 新词首现之验：後揭之词（按词界）、独称、殁之月、近距之言——有一条即出 1
   python3 工具/书脑.py --验            # 今树之实跑之验（全测之格调之）
   python3 工具/书脑.py --自测
 """
-import os, re, sys, glob, json, io, time, subprocess, contextlib
+import os, re, sys, glob, json, io, time, subprocess, contextlib, bisect
 import os as _o, sys as _s
 _s.path.insert(0, _o.path.dirname(_o.path.abspath(__file__)))
 try:
@@ -91,6 +93,8 @@ def 判後改否(n, root=ROOT):
 式_第 = re.compile(r'第(\d{1,3})章第(\d{1,4})行')
 式_裸 = re.compile(r'(?<![0-9])[:：](\d{1,4})(?:\s*[—–\-~～]\s*(\d{1,4}))?(?![0-9])')
 式_章 = re.compile(r'(?<![0-9])(\d{1,3}):|第(\d{1,3})章')
+有引式 = re.compile(r'[:：]\d|第\d+章第\d+行')
+式_章末 = re.compile(r'.*(?:(?<![0-9])(\d{1,3}):|第(\d{1,3})章)', re.S)   # 一行之末一提（贪而回溯＝findall 之末）
 
 
 def _时乎(行, s, e):
@@ -155,8 +159,18 @@ def _诸档(root=ROOT, 全=False):
 
 def 被引(n, l=None, root=ROOT, 全=False):
     """→ {'承载': [(档:行, 片)], '诊': {档: 数}, '未归': 数}。l=None 即本章任一行之引。"""
+    return 被引诸({n}, l, root, 全)[n]
+
+
+def 被引诸(章集, l=None, root=ROOT, 全=False, 计未归=True):
+    """一回遍诸档而得诸章之被引（约 起 止 之用·⛔逐章重遍）→ {章: 被引之果}。
+    行中无本集之章号（带「:／：／章」）、前章与目章俱⛔在集者，其引⛔能归本集——略之而果不变；
+    计未归=False（约之用）则前章、目章俱无之行亦略之，「未归」作 None。"""
     正文档(1, root)
-    承, 诊, 未归 = [], {}, 0
+    章集 = set(章集)
+    果 = {n: {'承载': [], '诊': {}, '未归': 0} for n in 章集}
+    号式 = re.compile(r'(?<!\d)0*(?:%s)(?:[:：]|章)' % '|'.join(str(n) for n in sorted(章集, reverse=True)))   # 引之章号必带「:／：／章」
+    未归 = 0
     for f, r in _诸档(root, 全):
         骨 = r.endswith('#骨记')
         try:
@@ -175,32 +189,47 @@ def 被引(n, l=None, root=ROOT, 全=False):
         if 骨:
             mm = re.search(r'第([%s]+)章' % 汉, os.path.basename(f))
             目章 = _num(mm.group(1)) if mm else None
+        诊乎 = bool(诊档式.search(r))
         前章 = None
         for i in range(起, len(L)):
             x = L[i]
-            if not re.search(r'[:：]\d|第\d+章第\d+行', x):
-                近 = [int(a or b) for a, b in 式_章.findall(x)]
-                if 近:
-                    前章 = 近[-1]
+            半 = ':' in x
+            if not (半 or '：' in x or '第' in x):
+                continue                      # 无引、无章之提（字之先筛·⛔逐行跑正则）
+            if not 有引式.search(x):
+                if 半 or '第' in x:
+                    m = 式_章末.match(x)
+                    if m:
+                        前章 = int(m.group(1) or m.group(2))
                 continue
-            for 章, a, b, 名 in 行中之引(x, 前章, 目章):
+            if 前章 in 章集 or 目章 in 章集 or (计未归 and 前章 is None and 目章 is None) or 号式.search(x):
+                诸引 = 行中之引(x, 前章, 目章)
+            else:
+                诸引 = ()
+            m = 式_章末.match(x)
+            if m:
+                前章_後 = int(m.group(1) or m.group(2))
+            else:
+                前章_後 = 前章
+            已 = set()
+            for 章, a, b, 名 in 诸引:
+                if len(已) == len(章集):
+                    break
                 if 章 is None:
                     未归 += 1
                     continue
-                if 章 != n or (l is not None and not (a <= l <= b)):
+                if 章 not in 章集 or 章 in 已 or (l is not None and not (a <= l <= b)):
                     continue
-                if 骨 and 章 == 目章 and 名 == '裸':
-                    pass
-                if 诊档式.search(r):
-                    诊[r] = 诊.get(r, 0) + 1
+                已.add(章)
+                if 诊乎:
+                    果[章]['诊'][r] = 果[章]['诊'].get(r, 0) + 1
                 else:
                     j = x.find(str(a))
-                    承.append(('%s:%d' % (r, i + 1), x[max(0, j - 10): j + 30].strip()))
-                break
-            近 = [int(a or b) for a, b in 式_章.findall(x)]
-            if 近:
-                前章 = 近[-1]
-    return {'承载': 承, '诊': 诊, '未归': 未归}
+                    果[章]['承载'].append(('%s:%d' % (r, i + 1), x[max(0, j - 10): j + 30].strip()))
+            前章 = 前章_後
+    for n in 果:
+        果[n]['未归'] = 未归 if 计未归 else None
+    return 果
 
 
 _全书之文 = {}
@@ -464,6 +493,388 @@ def 问(词们, root=ROOT):
     return 0
 
 
+# ── 约单与新词首现之验（後续总法 环0·甲·W932）──
+# ⛔另立数据：canon 事实库（reveal、facts）、人物状态册、二稿账、物件册俱读而用；守锚取 被引诸。
+_体图 = {}
+
+
+def 正文之体(root=ROOT):
+    """→ {章: [行]}：正文白文（【本章亮点】以前；行号照原档）。"""
+    if root not in _体图:
+        正文档(1, root)
+        m = {}
+        for n, f in sorted(_正文图[root].items()):
+            L = open(f, encoding='utf-8').read().split('\n')
+            k = next((i for i, x in enumerate(L) if '【本章亮点】' in x), len(L))
+            m[n] = L[:k]
+        _体图[root] = m
+    return _体图[root]
+
+
+def _句(行, i, 宽=100):
+    """行中第 i 字所在之句（以。！？为界）；过长者截其两头。"""
+    a = max(行.rfind(c, 0, i) for c in '。！？') + 1
+    b = min([e + 1 for e in (行.find(c, i) for c in '。！？') if e >= 0] or [len(行)])
+    s = 行[a:b].strip()
+    if len(s) > 宽:
+        j = i - a
+        s = ('…' if j > 宽 // 2 else '') + s[max(0, j - 宽 // 2): j + 宽 // 2] + '…'
+    return s
+
+
+def _诸句(行):
+    return [s for s in re.split(r'(?<=[。！？])', 行) if s.strip()]
+
+
+def _canon(root=ROOT):
+    return json.load(open(os.path.join(root, '设定', 'canon事实库.json'), encoding='utf-8'))
+
+
+独称式 = re.compile(r'只有一个人(?:这么|这样)(?:喊|叫)|(?:这么|这样)(?:喊|叫)(?:过)?我的[^。]{0,8}只有一个人')
+引语式 = re.compile(r'“([^”]{1,24})”|「([^」]{1,24})」')
+
+
+def 称谓之独(root=ROOT):
+    """→ [(章, 行, 称, 句)]：正文中「只有一个人这么喊」之句，称取其前十二行内最近之短引语（逗句之首段 ≤4 字）。"""
+    出 = []
+    for n, L in 正文之体(root).items():
+        for i, x in enumerate(L):
+            m = 独称式.search(x)
+            if not m:
+                continue
+            称 = None
+            for j in range(i, max(-1, i - 13), -1):
+                for q in reversed(引语式.findall(L[j][:m.start()] if j == i else L[j])):
+                    首 = re.split(r'[，。！？、…—\s]', q[0] or q[1])[0]
+                    if 1 < len(首) <= 4:
+                        称 = 首
+                        break
+                if 称:
+                    break
+            出.append((n, i + 1, 称, _句(x, m.start())))
+    return 出
+
+
+常称 = {'老头', '爷爷', '阿婆', '寨老', '东头', '西头'}     # 人物册之以称为名者（常词·⛔入专名）
+
+
+def 专名表(root=ROOT):
+    """→ {词: 源}：canon reveal 之键、人物状态册之名（二三字、⛔常称）、canon facts 之 id 中之地名（X冢／溪／兰／山／岭·见於二条以上之 id 者）、
+    称谓之独之称及其「子／儿」之全形。⛔任意 n 字串（後续总法：二至六字串只作辅示、⛔拦）。"""
+    库 = _canon(root)
+    表 = {w: 'canon.reveal' for w in 库.get('reveal', {})}
+    try:
+        册 = json.load(open(os.path.join(root, '设定', '人物状态册.json'), encoding='utf-8'))
+        for p in 册.get('人物', []):
+            w = p.get('名') if isinstance(p, dict) else p
+            if w and re.fullmatch(r'[一-鿿]{2,3}', w) and not re.search(r'[的之那个者]', w) and w not in 常称:
+                表.setdefault(w, '人物状态册')
+    except Exception:
+        pass
+    名之数 = {}
+    for f in 库.get('facts', []):
+        for w in set(re.findall(r'[一-鿿](?:冢|溪|兰|山|岭)', f['id'].split('_', 1)[-1])):
+            名之数.setdefault(w, []).append(f['id'])
+    for w, ids in 名之数.items():
+        if len(ids) >= 2:                       # 见於二条以上之 id 者方作地名（「出山」「入山」之类一见者⛔）
+            表.setdefault(w, 'canon.facts:%s' % ids[0])
+    体 = 正文之体(root)
+    合 = '\n'.join('\n'.join(L) for L in 体.values())
+    for _, _, 称, _ in 称谓之独(root):
+        if 称:
+            表.setdefault(称, '称谓之独')
+            for 尾 in '子儿':
+                if 合.count(称 + 尾) >= 3:
+                    表.setdefault(称 + 尾, '称谓之独·全形')
+    return 表
+
+
+def _词式(词, 诸词):
+    """按词界：他词以本词起而更长者（如 衍娃→衍娃子），本词之式⛔接其尾。"""
+    尾 = sorted({w[len(词):] for w in 诸词 if w != 词 and w.startswith(词)}, key=len, reverse=True)
+    return re.compile(re.escape(词) + ('(?!%s)' % '|'.join(map(re.escape, 尾)) if 尾 else ''))
+
+
+_首现图 = {}
+
+
+def 首现表(root=ROOT):
+    """→ {词: (章, 行, 源)}：专名表诸词於正文白文之首现（按词界）；全书零见者⛔入。"""
+    if root not in _首现图:
+        表 = 专名表(root)
+        体 = 正文之体(root)
+        出 = {}
+        for w, 源 in 表.items():
+            式 = _词式(w, 表)
+            for n in sorted(体):
+                k = next((i for i, x in enumerate(体[n]) if w in x and 式.search(x)), None)
+                if k is not None:
+                    出[w] = (n, k + 1, 源)
+                    break
+        _首现图[root] = 出
+    return _首现图[root]
+
+
+自陈式 = re.compile(r'直到今夜|一直?到今天|一个字(?:也)?没敢|才头一回|后来(?:我)?才知道|那时(?:我)?还不知道|从没跟人说|头一回写下')
+死时式 = re.compile(r'没了|走了|去世|过世|咽气|殁|下葬|出殡|入土|死了|走的')
+时词式 = re.compile(r'今年|去年|年头|年根|年关|冬|腊月|正月|冬月|开春|那年|[一二三四五六七八九十几]+年前|岁')
+里程式 = re.compile(r'[一二三四五六七八九十百千几两半]+多?(?:里地|里路|里|公里)(?!头|面|外头)')
+地之式 = re.compile(r'塬|那地方|地名|老宅|村|镇|县|城|寨|冢|墓|工地')
+
+
+def 年月之锚(root=ROOT):
+    """→ [(章, 行, 句)]：爷爷（我爷）之殁与时之词同句者。"""
+    出 = []
+    for n, L in 正文之体(root).items():
+        for i, x in enumerate(L):
+            if '爷' not in x:
+                continue
+            for s in _诸句(x):
+                if '爷' in s and 死时式.search(s) and 时词式.search(s):
+                    出.append((n, i + 1, s.strip()[:100]))
+    return 出
+
+
+def 地理之距(root=ROOT):
+    """→ [(章, 行, 句)]：里程与地之词同句者。"""
+    出 = []
+    for n, L in 正文之体(root).items():
+        for i, x in enumerate(L):
+            if '里' not in x:
+                continue
+            for s in _诸句(x):
+                if 里程式.search(s) and 地之式.search(s):
+                    出.append((n, i + 1, s.strip()[:100]))
+    return 出
+
+
+def 後揭自陈(止, root=ROOT):
+    """→ [(章, 行, 句)]：>止 之章中叙者自陈「直到今夜／一个字没敢／才头一回／後来才知道」之句。"""
+    出 = []
+    for n, L in 正文之体(root).items():
+        if n <= 止:
+            continue
+        for i, x in enumerate(L):
+            m = 自陈式.search(x)
+            if m:
+                出.append((n, i + 1, _句(x, m.start())))
+    return 出
+
+
+def _二稿账之条(起, 止, root=ROOT):
+    """→ (诸条, 预示之禁)：二稿账「- [章:行…]」之条落在 起—止 者（删线者⛔入），带其节名与 护／锁／留 之标；
+    预示之禁取全账带「预示」之条（⛔限章·其禁通全书）。"""
+    f = os.path.join(root, '设定', '二稿账.md')
+    条, 禁 = [], []
+    if not os.path.exists(f):
+        return 条, 禁
+    节 = ''
+    for i, x in enumerate(open(f, encoding='utf-8').read().split('\n')):
+        if x.startswith('### '):
+            节 = re.sub(r'（.*', '', x[4:]).strip()
+            continue
+        if not x.startswith('- '):
+            continue
+        删 = x.startswith('- ~~')
+        if '预示' in x and not 删:
+            禁.append((i + 1, 节, x[2:].strip()))
+        m = re.match(r'- \[([^\]]+)\]', x)
+        if not m or 删:
+            continue
+        括, 首段 = m.group(1), x[m.end():].split('｜')[0]
+        章们 = {c for c, *_ in 行中之引(括 + ' ' + 首段) if c} | {int(c) for c in re.findall(r'(?<![\d:：])(\d{1,3})(?=\s*全章)', 括)}
+        域 = [(int(a), int(b)) for a, b in re.findall(r'(?<![\d:：])(\d{1,3})\s*[—–]\s*(\d{1,3})(?![\d:：])', 括)]   # 「[1—102 …]」之章域
+        if any(起 <= c <= 止 for c in 章们) or any(a <= 止 and 起 <= b for a, b in 域):
+            标 = re.search(r'\*\*(护|锁|留)', x)
+            条.append((i + 1, 节, 标.group(1) if 标 else '', x[2:].strip()))
+    return 条, 禁
+
+
+def _canon之约(起, 止, root=ROOT):
+    """→ [(id, level, note)]：canon facts 之 forbid 施於 起—止 者（except_ch 全盖者、only_ch 不交者、from_ch >止 者⛔入）。"""
+    出 = []
+    段 = set(range(起, 止 + 1))
+    for f in _canon(root).get('facts', []):
+        if not f.get('forbid'):
+            continue
+        if 段 <= set(f.get('except_ch') or []):
+            continue
+        if f.get('only_ch') and not (段 & set(f['only_ch'])):
+            continue
+        if f.get('from_ch') and f['from_ch'] > 止:
+            continue
+        出.append((f['id'], f.get('level', ''), f.get('note', '')))
+    return 出
+
+
+def _物之首见(起, 止, root=ROOT):
+    """→ [(物, 首见行)]：全书记忆·物件册中首见落在 起—止 之物。"""
+    f = os.path.join(root, '设定', '全书记忆', '物件.md')
+    出 = []
+    if not os.path.exists(f):
+        return 出
+    物 = None
+    for x in open(f, encoding='utf-8').read().split('\n'):
+        if x.startswith('### '):
+            物 = x[4:].strip()
+            continue
+        m = re.match(r'- \*\*首见\*\*：(\d+)', x)
+        if 物 and m and 起 <= int(m.group(1)) <= 止:
+            出.append((物, x[2:].strip()))
+            物 = None
+    return 出
+
+
+约单之项 = ('一 守锚', '二 後揭之单', '三 称谓之独', '四 年月之锚', '五 地理之距', '六 物之形', '七 护／锁／留',
+          '八 二稿账之条', '九 未闭之环', '十 设定线之账', '十一 预示之禁', '附 canon 之禁')
+
+
+def 约(起, 止=None, root=ROOT, 至多=40):
+    """约单（後续总法 环0·甲）：「後文已定／後揭之事」之约。零 token、只印、⛔落档。"""
+    止 = 止 or 起
+    t0 = time.time()
+    段 = '第 %d 章' % 起 if 起 == 止 else '第 %d—%d 章' % (起, 止)
+    print('════ 书脑·约单：%s（後续总法 环0·甲·只供约、⛔写谜底於写席之稿）════' % 段)
+
+    def 项(k):
+        print('\n  ── %s ──' % 约单之项[k])
+
+    def 列(诸, 式):
+        for x in 诸[:至多]:
+            print('    ' + 式(x))
+        if len(诸) > 至多:
+            print('    …另 %d 条' % (len(诸) - 至多))
+
+    项(0)
+    网 = 被引诸(range(起, 止 + 1), root=root, 计未归=False)
+    for n in range(起, 止 + 1):
+        r = 网[n]
+        行们 = {}
+        for k, x in r['承载']:
+            for c, a, b, _ in 行中之引(x):
+                if c == n:
+                    for l in range(a, min(b, a + 40) + 1):
+                        行们[l] = 行们.get(l, 0) + 1
+        热 = sorted(行们.items(), key=lambda kv: -kv[1])[:12]
+        print('    第%d章：承载 %d 处（诊 %d 档 ⛔计）｜引最多之行：%s' % (n, len(r['承载']), len(r['诊']), '、'.join('%d:%d×%d' % (n, l, c) for l, c in 热) or '无'))
+        print('      全单：python3 工具/书脑.py --引验 --章 %d' % n)
+
+    项(1)
+    首 = 首现表(root)
+    後 = sorted([(w, c, l, 源) for w, (c, l, 源) in 首.items() if c > 止], key=lambda x: (x[1], x[0]))
+    print('    （甲）专名首现於 >%d 之章（⛔在本段用）：%d' % (止, len(後)))
+    列(後, lambda x: '「%s」首现 %d:%d（%s）' % x)
+    自 = 後揭自陈(止, root)
+    print('    （乙）>%d 之章叙者自陈「至某时方……」：%d' % (止, len(自)))
+    列(自, lambda x: '%d:%d｜%s' % x)
+    print('    （丙）大问表、悬线之立收：设定/大问挂账.md、设定/全书记忆/悬线.md（grep 章号 >%d 之「立／收」）' % 止)
+
+    项(2)
+    for n, l, 称, s in 称谓之独(root):
+        c = 首.get(称)
+        print('    %d:%d｜称「%s」%s｜%s' % (n, l, 称 or '?', ('（按词界首现 %d:%d）' % c[:2]) if c else '', s))
+    全形 = sorted((w, 首[w]) for w, 源 in 专名表(root).items() if 源.startswith('称谓之独') and w in 首)
+    for w, (c, l, _) in 全形:
+        print('    「%s」按词界首现 %d:%d%s' % (w, c, l, '　⛔本段用' if c > 止 else ''))
+
+    项(3)
+    for n, l, s in 年月之锚(root):
+        print('    %d:%d｜%s' % (n, l, s))
+    print('    裁：设定/裁_1021_年之锚.md（历为真、年以农历计；腊月诸节令之日）')
+    for t in _canon(root).get('timeline', []):
+        print('    canon.timeline %s｜%s' % (t.get('ch'), str(t.get('note', ''))[:80]))
+
+    项(4)
+    for n, l, s in 地理之距(root):
+        print('    %d:%d｜%s' % (n, l, s))
+
+    项(5)
+    物 = _物之首见(起, 止, root)
+    for w, x in 物:
+        print('    %s｜%s' % (w, x[:120]))
+    print('    全：设定/全书记忆/物件.md（首见／去向／今）；查一物：python3 工具/书脑.py 问 <物名>')
+
+    条, 禁 = _二稿账之条(起, 止, root)
+    项(6)
+    护 = [x for x in 条 if x[2]]
+    for i, 节, 标, x in 护:
+        print('    【%s】设定/二稿账.md:%d（%s）｜%s' % (标, i, 节, x[:110]))
+    print('    （%d 条落本段）另：护句约见 设定/大升级_必修清单.md（grep「须护」）、叫绝之拍见 设定/叫绝之拍库.md' % len(护))
+
+    项(7)
+    余 = [x for x in 条 if not x[2]]
+    for i, 节, 标, x in 余:
+        print('    设定/二稿账.md:%d（%s）｜%s' % (i, 节, x[:110]))
+    print('    （%d 条）' % len(余))
+
+    项(8)
+    print('    无机读之段界：设定/全书记忆/剧情全图.md「## ② 开环之账」与「## 附② 开环全账」（grep 第 %s 章之号）' % ('、'.join(map(str, range(起, 止 + 1)))))
+
+    项(9)
+    print('    无机读之段界：设定/书脑/前百章诊.md「## 二、设定线之账·前百章应落之章」（grep 应落之章含 %s 者）' % '、'.join(map(str, range(起, 止 + 1))))
+
+    项(10)
+    for i, 节, x in 禁:
+        print('    设定/二稿账.md:%d（%s）｜%s' % (i, 节, x[:120]))
+    print('    （%d 条·通全书）' % len(禁))
+
+    项(11)
+    诸 = _canon之约(起, 止, root)
+    print('    canon facts 之 forbid 施於本段：%d（ERROR %d）·验：python3 工具/FS闸.py' % (len(诸), sum(1 for x in 诸 if x[1] == 'ERROR')))
+    for i, lv, note in sorted(诸, key=lambda x: (x[1] != 'ERROR', x[0])):
+        print('    %s〔%s〕%s' % (i, lv, note[:70]))
+    print('\n  ⏱ %.1f 秒｜新词首现之验：python3 工具/书脑.py 新词 <稿.md> %d %d' % (time.time() - t0, 起, 止))
+    return 0
+
+
+月式 = re.compile(r'腊月|正月|冬月|年根|年关')
+殁式 = re.compile(r'死|咽气|殡|没(?:扛|咳|熬|挺|撑)过去|没了|走了|去世|过世')
+近式 = re.compile(r'就在(?:咱们?)?(?:这道|那道|这)?(?:塬|村|镇)(?:上|里|边|后头)|离(?:这儿|这里|咱这儿|家|村)?不远|就在(?:附近|跟前|眼皮底下)|隔壁村|没多远')
+地指式 = re.compile(r'地名|墓|冢|那地方|地方|差事|考古')
+
+
+def 新词之验(稿, 起, 止=None, root=ROOT):
+    """→ [(类, 行, 文, 注)]：稿（第 起—止 章）之四验——甲 专名首现 >止（按词界）；乙 独称之现（须核说者）；
+    丙 殁与月同句（须对年月之锚）；丁 近距之言而前後三行有地之指（须对地理之距）。"""
+    止 = 止 or 起
+    L = open(稿, encoding='utf-8').read().split('\n')
+    首 = 首现表(root)
+    诸词 = list(首)
+    独 = sorted({称 for _, _, 称, _ in 称谓之独(root) if 称})
+    出 = []
+    式们 = [(w, _词式(w, 诸词)) for w, (c, _, _) in 首.items() if c > 止]
+    for i, x in enumerate(L):
+        for w, 式 in 式们:
+            if w in x and 式.search(x):
+                c, l, 源 = 首[w]
+                出.append(('甲·後揭之词', i + 1, x.strip()[:80], '「%s」正文首现 %d:%d > %d（%s）' % (w, c, l, 止, 源)))
+        for w in 独:
+            if w in x:
+                形 = max((t for t in 诸词 if t.startswith(w) and t in x), key=len, default=w)
+                c = 首.get(形)
+                出.append(('乙·独称', i + 1, x.strip()[:80], '「%s」须核：说者（正文只许一人这么喊%s）' % (形, '·此形首现 %d:%d' % c[:2] if c else '')))
+        for s in _诸句(x):
+            if 月式.search(s) and 殁式.search(s):
+                出.append(('丙·年月', i + 1, s.strip()[:80], '须对年月之锚（103:328「今年年头上也没了」·裁_1021）'))
+        m = 近式.search(x)
+        if m and any(地指式.search(y) for y in L[max(0, i - 3): i + 4]):
+            出.append(('丁·地距', i + 1, x.strip()[:80], '「%s」须对地理之距（6:37「不过一百多里地」）' % m.group(0)))
+    return 出
+
+
+def 新词(稿, 起, 止=None, root=ROOT):
+    止 = 止 or 起
+    出 = 新词之验(稿, 起, 止, root)
+    print('════ 书脑·新词首现之验：%s（作第 %d—%d 章）════' % (稿, 起, 止))
+    for 类, i, x, 注 in 出:
+        print('  [%s] :%d｜%s\n        → %s' % (类, i, x, 注))
+    计 = {}
+    for 类, *_ in 出:
+        计[类] = 计.get(类, 0) + 1
+    print('  计 %d 条：%s' % (len(出), '、'.join('%s %d' % kv for kv in sorted(计.items())) or '净'))
+    return 1 if 出 else 0
+
+
 def 自测():
     R = []
     正文档(1)
@@ -488,6 +899,26 @@ def 自测():
         弱(1, 10)
     R.append(('⑥弱 之表头书「两尺不可比」与「⛔为改之判」', '两尺不可比' in buf.getvalue() and '⛔为改之判' in buf.getvalue()))
     R.append(('⑦三席之节：第1章三席俱切得', len({x[0] for x in _席节(1)}) == 3))
+    t0 = time.time()
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        约(1, 3)
+    dt, 印 = time.time() - t0, buf.getvalue()
+    R.append(('⑧约 1 3 ≤10 秒（实 %.1f 秒）、十一项＋canon 俱在；缺第七（护／锁／留·1:93 留）或第十一（预示之禁）即红' % dt,
+              dt <= 10 and all('── %s ──' % k in 印 for k in 约单之项) and '【留】' in 印 and '1:93' in 印
+              and re.search(r'十一 预示之禁 ──\n\s+设定/二稿账\.md:\d+', 印) is not None and '「柏冢」首现 13:' in 印))
+    稿 = os.path.join(ROOT, '设定', '_草', 'W930', '稿')
+    乙 = 新词之验(os.path.join(稿, '乙_三.md'), 1, 3)
+    乙修 = 新词之验(os.path.join(稿, '乙_三_修.md'), 1, 3)
+    丙修 = 新词之验(os.path.join(稿, '丙_二_修.md'), 1, 3)
+    甲修 = 新词之验(os.path.join(稿, '甲_二_修.md'), 1, 3)
+    一 = any(k.startswith('甲') and '「柏冢」' in z for k, i, x, z in 乙) and any(k.startswith('甲') and '「衍娃」' in z and 15 <= i <= 17 for k, i, x, z in 乙修)
+    二 = any(k.startswith('丁') and '塬上' in z for k, i, x, z in 乙修)
+    三 = all(any(k.startswith('丙') and '腊月' in x for k, i, x, z in r) for r in (丙修, 甲修))
+    R.append(('⑨负测（W930 被否三病 %d/3）：乙_三 柏冢＋乙_三_修:15—17 婶子口之「衍娃」（按词界）｜乙_三_修「就在这道塬上」｜丙_二_修、甲_二_修 之腊月' % (一 + 二 + 三), 一 and 二 and 三))
+    原 = 新词之验(正文档(1), 1, 1)
+    R.append(('⑩正对照：原第1章 新词 1 无後揭之词、无殁之月、无近距（独称「衍娃子」须核者许列）',
+              not any(k[0] in '甲丙丁' for k, *_ in 原) and all('衍娃子' in z for k, i, x, z in 原)))
     ok = sum(1 for _, v in R if v)
     for k, v in R:
         print('  %s %s' % ('✓' if v else '⛔', k))
@@ -581,6 +1012,10 @@ def main(a):
         return 0
     if a[0] == '问':
         return 问(a[1:])
+    if a[0] == '约':
+        return 约(int(a[1]), int(a[2]) if len(a) > 2 and a[2].isdigit() else None)
+    if a[0] == '新词':
+        return 新词(a[1], int(a[2]), int(a[3]) if len(a) > 3 and a[3].isdigit() else None)
     if a[0] == '引':
         m = re.match(r'(\d+)(?::(\d+))?$', a[1])
         return 引(int(m.group(1)), int(m.group(2)) if m.group(2) else None, 全='--全' in a)
