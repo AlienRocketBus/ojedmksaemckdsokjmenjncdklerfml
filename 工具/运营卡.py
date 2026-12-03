@@ -1090,7 +1090,7 @@ def 自测():
       旧巡 != 今巡 and '巡·安·平台之规未裁' in 键(卡13[0]) and '巡·安·平台之规未裁' not in 键(卡13[1]) and '巡·安·平台之规未裁' not in 键(卡13b))
     with tempfile.TemporaryDirectory() as t:
         推报.写(推报.成报('章-9', 'a' * 40, '败', '⛔备候不成（因 merge）\n', 因='merge', 跑='https://x/actions/runs/7'), '', t)
-        推报.写演(推报.成演报('试', 'x', 'b' * 40, '红', '✗ 字数闸  坏\n', 期='红', 跑='https://x/actions/runs/8'), '', t)
+        推报.写演(推报.成演报('试', 'x', 'b' * 40, '红', '✗ 负测·存底  坏\n', 期='红', 跑='https://x/actions/runs/8'), '', t)
         本 = 读本报(t, 100)
     源 = open(os.path.abspath(__file__), encoding='utf-8').read().split('\ndef 自测(')[0]
     T('⑭坑53 同功唯一处：本跑之报经 推报.目之报（路、类、跑号俱得）、报史与卡之趋经 推报.诸报之史、旧卡经 推报._读报、钉律经 推报.钉式之缺；本器⛔自 cat-file',

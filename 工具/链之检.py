@@ -304,7 +304,7 @@ def 自测():
     T("python3 - <<'EOF'\nprint('python3 工具/推.py | tail && b')\nEOF", False)       # heredoc 之体⛔认
     T('git commit -m "python3 工具/推.py | tail && b"', False)                          # 引号中之字⛔认
     T('grep -n x a.md | head -3 && echo ok', False)                                    # 非工具之管道不拦
-    T('python3 /home/user/the-novel/工具/硬闸.py 381 | tail -5 && git add a', True)
+    T('python3 /home/user/the-novel/工具/档肿哨.py 381 | tail -5 && git add a', True)
     T('set -eo pipefail; cd /x && python3 a.py', True)                                  # set -e 不生效，拦
     T('set -e\npython3 - <<EOF\nx\nEOF\ngit add a', True)
     T('set -o pipefail; python3 工具/卷後.py 1 --後 | tail && python3 工具/推.py', False)  # pipefail 生效，不拦

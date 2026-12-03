@@ -135,10 +135,10 @@ def _格之器(root=ROOT):
 
 
 def 末章(root=ROOT):
-    """末一有正文之章（正文/ 之档名「第…章」·1203：自走 已删，取 硬闸.末章）；读不出作 0（⛔判逾章限）。"""
+    """末一有正文之章（正文/ 之档名「第…章」·1203：自走 已删，取 _章.末章）；读不出作 0（⛔判逾章限）。"""
     try:
-        import 硬闸
-        return 硬闸.末章(root)
+        import _章
+        return _章.末章(root)
     except Exception:
         return 0
 

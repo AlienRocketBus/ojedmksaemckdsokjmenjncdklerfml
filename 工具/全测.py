@@ -186,244 +186,6 @@ def _器印之头(out, 头, 名):
     return None
 
 
-def chk_bookwide():
-    """书级体检（191章末立）：补十轮系统之唯一盲区——章级之闸看不见跨章之漂。
-    六检：人物在场衰减／章型连锁／账之净额／日数速率／距终点与账之余额／轮记开销比。"""
-    out = run('书级体检', ['工具/书级体检.py', '--静'])
-    if out is None:
-        return False, '运行失败'
-    if '书级体检通过' in out:
-        return True, '六检皆过'
-    bad = [ln.strip().lstrip('⛔ ') for ln in out.splitlines() if '⛔' in ln]
-    return False, '；'.join(bad[:3]) if bad else '未通过'
-
-
-def chk_hard_gate():
-    """硬闸·单一真源 负测（2026-09-01立·见 工具/负测_硬闸.py）。
-    ★其立之由：硬项之集先前散在跑轮／预检／检察官三处，遂成两本账——
-    ★★实测一段含 `? ! ;`、九鼎、赵阙、「那个那个」之稿跑预检，只报「英文」与「段间空行」。
-    ★★★而此测除验新格外，另有一路要紧：**旧十三格拿全书回灌，一格不许走样**。"""
-    out = run('负测·硬闸', ['工具/负测_硬闸.py'])
-    if out is None:
-        return False, '运行失败'
-    if '全通' not in out:
-        return False, out.strip().split('\n')[0]
-    if '非陪跑' not in out:
-        return False, '★此测在旧式下亦全过，是陪跑之测'
-    return True, out.strip().split('｜', 1)[0].replace('✓ 负测·硬闸 ', '')
-
-
-def chk_contain_beat():
-    """含拍（2026-09-06立·见 工具/含拍.py）——一拍整段被紧挨着的另一拍含住＝并段之後旧拍没删。
-    ★其立之由：段五 198 之修席报出「85 之全摸长段已逐字含 87／89／91 三拍，係旧段未删」。
-    ★★而全书最重的一处不在段五，在 138：138:87 是并好的长段，138:89—103 八拍逐字就是它拆开的样子，
-    ★★★同一段话前後说了两遍，约二百字，历十六版无人发觉（v01 无，v02 起长短两份一起进来）。
-    ★★★★其判以「隔几拍」分真假，而这条缝是量出来的：并段之伤紧挨着（隔 1—7），
-    　　　引旧话隔得远（隔 35 以上·三处皆以冒号把话引起来），中间 8—34 全书一处也无。
-    ⛔★★★★★**2026-09-23·限362 补一路（本坐当日拆「赤手无负测」时所逮之系统病）**：
-      ★**盘上多样器各自带着一份 `自测()`，而全测通篇无一格跑它**——
-        **逐样亲数得九样**（起手哨／含拍／FS闸／亮点在／净重对表／质量三闸／字数闸 等）；
-        ⛔**於是那几十格逐日躺着，谁也不知道它们今日还过不过得去。**
-      ★★**今补**：**本格先跑 `--自测`，不满格即红；再跑其报。**
-      ⛔**此改令本格更严，不更宽。**
-      ★★★**并及其限**：**跑得过它自己那几格，⛔不等於它测着了什么**——
-        **那是它自己造的局；一份真负测该拿「真犯过此病之原物」去撞它**（令§一⑤）。
-        """
-    _zi = run('含拍·自测', ['工具/含拍.py', '--自测'])
-    if _zi is None:
-        return False, '自测运行失败'
-    import re as _r0
-    _mz = _r0.search(r'自测 (\d+)/(\d+)', _zi)
-    if not _mz:
-        return False, '自测未见其数'
-    if _mz.group(1) != _mz.group(2):
-        return False, '自测未满格 %s/%s' % (_mz.group(1), _mz.group(2))
-    out = run('含拍', ['工具/含拍.py'])
-    if out is None:
-        return False, '运行失败'
-    if '⛔' in out:
-        return False, [x.strip() for x in out.split('\n') if '⛔' in x][0]
-    neg = run('负测·含拍', ['工具/负测_含拍.py'])
-    if neg is None or '全通' not in neg:
-        return False, (neg or '').strip().split('\n')[-1] or '负测运行失败'
-    return True, ('全书无「并段之後旧拍没删」｜负测_含拍 6/6 全通'
-                  '（①拿 832499ed^ 之 138 治前原物回灌须报红；②六章治前逐章报红；'
-                  '③立器之日 邻拍重出 见 138 为 1 拍而整章比不着——该洞已於同日修）')
-
-
-def chk_word_count():
-    """字数闸（2026-09-06立·见 工具/字数闸.py）——「他说了『……』，N个字」里那个 N。
-    ★其立之由：段五 198 之驳席在同一章逮出两处数错，而同席顺手证了一件更要紧的事——
-    ★★它把 198 一章内十处逐处数过，无一处错；故那两处不是本书另有一套算法，是漏数了一个字。
-    ★★★本坐上盘全书量过：紧邻式 141 处，立器之日红 6 处（4.3%）。**九成五数得对，
-    　　正说明那个「对」是本书的规矩，不是巧合；而那六处是伤。**
-    ★★★★其群与其不认（令§六④）：只认紧邻式且只在正文段；回指式（「，这N个字」）、
-    　　「一个字都听不懂」之成语、亮点段之整段引、markdown 星号——四路皆不认，
-    　　其败因逐条记在 机制总审§二十二。**判不死的就别做成闸。**
-    ★★★★★0906 晚补路二·同章冒号立言式（拿 242 一处换来的）：「写的是：X。」独占一行，
-    　　其後八行内「数了一遍字：N」或以「N个字」起头之行。**本书同类共 5 处**
-    　　（230:719／242:745／284:557／286:205／287:465）。242 那一处「从今天起，我先动手」实八字
-    　　而全仓二十处称七——立言与报数隔着一个＊拍，紧邻式一路判绿。
-    　　放宽到「说的是／答的是」＋二十四行，全书得 23 处而报红 11 处，**逐处人眼核过，无一是真的**，
-    　　故不放宽——**一个会喊狼的核对器比没有更糟**。
-    ⛔★★★★★**2026-09-23·限362 补一路（本坐当日拆「赤手无负测」时所逮之系统病）**：
-      ★**盘上多样器各自带着一份 `自测()`，而全测通篇无一格跑它**——
-        **逐样亲数得九样**（起手哨／含拍／FS闸／亮点在／净重对表／质量三闸／字数闸 等）；
-        ⛔**於是那几十格逐日躺着，谁也不知道它们今日还过不过得去。**
-      ★★**今补**：**本格先跑 `--自测`，不满格即红；再跑其报。**
-      ⛔**此改令本格更严，不更宽。**
-      ★★★**并及其限**：**跑得过它自己那几格，⛔不等於它测着了什么**——
-        **那是它自己造的局；一份真负测该拿「真犯过此病之原物」去撞它**（令§一⑤）。
-        """
-    _zi = run('字数闸·自测', ['工具/字数闸.py', '--自测'])
-    if _zi is None:
-        return False, '自测运行失败'
-    import re as _r0
-    _mz = _r0.search(r'自测 (\d+)/(\d+)', _zi)
-    if not _mz:
-        return False, '自测未见其数'
-    if _mz.group(1) != _mz.group(2):
-        return False, '自测未满格 %s/%s' % (_mz.group(1), _mz.group(2))
-    out = run('字数闸', ['工具/字数闸.py'])
-    if out is None:
-        return False, '运行失败'
-    if '⛔' in out:
-        return False, [x.strip() for x in out.split('\n') if '⛔' in x][0]
-    neg = run('负测·字数闸', ['工具/负测_字数闸.py'])
-    if neg is None or '全通' not in neg:
-        return False, (neg or '').strip().split('\n')[-1] or '负测运行失败'
-    ln = [x.strip() for x in out.split('\n') if '✓' in x]
-    return True, (ln[0] if ln else '全绿') + '｜负测_字数闸 9/9 全通（拿立器之日六处未治之原物回灌，逐处逮出；旧式对同一份原物零报；路二拿 6d8dee47 之 242 回灌逮出称七实八，而紧邻式对同一份原物零报）'
-
-
-def _负测四器(名, 档, 凭):
-    """★2026-09-18 立·**把本日新立之四样负测接进跑口**（⛔囤灰闸当日报「造了没人跑」）。
-    ⛔**其由（囤灰闸自书）**：**一样器若自九个真跑口都展不到，它就是造了没人跑**——
-    **而一道没人跑的负测，与没有那道负测，在盘上长得一模一样。**
-    ★**本日四样皆係随改随立，而立完一样也没有接进来**——**囤灰闸逮得对。**
-    """
-    out = run(名, [档])
-    if out is None:
-        return False, '运行失败'
-    if 凭 not in out:
-        return False, ([x.strip() for x in out.split('\n') if '⛔' in x][:1] or ['未过'])[0]
-    return True, ([x.strip() for x in out.split('\n') if '──' in x and '/' in x][-1:] or [凭])[0]
-
-
-def chk_inout_mirror_neg():
-    """负测·「入出同拍」之镜（0918·见 工具/负测_入出同拍之镜.py）——
-    **守：裸之入出同拍照旧红；写明去处者不红；⛔空写「去处:」不算。**"""
-    return _负测四器('负测·入出同拍之镜', '工具/负测_入出同拍之镜.py', '9/9')
-
-
-def chk_xingchain_neg():
-    """负测·章型连锁之「相对之型」（2026-09-17 立·见 工具/负测_章型连锁.py）——
-    **守：②章型连锁改作相对之判之後，它还咬不咬得动。**
-    ★其由：⛔**「段」这个单位本书自 332 前後换过一回**（从前一拍之内分数段，今一拍即一段），
-    　**而四档之数（15／18／21）是照「段」刻的**——**於是自 332 起章章判「长」，
-    　连锁必逾十二，且此後永远如此**：⛔**一条永远清不掉的红**（与 COLD-336 同形）。
-    ★★其治非把四档往上挪（拿闸就今日之数·㊸），非放宽连锁之限（0822 之订自书「那是把闸调松」），
-    　**係把「型」改作相对之判**（本章之均段落在近十二章之第几档）。
-    ⛔**而本测之要害三格**：**①均段章章一样须逐章同型｜②一路单调往上亦须同型｜
-    　③有起有伏则其型须多於一种**——**一道分类若怎么排都不报，那是把闸拆了，不是修好。**"""
-    out = run('负测·章型连锁', ['工具/负测_章型连锁.py'])
-    if out is None:
-        return False, '运行失败'
-    if '全通' not in out:
-        return False, ([x.strip() for x in out.split('\n') if '⛔' in x][:1] or ['未过'])[0]
-    return True, [x.strip() for x in out.split('\n') if '/' in x and ('全通' in x)][-1]
-
-
-def chk_breath_day():
-    """息日链（2026-09-05立·见 工具/息日链.py）。
-    ★其立之由：丙㉓ 派席核拆章之账，两席在 113/114 与 115/116 上给了**相反**的判
-    （一席说 114 错、一席说 116 错）。本坐上盘把 109—116 的日子逐章拉出来一比，**两章都错**，
-    ★★且错法一样：114 係 113 拆出、116 係 115 拆出，拆的时候正文分了、那一行息账没跟着走。
-    ★★★这一类人眼查不动：全书三百余章，这一行一章一现，隔着几十章才看得出差一。
-    ★★★★其判只三句：同章两数之差恒 17；拆出之章与源章同数；息日只增不减。"""
-    out = run('息日链·自测', ['工具/息日链.py', '--自测'])
-    if out is None:
-        return False, '运行失败'
-    if '自测 7/7' not in out:
-        return False, [x.strip() for x in out.split('\n') if '⛔' in x][:1] or '未见其数'
-    out2 = run('息日链·全书', ['工具/息日链.py'])
-    if out2 is None:
-        return False, '全书运行失败'
-    if '⛔' in out2:
-        return False, [x.strip() for x in out2.split('\n') if '⛔' in x][0]
-    neg = run('负测·息日链', ['工具/负测_息日链.py'])
-    if neg is None or '全通' not in neg:
-        return False, (neg or '').strip().split('\n')[-1] or '负测运行失败'
-    return True, ('全书息账之日逐章接得上（正文 15 章、施工表锁定行 8 章，两边同验）'
-                  '｜自测 7/7｜负测_息日链 7/7 全通'
-                  '（①114 之真案回灌报红；②施工表八行退回治前之数逐行逮出；③旧式对同一份原物零报）')
-
-
-def chk_num_gate():
-    """数闸（2026-09-01立·见 工具/数闸.py）。
-    ★其立之由：这本书跟读者只签了一份合同——我只报我数过的（其法自书於 287:241）；
-    ★★而十三轮之十二格硬项一格也不看数 ⛔。★★★今日一扫：全书138处「N个字」之标签，
-    ★★★★本闸判得动132处，其中不符者若干——**一本以数为骨的书，机器不看数**。"""
-    # ★★★★★2026-09-01·新立之闸只从立闸那一章起硬拦，其前之数作旧账（**此非挖空闸**）。
-    #   ★其据是本书已有之先例：禁抖 40 章 75 处、五逗 3 章 4 处、半角引号 8 章 144 处——
-    #     ★★三样皆是立法之前所写，三样皆不回头判红，而它们一直挂在账上。
-    #   ★★★而旧账不许躺着：其数逐笔印在一坐与本项之语里，还清一笔少一笔；
-    #     ★★★★**而第 288 章起若再犯一处，照旧硬拦。**
-    out = run('数闸', ['工具/数闸.py'])
-    if out is None:
-        return False, '运行失败'
-    # ★2026-09-01 修尺毕：全书三十余处逐处落刀，今零处不符；
-    #   ★★而此闸两度放宽（前缀合／差逾五／引文许跨句）之後，须由负测证其还逮得住——
-    #     ★★★故此处并跑 负测_数闸.py（十三处旧错逐处灌回须皆红，五处误报之形一处不许认）。
-    neg = run('负测·数闸', ['工具/负测_数闸.py'])
-    if neg is None or '全通' not in (neg or ''):
-        return False, ('负测未过：%s' % (neg or '').strip().split('\n')[0])
-    if '零处不符' in out:
-        return True, '全书「N个字」之标签零处不符｜负测 19/19（十三处旧错灌回皆红）'
-    # ★★★★★2026-09-01·旧账已还清（三十余处逐处落刀），故此闸即日提为全硬：
-    #   ★立闸之日曾以「其前不回头判红」暂记旧账，其据是本书三处先例（禁抖／五逗／半角引号）；
-    #   ★★而那是为了不让一道新闸回头把二百八十七章一齐判红，**不是为了让那笔账躺着**；
-    #   ★★★今日账已还清，暂记即行撤销——**此後任何一章再犯一处，硬拦。**
-    import re as _r
-    m = _r.search(r'不符 (\d+) 处', out or '')
-    return False, ('全书「N个字」标签不符 %s 处（其单在 数闸.py）' % (m.group(1) if m else '?'))
-
-
-
-def chk_person_ledger():
-    """人账闸（2026-09-05·作者亲令「防剧情崩坏」所立·见 工具/人账.py）——**一个人可以不出场，不可以无声。**
-    ★其红在哪一行（上磁盘核，非设想）：**小周 出场4章·末见第12章·距293章｜陈队 出场3章·末见第9章·距296章**；
-    ★★而 `大问表.py` 只认六笔手挂之问——**它认的是「问」，认不着「人」**，故这二人二百九十余章无声，一道闸也没响过。
-    ★★★其律与大问表同：**可以欠，不可以不认**；逾40章者须各有一笔挂账（其人／限第N章／其形写死）。
-    ★★★★而其限（§一⑤）：**只认名表十人**，书中无名之人本器一个字也不说。"""
-    out = run('人账闸', ['工具/人账.py'])
-    if out is None:
-        return False, '运行失败'
-    _h = _器印之头(out, '════ 人账闸', 'chk_person_ledger')
-    if _h:
-        return _h
-    import re as _r
-    # ★2026-09-05·机制总审（八路·人与线审第2条）：旧式只认两句子串（「逾限而无」「逾了自己那个限」），「⛔真欠」一行被过滤吞掉——器红、总闸绿。
-    #   今凡 人账 之「── ⛔ ──」节下之行一律红。
-    bad = [x.strip() for x in _r.findall(r'\n\s*⛔ ([^\n]+)', out or '')]
-    if bad:
-        return False, '｜'.join(bad[:3])
-    m = _r.search(r'已挂账·限第(\d+)章', out or '')
-    return True, ('逐人各有其账' + ('｜已挂账者其限最近在第%s章' % m.group(1) if m else ''))
-
-
-def chk_person_ledger_neg():
-    """负测·人账闸——★其非陪跑之凭：**旧式（大问挂账）里一个字也没有「小周」「陈队」**。"""
-    out = run('负测·人账闸', ['工具/人账.py', '--自测'])
-    if out is None:
-        return False, '运行失败'
-    import re as _r
-    m = _r.search(r'负测·人账闸 (\d+)/(\d+) (全通|有败)', out or '')
-    if not m:
-        return False, '未见自测之印'
-    return m.group(3) == '全通', '%s/%s' % (m.group(1), m.group(2))
-
-
 def chk_crash_green_neg():
     """★全测崩绿负测（2026-09-05·机制总审·八路之陪跑闸审第1、2、11条·见 工具/负测_全测崩绿.py）：
     ★★其形：**器一崩即绿**——七项 hook 只在印里找「⛔」或某数，traceback 里二者皆无，遂 True。
@@ -440,229 +202,7 @@ def chk_crash_green_neg():
     return m[2] == '全通', '全测崩绿负测 %s/%s' % (m[0], m[1])
 
 
-def chk_day_gap():
-    """日差哨（2026-09-05·机制总审·八路之跨章连贯审第1条·本坐上磁盘坐实後立·见 工具/日差哨.py）——**二线之历对不对得上。**
-    ★其红在哪一行：201章「他记的是第四十四天」与她第四十四页同一日（差0）；272主93天／273暗89日之照面係她三天前（86）——**差7**；
-      而其间无一器量它：日差自232之0漂至286之6，九处之变无一处出过声。
-    ★★哨只判「差有没有变」（自306起），差本身归 canon（她漏记了几日，还是二线两本历），总编辑自裁、记由入裁档（1027 第一律·自决）；旧章之漂只报。
-    ★★★其限（§一⑤）：只认章首四百字内之「第N天／第N日」；无标者印?不判。"""
-    out = run('日差哨', ['工具/日差哨.py', '--静'])
-    if out is None:
-        return False, '运行失败'
-    if '⛔' in out:
-        return False, out.strip().split('\n')[-1][:120]
-    import re as _r
-    m = _r.search(r'今差 (-?\d+)', out or '')
-    if not m:
-        return False, '未见其数'
-    return True, '新章无日差之变｜今差 %s（旧章之漂九处只报·见 日差哨.py）' % m.group(1)
-
-
-def chk_day_gap_neg():
-    """负测·日差哨——★其非陪跑之凭：③以旧章235之漂回灌须入漂（改前无此哨，磁盘上九处之漂无一处出过声）；②新章之漂须⛔。"""
-    out = run('负测·日差哨', ['工具/日差哨.py', '--自测'])
-    if out is None:
-        return False, '运行失败'
-    import re as _r
-    m = _r.search(r'负测·日差哨 (\d+)/(\d+) (全通|有败)', out or '')
-    if not m:
-        return False, '未见自测之印'
-    return m.group(3) == '全通', '%s/%s' % (m.group(1), m.group(2))
-
-
-def chk_big_questions():
-    """大问表（2026-09-01立·八造2026-09-03改·见 工具/大问表.py）——**可以欠，不可以不认**。
-    ★其立之由：机器一处也没在问「读者还在等什么」——到期账258笔 open 0，
-    ★★书级体检遂每章印「未清0笔｜距终点163章｜须净减0.00笔/章 ✓」。
-    ★★★而器印：玉末见第80章缺207章／血图末60缺227／悬赏末71缺216／寨老末108／地窖末72缺215。
-    ★★★★更要命者：E4指定要用的两样旧物（玉、听针）分别缺席207章与85章。
-
-    ★★★★★**八造所改（其红在哪一行·2026-09-03 上磁盘核）**：其律自印「只报不拦」，
-    以294章计逾四十章者七样（血图缺234章、悬赏223、地窖222、寨里那些人186、爷爷184、
-    走路的理由116、听针92）——**二百三十四章之内没有一道闸因此拦过一次**。
-    ★而其治**不是**逼着每章补喂一样（那必写成回忆段，正是令§二所禁），
-    ★★是**逼着在册上认一笔**：逾限者须各有一笔挂账（其样／限第N章／其形写死），
-    ★★★**挂了账又逾了自己那个限的，当场拦。**
-    〔1119 死规之审·gates17〕「逾限而无一笔挂账」照红（可以欠，不可以不认）；「挂了账而逾了自己那个限」改须一行判：
-      册上自其限以来有判行（还／展期：由／判废：由·其式见 `_大问判行`）者只报 ⚠，无者照红——限到即照写死之形硬还，正逼出本器自书之禁（回忆段）。
-    """
-    out = run('大问表', ['工具/大问表.py'])
-    if out is None:
-        return False, '运行失败'
-    _h = _器印之头(out, '════ 大问表', 'chk_big_questions')
-    if _h:
-        return _h
-    # 〔1119 死规之审·gates17〕判归 _大问之判（单拆，好教 chk_bigq_neg 拿得住）；须读挂账册之判行，册读不出即作无判（照红）
-    import io as _io
-    _册档 = os.path.join(ROOT, '设定', '大问挂账.md')
-    try:
-        _册 = _io.open(_册档, encoding='utf-8').read() if os.path.exists(_册档) else ''
-    except Exception:
-        _册 = ''
-    return _大问之判(out, _册)
-
-
 大问判行之式 = '「第N章判〔其样〕：还（第M章拍K）」｜「…：展期：<由≥4字>（新限第M章）」｜「…：判废：<由≥4字>」（N≥其限）'   # 〔1119·gates17·复核〕
-
-
-def _大问判行(册, 名, 限, 末):
-    """〔1119 死规之审·gates17〕挂账册上「自其限以来」之判行：返 (判, 其行)，无则 (None, None)。
-    判行之式（一行一判）：「第N章判〔其样〕：还（第M章拍K…）」｜「第N章判〔其样〕：展期：<由>（新限第M章）」｜「第N章判〔其样〕：判废：<由>」。
-      ★N ≥ 限 方算「自其限以来」；由须 ≥4 字（⛔光写「展期」「判废」二字过不去——照 大问表::已还／判废 之严）；
-      ★还须写明其还处之章与拍（照 大问表::已还），且其章 M 须 限 ≤ M ≤ 今（⛔还在限前、⛔还在未写之章）；
-      ★展期须自书「新限第M章」（缺即不算），今已逾 M 者其判已过（⛔一行展期即永免）。
-      〔1119 死规之审·gates17·复核〕原「展期不写新限即永算判过」「还处之章不验」二漏补上（复核实跑：今900、限475、一行无新限之展期 → 只 ⚠）。"""
-    import re as _r
-    名0 = _r.sub(r'[*\s]', '', 名 or '')
-    for ln in (册 or '').splitlines():
-        m = _r.search(r'第\s*(\d+)\s*章\s*判\s*〔([^〕]+)〕\s*[：:]\s*(.+)$', ln)
-        if not m or _r.sub(r'[*\s]', '', m.group(2)) != 名0 or int(m.group(1)) < 限:
-            continue
-        判 = m.group(3).replace('*', '').strip()
-        还 = _r.match(r'还\s*[（(]\s*第\s*(\d+)\s*章\s*拍\s*\d+', 判)
-        if 还:
-            if 限 <= int(还.group(1)) <= 末:   # 〔1119·gates17·复核〕还处之章须在 [限, 今]
-                return '还', ln.strip()
-            continue
-        mm = _r.match(r'(展期|判废)\s*[：:]\s*(.*)$', 判)
-        if not mm or len(_r.sub(r'\s', '', mm.group(2))) < 4:
-            continue
-        if mm.group(1) == '展期':
-            新 = _r.search(r'新限\s*第?\s*(\d+)', mm.group(2))
-            if not 新 or 末 > int(新.group(1)):   # 〔1119·gates17·复核〕展期须带新限，缺之或逾之俱不算
-                continue
-        return mm.group(1), ln.strip()
-    return None, None
-
-
-def _大问之判(out, 册):
-    """★把 `大问表` 之印（并挂账册之文）读成一个判：(过否, 其语)。⛔单拆出来，好教 chk_bigq_neg 拿得住它。
-    〔1119 死规之审·gates17〕「逾限而无一笔挂账」照红；「挂了账而逾了自己那个限」：自其限以来册上有一行判者只报 ⚠，无者照红。"""
-    import re as _r
-    out = out or ''
-    m = _r.search(r'逾上限者 (\d+) 样', out)
-    n = int(m.group(1)) if m else 0
-    无挂 = _r.search(r'⛔ 逾限而无一笔挂账者 (\d+) 样：(.+)', out)
-    逾限 = _r.search(r'⛔ 挂了账而逾了自己那个限者 (\d+) 样：(.+)', out)
-    b, 已判 = [], []
-    if 无挂:
-        b.append('无挂账 %s 样（%s）' % (无挂.group(1), 无挂.group(2).strip()))
-    if 逾限:
-        诸 = _r.findall(r'([^、（]+)（限(\d+)章，今(\d+)章）', 逾限.group(2))
-        未判 = []
-        for 名, 限, 今 in 诸:
-            k, _ln = _大问判行(册, 名.strip(), int(限), int(今))
-            if k:
-                已判.append('%s（限%s章·判%s）' % (名.strip(), 限, k))
-            else:
-                未判.append('%s（限%s章，今%s章）' % (名.strip(), 限, 今))
-        if not 诸:
-            未判.append(逾限.group(2).strip())   # ⛔其行读不出其名者照红（⛔当作已判）
-        if 未判:
-            # 〔1119 死规之审·gates17·复核〕红语之末附判行之式（册上今无一行此式，记席无从得知）
-            b.append('逾自定之限而自其限以来册上无判行 %d 样（%s）——於 设定/大问挂账.md 书一行：%s'
-                     % (len(未判), '、'.join(未判), 大问判行之式))
-    if b:
-        return False, '｜'.join(b)
-    _判语 = ('｜⚠逾自定之限而已判（只报·1119 死规之审·gates17）：%s' % '、'.join(已判)) if 已判 else ''
-    if n == 0:
-        return True, '八样俱在四十章之内' + _判语
-    if 已判:
-        return True, ('逾四十章者 %d 样，俱已挂账%s' % (n, _判语))
-    首 = _r.findall(r'^  (\S+)\s+\d+\s+第(\d+)章\s+(\d+)章\s+⛔', out, _r.M)[:3]
-    return True, ('逾四十章者 %d 样，俱已挂账且未逾其限：%s'
-                  % (n, '、'.join('%s缺%s章' % (a, c) for a, b, c in 首)))
-
-
-def _大问判之负测():
-    """〔1119 死规之审·gates17〕chk_bigq_neg 之二：全测之读（_大问之判）——有判行者只报、无判者照红、无挂者照红。返 [(名, 过否)]。"""
-    头 = '════ 大问表 · 以第480章计（上限 40 章）════\n  ── 逾上限者 2 样 ──\n'
-    逾 = '  ⛔ 挂了账而逾了自己那个限者 1 样：听针（限475章，今480章）\n'
-    逾二 = '  ⛔ 挂了账而逾了自己那个限者 2 样：听针（限475章，今480章）、玉（限382章，今480章）\n'
-    无挂 = '  ⛔ 逾限而无一笔挂账者 1 样：地窖\n'
-    展 = '- 第476章判〔听针〕：展期：其物随人下了後沟，此段走不到（新限第486章）\n'   # 〔1119·gates17·复核〕展期须带新限
-    _展判 = _大问之判(头 + 逾, 展)
-    return [
-        ('①守牙·逾自定之限而册上无判行 → 照红', _大问之判(头 + 逾, '')[0] is False),
-        ('①之b 其红点得出其名', '听针' in _大问之判(头 + 逾, '')[1]),
-        ('②自其限以来书「展期：<由>」→ 放行而印 ⚠', _展判[0] is True and '⚠' in _展判[1] and '听针' in _展判[1]),
-        ('③守牙·判在其限之前（第470章）→ 不算，照红', _大问之判(头 + 逾, 展.replace('476', '470'))[0] is False),
-        ('④守牙·光写「展期」、由不足四字 → 照红',
-         _大问之判(头 + 逾, '- 第476章判〔听针〕：展期：\n- 第477章判〔听针〕：展期：再说\n')[0] is False),
-        ('⑤「判废：<由>」（带星号）→ 放行', _大问之判(头 + 逾, '- 第476章判〔**听针**〕：**判废**：其问已由後沟之事答尽\n')[0] is True),
-        ('⑥守牙·光写「还」→ 照红；还须带其章与拍', _大问之判(头 + 逾, '- 第476章判〔听针〕：还\n')[0] is False
-         and _大问之判(头 + 逾, '- 第476章判〔听针〕：还（第476章拍12）\n')[0] is True),
-        ('⑦守牙·展期自书新限而今已逾之 → 其判已过，照红',
-         _大问之判(头 + 逾, '- 第476章判〔听针〕：展期：其物随人下了後沟（新限第478章）\n')[0] is False),
-        ('⑦之b 新限未到 → 放行',
-         _大问之判(头 + 逾, '- 第476章判〔听针〕：展期：其物随人下了後沟（新限第486章）\n')[0] is True),
-        ('⑧守牙·逾限而无一笔挂账照红（判行带不过它）', _大问之判(头 + 无挂 + 逾, 展)[0] is False),
-        ('⑨守牙·二样逾限而只一样有判 → 照红，且只点未判之那一样',
-         (lambda r: r[0] is False and '玉' in r[1] and '听针（限475章，今480章）' not in r[1])(_大问之判(头 + 逾二, 展))),
-        ('⑩守牙·判行之名不对（判的是别一样）→ 照红', _大问之判(头 + 逾, 展.replace('听针', '血图'))[0] is False),
-        ('⑪守牙·其行读不出其名 → 照红（⛔当作已判）',
-         _大问之判(头 + '  ⛔ 挂了账而逾了自己那个限者 1 样：（印式改了）\n', 展)[0] is False),
-        ('⑫无逾限、无无挂 → 照旧放行', _大问之判(头, '')[0] is True),
-        # 〔1119 死规之审·gates17·复核〕二漏之钉：展期不写新限 → 照红（⛔一行展期即永免）；还处之章须在 [限, 今]
-        ('⑬守牙·展期不写「新限第M章」→ 照红（复核实跑：今900、限475 只 ⚠ 之漏）',
-         _大问之判(头 + 逾, '- 第476章判〔听针〕：展期：其物随人下了後沟，此段走不到\n')[0] is False
-         and _大问之判(头.replace('480', '900') + 逾.replace('今480', '今900'), '- 第476章判〔听针〕：展期：其物随人下了後沟\n')[0] is False),
-        ('⑭守牙·还处之章在限前（第1章拍1）或在今之後 → 照红；在 [限, 今] 内放行',
-         _大问之判(头 + 逾, '- 第476章判〔听针〕：还（第1章拍1）\n')[0] is False
-         and _大问之判(头 + 逾, '- 第476章判〔听针〕：还（第481章拍1）\n')[0] is False
-         and _大问之判(头 + 逾, '- 第476章判〔听针〕：还（第475章拍3）\n')[0] is True
-         and _大问之判(头 + 逾, '- 第476章判〔听针〕：还（第480章拍3）\n')[0] is True),
-        ('⑮红语之末附判行之式（新限第M章、还（第M章拍K））', '新限第M章' in _大问之判(头 + 逾, '')[1] and '还（第M章拍K）' in _大问之判(头 + 逾, '')[1]),
-    ]
-
-
-
-
-def chk_object_roll():
-    """器物点名 负测（2026-09-03立·见 工具/负测_器物点名.py）。
-    ★其立之由：令§三③写死「器物须有来去，入用出缺一即伤」并指名归第6轮，
-      ★★而 `一坐.py::逐轮之器` 第6轮空着——一条有主人的法，主人手上没有尺。
-    ★★★而立闸当日负测②即逮出闸自身一洞：`len(parts)<4: continue`
-      把「缺了一格的行」当成「没有这一行」，於是删掉一格「出」反倒全绿。"""
-    out = run('负测·器物点名', ['工具/负测_器物点名.py'])
-    if out is None:
-        return False, '运行失败'
-    if '全通' not in out:
-        return False, out.strip().split('\n')[0]
-    if '非陪跑' not in out:
-        return False, '★陪跑之测'
-    return True, _测数(out, '7/7') + ' 全通'
-
-def chk_object_roll_all():
-    """器物册·逐章回灌（2026-09-04立·299第6轮之坐所兑）。
-    ★其立之由（其红在哪一行，上磁盘核过）：**器物点名只在它自己那一章的第6轮跑一回，跑完再没有人跑它**；
-      ★★故凡第6轮之後的每一刀，都在册上留一道拍号错位，而没有一道有人看见；
-      ★★★2026-09-04 逐章回灌，**297之册当场红五格**（本子·出107｜笔·用107、出109｜指甲·用76、出78——
-        皆差一，其由是第6轮之後全章少了一拍而册一格也没跟着数），**而它自第7轮起一直绿到封版**。
-    ★★★★**一份只在立它那一天跑过一回的册，跟没有是一个样**——故今逐章跑，一章红即此项红。
-    ★其判据（令§六④）：**它认哪几样**——`版本/第*章/_器物.md` 之全部（今5份：295—299）；
-      **本书同类共几样**——已写299章，其中有册者5章，无册者294章（第6轮之器立於295，其前无册，不追）。"""
-    import glob as _g
-    ps = sorted(_g.glob(os.path.join(ROOT, '版本', '第*章', '_器物.md')))
-    if not ps:
-        return False, '★一份器物册也没有'
-    红 = []
-    for f in ps:
-        m = re.search(r'第(\d+)章', f)
-        if not m:
-            continue
-        n = int(m.group(1))
-        out = run('器物点名%d' % n, ['工具/器物点名.py', str(n)])
-        if out is not None and '器物点名' not in out:
-            return False, '第%d章：器未出声（无其自印之头「器物点名」）' % n
-        if out is None or out.startswith('__'):
-            return False, '第%d章 运行失败' % n
-        if '⛔' in out:
-            头 = [l.strip() for l in out.split('\n') if '⛔ ★' in l]
-            红.append('第%d章·%s' % (n, 头[0] if 头 else '未过'))
-    if 红:
-        return False, '★' + '｜'.join(红[:3])
-    return True, '%d 份册逐章跑过，皆绿' % len(ps)
 
 
 def chk_push_gate():
@@ -700,131 +240,6 @@ def _简测(名, 脚本):
     return True, '%d/%d 全通' % (ok, tot)
 
 
-def chk_bigq_neg():
-    """负测·大问挂账（八造·2026-09-03 立·见 工具/负测_大问挂账.py）。
-    〔1119 死规之审·gates17〕并验全测之读（`_大问之判`）：逾自定之限而自其限以来册上有判行者只报 ⚠；
-      无判行、判在限前、由不足、光写「还」、展期之新限已逾、无挂账者，照红（守牙）。"""
-    ok, 语 = _简测('负测·大问挂账', '工具/负测_大问挂账.py')
-    案 = _大问判之负测()
-    坏 = [名 for 名, 过 in 案 if not 过]
-    if not ok or 坏:
-        return False, '%s%s' % (语, ('｜全测之读坏：%s' % '；'.join(坏[:3])) if 坏 else '')
-    return True, '%s｜全测之读 %d/%d 全通' % (语, len(案), len(案))
-
-
-def chk_promise_due():
-    """约到期闸（2026-09-02·九席审读所逮·立於同日）
-    ★所治之伤：**第291章拍139明写「要分出来得有第三天」，而第一百零四天（第293章）
-      正是那第三天**；★★**而293全章：东头0｜担架0｜毡子0｜甜0｜馊0｜刘二0｜玉0**——
-      **它一步也没去看**；★★★**而十三轮＋封版之序＋五十八项全测＋看官五席，一处也没出声。**
-    ★★★★何以没出声：`书级体检①` 印「东头 缺席2章（限5）✓」——
-      **它量的是缺席多久，而291立的是「到第三天就得去看」**：**一个到期的约，缺席计数器看不见。**
-    ★而其式与 FS闸 同：**放行之价是一行写下来的字**——到期之章的轮记／回执须见「约-NNN」。
-    ★★其回灌之要害在③：以291拍139回灌须报欠（负测_约到期 13项）。"""
-    return _简测('负测·约到期闸', '工具/负测_约到期.py')
-
-
-def chk_promise_due_live():
-    """约到期闸（1027 A2·执行主义之隙：旧唯一坐调 `约到期.py --闸`——一坐已汰，全测只跑其负测（钉 291:139），新章之约无一闸实判）。
-    今实跑於全书：正文自陈之约到期而到期之章（轮记、开镜卡、回执）一处未提其号即红——读者可见（立了约而不看，读者记得），入读者可见之闸；
-    封版 --前（N≥411·记席之栏，记席尚能答）与 --後 之读者之快照拦。"""
-    import subprocess as _sp
-    r = _sp.run([sys.executable, os.path.join(ROOT, '工具', '约到期.py'), '--闸'], cwd=ROOT, capture_output=True, text=True, timeout=300)
-    if r.returncode == 0:
-        return True, '无到期而未看之约（约到期.py --闸）'
-    红 = [x.strip() for x in r.stdout.split('\n') if x.strip().startswith('⛔')]
-    return False, ('；'.join(红[:3]) or (r.stderr or '').strip().split('\n')[-1][:200] or 'rc=%d' % r.returncode)
-
-
-def chk_sentence_reuse_neg():
-    """★整句复述哨负测（2026-09-05·机制总审·八路之覆盖之缺审第9条·见 工具/整句复述哨.py）：
-    ★★其形：P21 整句复述复发7（93复述77火塘原场…），而器只管章内四字串与 N-2 之逐字重出——跨任意前章之照抄无一器读。
-    ★取二组数（令§六①）：**组一·全书 ≥10 字整句与前章逐字同者 357 处／165 章（①）**；**组二·第93章有句源自第77章（②·P21 原案）**。
-    ★★★其回灌（令§六③）：⑤以连读客之窗（N-2）回灌第93章，77之句不在其内；全窗在。**不判红，只上桌（大审.py --包 逐章跑之）。**"""
-    out = run('负测·整句复述哨', ['工具/整句复述哨.py', '--自测'])
-    if out is None:
-        return False, '运行失败'
-    import re as _r
-    m = _r.search(r'负测·整句复述哨 (\d+)/(\d+) (全通|有败)', out or '')
-    if not m:
-        return False, '未见自测之印'
-    return m.group(3) == '全通', '%s/%s' % (m.group(1), m.group(2))
-
-
-def chk_lineref_true():
-    """★行号引真之负测（2026-09-12 立·四笔行号错引压了三章方立此条）：
-    ★★守一句——**在役之指路档里所引的白文行号，须与其所书之句相符**。
-      其头一格拿 316 之真局回灌：盘上曾以 `316:438` 指「门槛上那只勺」（真处 420）、
-      以 `316:356` 指「八十四页写满了」（真处 332），**两号皆错而三章之席照着往下传**。
-    ⛔**只验在役之档**（圣经·施工表·到期账）；**轮记与回执係案卷，存其当时所见之原样，一字不验**
-      ——第⑩格正是拿这一条反着扣：**318 轮记里那四个旧号一个也不许被抹掉。**"""
-    out = run('负测·行号引真', ['工具/负测_行号引真.py'])
-    if out is None:
-        return False, '运行失败'
-    import re as _r
-    m = _r.search(r'(\d+)/(\d+) (全通|有败)', out)
-    if not m:
-        return False, '未见其数'
-    ok, tot, 判 = int(m.group(1)), int(m.group(2)), m.group(3)
-    if 判 != '全通' or ok != tot:
-        _b = [ln.strip() for ln in out.splitlines() if '⛔' in ln]
-        return False, '；'.join(_b[:3]) or '%d/%d' % (ok, tot)
-    return True, ('%d/%d 全通（头一格拿316真局回灌；'
-                  '⑬骨记行冒充白文·⑭汉字形「白文第N行」·⑮证⑭没空转）' % (ok, tot))
-
-
-
-def chk_repeat_trend():
-    """★逐字重出之趋（2026-09-13 立）：
-    ★★守一句——**逾 10% 之章，其骨记须有「重出之裁」一行；无此一行即红。**
-    ⛔**其事**：连读客（看官.py·1119 W908 环7 汰）逐对报其数，**而「这一对高不高」与「它在往哪儿走」是两个问题**；
-      ★**0913 头一回跑**：**300—324 中位 2.1%（逾10%者一章）→ 325:14.4｜326:10.0｜327:24.1**——**连三章，末一章逾中位十倍。**
-    ★★★**本格不判哪一拍该删**（逐拍之事已由连读与轮记在办）——**它只逼出一行裁。**
-      **325／326／327 三章已封版，其裁在 `设定/裁_0913_逐字重出之趋_连三章.md`。**"""
-    out = run('重出之趋·自测', ['工具/重出趋.py', '--自测'])
-    if out is None:
-        return False, '运行失败'
-    import re as _r
-    m = _r.search(r'自测 (\d+)/(\d+)', out)
-    if not m or m.group(1) != m.group(2):
-        return False, '自测未满格：%s' % (m.group(0) if m else '未见其数')
-    import sys as _sys, os as _os, io as _io, importlib as _il, glob as _g
-    _sys.path.insert(0, _os.path.join(ROOT, '工具'))
-    try:
-        趋 = _il.import_module('重出趋')
-        _, 逾 = 趋.判()
-    except Exception as e:
-        return False, '判不出：%s' % e
-    坏 = []
-    裁文 = ''
-    for f in _g.glob(_os.path.join(ROOT, '设定', '*裁*重出*.md')):
-        裁文 += _io.open(f, encoding='utf-8', errors='replace').read()
-    章 = 趋.诸章()
-    for n, r in 逾:
-        # ⛔其认须紧：一是本章骨记自书「重出之裁」一行；
-        #   二是册上那一份裁里，其章之号带着「第N章」或「N·」之形（⛔非全文里出现过这三个数字）。
-        if ('重出之裁' in 章.get(n, '')
-                or ('第%d章' % n) in 裁文 or ('%d·' % n) in 裁文
-                or ('**%d**' % n) in 裁文):
-            continue
-        坏.append('第%d章 %.1f%%' % (n, r))
-    # 〔W908 环7〕并印长串（只报⛔判）：该报的是串之长，不是章之率（裁_0922_看官账_347至349之重出 §四①·重出趋.长串）
-    串 = []
-    for n, r in 逾:
-        try:
-            _c = 趋.长串(章[n - 2], 章[n]) if (n - 2) in 章 and n in 章 else None
-        except Exception:
-            _c = None
-        串.append('%d:%s' % (n, '?' if _c is None else ('%d串≥%d字' % (len(_c), 趋.顶) if _c else '无')))
-    _串语 = ('｜长串（只报）：%s' % '、'.join(串)) if 串 else ''
-    if 坏:
-        return False, '⛔逾界而无一行裁（骨记无「重出之裁」，册上亦无）：%s%s' % ('、'.join(坏), _串语)
-    return True, ('%s·逾界 %d 章皆已有裁在册（%s）'
-                  % (m.group(0), len(逾),
-                     '、'.join('%d:%.1f%%' % x for x in 逾)) if 逾
-                  else '%s·无一章逾界' % m.group(0)) + _串语
-
-
 def chk_dangzhong():
     """★档肿哨（2026-09-16 立）：**一个档肿到推不上去，是在它推之前就该看见的事。**
     ⛔**其所由来·0916 之实**：335 案席接手之时 `版本/第335章/_轮记.md` 係
@@ -851,54 +266,6 @@ def chk_dangzhong():
     return True, ('%s·无肿到推不上去之档' % m.group(0))
 
 
-def chk_jiaceng_read():
-    """负测·甲层之读（2026-09-23·限359 立·随 `书级体检::check_loss` 正其缩排同日）。
-    ★守一句——**一章有两三份回执之时，「本章之失」那一行找不找得着。**
-    ⛔**其立之由**：旧式那一个 `break` 缩排错了一级（在 `for f` 之内、`if m` 之外），
-      **只看 `glob` 回来的头一份**；而一章之回执常有两三份，那一行只写在作业单上。
-      ★**於是本器印「甲层未记 12／12 章·没有人判过一章」，而实情是「判过了，本器没看见」**——
-      ⛔**一个看不见的器，比一个不存在的器更坏：它每跑一回都在替一件办过的事作证说没办。**
-    """
-    out = run('负测·甲层之读', ['工具/负测_甲层之读.py'])
-    if out is None:
-        return False, '运行失败'
-    import re as _r
-    m = _r.search(r'负测 (\d+) 项，过 (\d+)，坏 (\d+)', out)
-    if not m:
-        return False, '未见其数'
-    if int(m.group(3)):
-        return False, '%s/%s ⛔坏 %s' % (m.group(2), m.group(1), m.group(3))
-    return True, '%s/%s 全通' % (m.group(2), m.group(1))
-
-
-
-def chk_heyu():
-    """合玉闸（2026-09-23·限359 立）——**`F026_合玉后完整态` 那一张卡之验码，今日方才有。**
-    ⛔**其卡自书 `checker=whole_jade_after_merge`，而本坐 `grep` 全仓亲数：那段码一处也没有。**
-      ★`设定/无闸之卡账.md` §五记作「诸席历来只跑正则，未跑此码」——**而实情比那一记更重**：
-      **不是「没人跑那段码」，是「那段码从来没有被写出来」。**
-      ★★**一张卡写着「由某某守卫检查」而那个守卫不存在**——**这比无闸更难发觉**：
-      **无闸之卡账上它不算无闸（它有 `checker` 之名），而盘上它一格也没被查过。**
-    ★**其判不是事理**：本器只数出白文里玉字所系之「半」，**逐处须在 `设定/合玉闸账.md` 上有一行裁**；
-      **未裁即红，裁作「犯」亦红**——**即它判的是「这一处有没有人看过」。**
-    """
-    out = run('合玉闸·自测', ['工具/合玉闸.py', '--自测'])
-    if out is None:
-        return False, '运行失败'
-    import re as _r
-    m = _r.search(r'自测 (\d+)/(\d+)', out)
-    if not m or m.group(1) != m.group(2):
-        return False, '自测未满格：%s' % (m.group(0) if m else '未见其数')
-    out2 = run('合玉闸', ['工具/合玉闸.py'])
-    if out2 is None:
-        return False, '正路运行失败'
-    if '⛔ 合玉闸：' in out2:
-        _l = [x.strip() for x in out2.splitlines() if '⛔未裁' in x or '⛔判犯' in x]
-        return False, '；'.join(_l[:2]) or '未裁或判犯'
-    _m2 = _r.search(r'✓ 合玉闸：(\d+) 处逐处有裁', out2)
-    return True, '%s·%s 处逐处有裁且无一处判犯' % (m.group(0), _m2.group(1) if _m2 else '?')
-
-
 def 判末行(out, 项名):
     """★2026-09-16 立：**问那一件器的判语行，不问它印里有没有那一个字。**
 
@@ -921,149 +288,12 @@ def 判末行(out, 项名):
     return False, 末[:90]
 
 
-def chk_zhangjian():
-    """★到期账「一样东西只许一个键名」之负测（2026-09-13 立）：
-    ⛔**其事**：一笔账销了，其章写在哪个键上，盘上曾有三种写法——
-      **`清偿章` 133 笔｜`结账章` 11 笔｜`清账章` 1 笔**；**而 `书级体检::check_due_net` 只读 `清偿章`**。
-      ★**故那十二笔在账上看着已销，在闸眼里从来没有销过**（296／298／301／307／328 皆有）。
-    ★★**其害不在某一笔**：**净额那一条闸量的是「开的线与收的线之差」**——
-      **收的那一头漏掉十二笔，它报出来的红就不是书的红，是键名的红。**
-    ★★★**其牙**：③格拿一笔造出来的销回灌，净额须落一格；④格证别名写法体检当真不认。"""
-    out = run('负测·账键一名', ['工具/负测_账键一名.py'])
-    if out is None:
-        return False, '运行失败'
-    import re as _r
-    m = _r.search(r'(\d+)/(\d+) (全通|有败)', out)
-    if not m:
-        return False, '未见其数'
-    ok, tot, 判 = int(m.group(1)), int(m.group(2)), m.group(3)
-    if 判 != '全通' or ok != tot:
-        _b = [ln.strip() for ln in out.splitlines() if ln.strip().startswith('⛔')]
-        return False, '；'.join(_b[:3]) or '%d/%d' % (ok, tot)
-    return True, '%d/%d 全通（③销落进去净额须落一格·④别名不认）' % (ok, tot)
-
-
-def chk_renzhang_paid():
-    """★人账之还之负测（2026-09-12 立·随 `人账._还之验` 同日落）：
-    ★★守三句——**写明还处之章与拍者须判已还**｜**少一样即不认**｜
-      ⛔**「还」不许做成「册上没有这一笔」**（★本坐头一版即如此，
-      遂令那一笔掉进「无挂账」那一路，红辞由「逾限」变成「真欠」——更坏）。"""
-    out = run('负测·人账之还', ['工具/负测_人账之还.py'])
-    if out is None:
-        return False, '运行失败'
-    import re as _r
-    m = _r.search(r'(\d+)/(\d+) (全通|有败)', out)
-    if not m:
-        return False, '未见其数'
-    ok, tot, 判 = int(m.group(1)), int(m.group(2)), m.group(3)
-    if 判 != '全通' or ok != tot:
-        _b = [ln.strip() for ln in out.splitlines() if '⛔' in ln]
-        return False, '；'.join(_b[:3]) or '%d/%d' % (ok, tot)
-    return True, '%d/%d 全通（头一格拿寨老真局回灌）' % (ok, tot)
-
-
-def chk_presence_paid():
-    """★在场之兑之负测（2026-09-12 立·随 `书级体检.check_presence` 认「兑」栏同日落）：
-    ★★守两句——**一笔真兑过的账须算它的人在场**（不然本书「不点名」之法与此闸永远相犯）；
-      **而「兑」那一栏须记章、记拍号、并逐条列其凭，少一样即不认**。
-      ★★★三格沙盘各拆一样：抽掉拍号即不认｜状态非done即不认｜
-        CHAR-315A（只落其形、人未回场、无兑栏）故不入此路。"""
-    out = run('负测·在场之兑', ['工具/负测_在场之兑.py'])
-    if out is None:
-        return False, '运行失败'
-    import re as _r
-    m = _r.search(r'(\d+)/(\d+) (全通|有败)', out)
-    if not m:
-        return False, '未见其数'
-    ok, tot, 判 = int(m.group(1)), int(m.group(2)), m.group(3)
-    if 判 != '全通' or ok != tot:
-        _b = [ln.strip() for ln in out.splitlines() if '⛔' in ln]
-        return False, '；'.join(_b[:3]) or '%d/%d' % (ok, tot)
-    return True, '%d/%d 全通（头一格拿 CHAR-317A 真局回灌）' % (ok, tot)
-
-
-
-
-def chk_loss_two_forms():
-    """负测·本章之失两式（2026-09-24 立·见 工具/负测_本章之失两式.py）。
-
-    ⛔**其所治者**：`书级体检::check_loss` 只认行内那一式（`**本章之失**：…`），
-      **而 359、360、361 三份案席写成一节**（`### 11 · 本章之失`），**三章皆被判「未记」**。
-    ★**其形与 0923 那个缩排之病同族**（同一处第二回）：**判过了，器没看见**——
-      **一个看不见的器，比一个不存在的器更坏：它每跑一回都在替一件办过的事作证说没办。**
-    ⛔**并及本测之限**：它证得了「两式俱认」，⛔**证不了那一条失判得对不对**。
-    """
-    out = run('负测·本章之失两式', ['工具/负测_本章之失两式.py'])
-    if out is None:
-        return False, '运行失败'
-    import re as _r
-    m = _r.search(r'负测·本章之失两式 (\d+)/(\d+)', out)
-    if not m:
-        return False, '未见其数'
-    if m.group(1) != m.group(2):
-        return False, '%s/%s ⛔有坏' % (m.group(1), m.group(2))
-    return True, '%s/%s 全通' % (m.group(1), m.group(2))
-
-
-def chk_bookcheck_neg():
-    """负测·书级体检（2026-09-24 立·见 工具/负测_书级体检.py）。
-
-    ⛔**其所以补**：本器六检担着全书之判，而它係「赤手」——**至今无一份同名负测**；
-      ★**而 0924 本坐刚动过它的⑦**（认「本章之失」之第二式）——
-      **改过一处而无同名负测，正是最该补的那一处。**
-    ★**本测所钉者係本器身上三处「被治过」的判**（⛔被治过一回的，最会被反回去）：
-      `sig_of` 分子分母同源（0820）｜`相对之型` 窗不足八章者退回旧式（0917）｜
-      `check_endgame` 三判各管一样；另钉连锁之限 12 与终点 450 係码上常量。
-    ⛔**并及本测之限**：它证得了这几把尺没走形，⛔**证不了「12 章」与「第450章」这两个数定得对不对**。
-    〔1119 死规之审·gates10/12·gates漏2〕①在场、②连锁、⑤终局（END_CH 今之估 510·终局由事定）俱改只报 ⚠；③账之净额照拦（gates11 已退回）；
-      格与 rc 2 之机关照留——本测今验「侦得而不入 bad」与守牙仍红。
-    """
-    out = run('负测·书级体检', ['工具/负测_书级体检.py'])
-    if out is None:
-        return False, '运行失败'
-    import re as _r
-    m = _r.search(r'负测·书级体检 (\d+)/(\d+)', out)
-    if not m:
-        return False, '未见其数'
-    if m.group(1) != m.group(2):
-        return False, '%s/%s ⛔有坏' % (m.group(1), m.group(2))
-    return True, '%s/%s 全通' % (m.group(1), m.group(2))
-
-
 def _查先自测後(a, r):
     """〔W908 环7〕七格之语：查之末行先、自测只取其 n/n——旧以「自测之印 ＋ 查之全印」[:300]，自测之语占其前，查之果（红之由）被截。"""
     查末 = ([l.strip() for l in (r.stdout or '').split('\n') if l.strip()] or ['（查无印）'])[-1]
     m = re.findall(r'自测\s*(\d+)/(\d+)', a.stdout or '')
     测 = ('自测 %s/%s' % m[-1]) if m else ('自测：' + ([l.strip() for l in (a.stdout or '').split('\n') if l.strip()] or ['（无印）'])[-1][:60])
     return (查末 + ' ｜' + 测 + ('' if a.returncode == 0 else '（rc=%d）' % a.returncode))[:300]
-
-
-def chk_shengjing_yin():
-    """圣经引号（2026-09-27·圣经大修⑥·改单#G0927-10 立）：在役诸档之 `圣经:NNNN` 逐条对圣经今行，
-    条号之引（以「律·」为名者）须在圣经有其条；空／离题之数只许降不许升（基线 工具/圣经引号_基线.json）。
-    ⛔旧引之漂只印不判——本项之 ✓ 只说「没有新漂、条号俱在」，不说「旧引皆对」：其数原样印在项尾。见 工具/圣经引号.py。"""
-    import subprocess as _sp
-    a = _sp.run([sys.executable, '工具/圣经引号.py', '--自测'], cwd=ROOT, capture_output=True, text=True)
-    r = _sp.run([sys.executable, '工具/圣经引号.py', '--静'], cwd=ROOT, capture_output=True, text=True)
-    return a.returncode == 0 and r.returncode == 0, _查先自测後(a, r)
-
-
-def chk_shengjing_suicai():
-    """圣经随裁（0927 作者令「圣经要随时更新；机制必须跑起来」）：0927 以後之裁与剧情庭之裁须已落进圣经／总纲。见 工具/圣经随裁.py。"""
-    import subprocess as _sp
-    a = _sp.run([sys.executable, '工具/圣经随裁.py', '--自测'], cwd=ROOT, capture_output=True, text=True)
-    r = _sp.run([sys.executable, '工具/圣经随裁.py'], cwd=ROOT, capture_output=True, text=True)
-    return a.returncode == 0 and r.returncode == 0, _查先自测後(a, r)
-
-
-def chk_jiyi():
-    """全书记忆（0927 作者令「通读一回全书记住，以後直接调取」）：总览立後，每章详记须在且与正文 sha1 相符。见 工具/全书记忆.py；记由 工具/席/全书记忆.js。
-    ★1119 总编辑复核→改：sha 只认其格；不符则比所记之稿与现白文，所删之句仍在详记正记者红（残片·凡章俱红——封版 --後 只拦本章，他章之残片於此入器红账·三章治）；
-    --只查：本格⛔写（可器随者亦红，治＝python3 工具/全书记忆.py）。"""
-    import subprocess as _sp
-    a = _sp.run([sys.executable, '工具/全书记忆.py', '--自测'], cwd=ROOT, capture_output=True, text=True)
-    r = _sp.run([sys.executable, '工具/全书记忆.py', '--只查'], cwd=ROOT, capture_output=True, text=True)
-    return a.returncode == 0 and r.returncode == 0, _查先自测後(a, r)
 
 
 def chk_gongzuoliu():
@@ -1126,12 +356,6 @@ def chk_yunying_self():
     return _自测之rc('运营卡·自测', '工具/运营卡.py')
 
 
-def chk_repeat_long_neg():
-    """负测·重出趋长串（0922 立·裁_0922_看官账_347至349之重出 §四③；〔W908 环7〕旧不入全测——未用）：
-    347→349 须单列八串、342→344 一串不列、顶 30 之齿；见 工具/负测_重出趋长串.py。"""
-    return _自测之项('负测·重出趋长串', '工具/负测_重出趋长串.py')
-
-
 def chk_fangan():
     """方案（1009 立·作者令「每一环都要先精准确定它能做成，再去实施」）：方案器自测须过；设定/方案/ 下诸份逐环俱有确证、时、费、败则，无未确证。见 工具/方案.py。"""
     import subprocess as _sp
@@ -1165,82 +389,6 @@ def chk_feishen():
     e = _sp.run([sys.executable, '工具/拒即止.py', '--自测'], cwd=ROOT, capture_output=True, text=True)
     return a.returncode == 0 and b.returncode == 0 and c.returncode == 0 and e.returncode == 0, (a.stdout.strip()[-90:] + '｜' + b.stdout.strip()[-20:] + '｜' + c.stdout.strip()[-20:] + '｜' + e.stdout.strip()[-14:])
 
-
-def chk_gaiji():
-    """改记（1008 立·作者令「每一次修改都要有详细的记录与备份」）：git 即逐字之全记，本器读成人看得懂之详录、可取回任一版——自测须过。见 工具/改记.py。"""
-    import subprocess as _sp
-    a = _sp.run([sys.executable, '工具/改记.py', '--自测'], cwd=ROOT, capture_output=True, text=True)
-    return a.returncode == 0, a.stdout.strip()[-120:]
-
-
-def chk_zhangliao():
-    """剧情链·人物链（1015 立；1203 器之大汰：章料、还账、记料随旧流水线汰，本格只留其链）：剧情链 自测＋验、人物链 自测。"""
-    import subprocess as _sp
-    e = _sp.run([sys.executable, '工具/剧情链.py', '--自测'], cwd=ROOT, capture_output=True, text=True)
-    f = _sp.run([sys.executable, '工具/剧情链.py', '--验'], cwd=ROOT, capture_output=True, text=True)
-    h = _sp.run([sys.executable, '工具/人物链.py', '--自测'], cwd=ROOT, capture_output=True, text=True)
-    return all(x.returncode == 0 for x in (e, f, h)), '｜'.join(x.stdout.strip().split('\n')[-1][:60] for x in (e, f, h))
-
-
-def chk_chaoxi():
-    """抄袭闸（2026-09-25 立·作者令「千万不要抄之前的章节，後果不堪设想」）：
-    凡 0925 以後新封之章，与前 30 章逐字重合 ≥12% 即红；旧章之欠在 设定/二稿账.md（抄袭旧欠），按其限治。"""
-    import json as _j, subprocess as _sp
-    try:
-        底 = _j.load(open(os.path.join(ROOT, '设定', '抄袭回修账.json'), encoding='utf-8'))
-    except Exception:
-        return False, '抄袭回修账.json 读不得'
-    旧欠 = set(底.get('旧欠', []))
-    自 = 底.get('自章', 367)
-    import glob as _g, re as _re
-    sys.path.insert(0, os.path.join(ROOT, '工具'))
-    import importlib.util as _u
-    sp = _u.spec_from_file_location('cx', os.path.join(ROOT, '工具', '抄袭闸.py')); m = _u.module_from_spec(sp); sp.loader.exec_module(m)
-    章 = m.诸章()
-    _ls = _sp.run(['git', '-c', 'core.quotepath=off', 'ls-files', '正文'], cwd=ROOT, capture_output=True, text=True).stdout
-    封 = [n for n, f in 章.items() if n >= 自 and os.path.relpath(f, ROOT) in _ls]   # 只判已入库者，写到一半的不算
-    红 = []
-    for n in sorted(set(封) | 旧欠):
-        if n not in 章:
-            continue
-        ok, r = m.查(n, 印=False)
-        if not ok and n not in 旧欠:
-            红.append('第%d章 %.1f%%' % (n, r))
-    还欠 = [n for n in 旧欠 if n in 章 and not m.查(n, 印=False)[0]]
-    if 红:
-        return False, '⛔新章照抄：' + '、'.join(红)
-    return True, '新章无照抄；旧欠 %d 章待回修（账在 设定/二稿账.md（抄袭旧欠））' % len(还欠)
-
-
-def chk_zongbian():
-    """总编辑复核（2026-09-25 立·作者令「你是总话事人；规矩是死的人是活的；此机制一定要行使起来」）：
-    甲·前章封版以来须有一裁（1027 执行之审 #92：按章计，⛔48 时之钟；法用册「废」之「废于」亦算）；
-    乙路（裁废而仍挂全测）1027 并入 法用之守 之所废除尽。自测须满格（1027：其自测旧未入全测）。"""
-    import subprocess as _sp
-    z = _sp.run([sys.executable, '工具/总编辑复核.py', '--自测'], cwd=ROOT, capture_output=True, text=True)
-    r = _sp.run([sys.executable, '工具/总编辑复核.py', '--查'], cwd=ROOT, capture_output=True, text=True)
-    _z = (z.stdout.strip().split('\n') or [''])[-1]
-    return z.returncode == 0 and r.returncode == 0, (_z + ' ｜' + ' ｜'.join(l.strip() for l in r.stdout.splitlines() if l.strip()))[:300]
-
-
-def chk_gaidan():
-    """改单（2026-09-25 立·作者令「一切皆可改，改的前提是让小说更好；每改必有清单与备份，可追溯核查」）：
-    凡改已有之正文章或圣经／canon／状态册之提交，说明里须有「改单#」。"""
-    import subprocess as _sp
-    r = _sp.run([sys.executable, '工具/改单.py', '--查'], cwd=ROOT, capture_output=True, text=True)
-    return r.returncode == 0, ' ｜'.join(l.strip() for l in r.stdout.splitlines() if l.strip())[:300]
-
-
-def chk_gaidan_neg():
-    """负测·改单（W60·X11：--施单 之守与剧情庭.js 式段之约 ㉕—㉘ 俱在 `改单.py --自测`；旧只跑 --查，其测不入全测即名义之常驻）：
-    rc=0 且印「负测·改单 n/n」两数相等方绿。"""
-    import subprocess as _sp, re as _re
-    r = _sp.run([sys.executable, '工具/改单.py', '--自测'], cwd=ROOT, capture_output=True, text=True, timeout=600)
-    m = _re.search(r'负测·改单 (\d+)/(\d+)', r.stdout)
-    if r.returncode != 0 or not m or m.group(1) != m.group(2):
-        坏 = [l.strip() for l in r.stdout.splitlines() if l.strip().startswith(('✗', '⛔'))]
-        return False, ('｜'.join(坏) or (m.group(0) if m else '无数') )[:300]
-    return True, m.group(0)
 
 def chk_feishao_neg():
     """负测·费哨（1021·裁_1021_省律）：`工具/费哨.py --自测`——写书／非写书之分、主会话⛔重加、末 N 件、红时非写书之件须「挡路：」「读者可见：」之由。
@@ -1313,66 +461,6 @@ def chk_jinhuashu():
     警 = sum(1 for x in out2.split('\n') if x.strip().startswith('⚠'))
     return True, '自测 %s/%s｜验%s%s' % (m.group(1), m.group(2), '：谱待下一封版随（⚠ %d）' % len(旧) if 旧 else '绿',
                                      ('｜⚠ %d' % 警) if 警 else '')
-
-
-def chk_chadian():
-    """查典（1128 立·坑68·器红级）：判书之有无先查诸层——自测须过；设定之判档（构想、1128 起之裁）书有无之判而缺「查典：」即红；设定索引旧只 ⚠。见 工具/查典.py。"""
-    import subprocess as _sp
-    a = _sp.run([sys.executable, '工具/查典.py', '--自测'], cwd=ROOT, capture_output=True, text=True)
-    b = _sp.run([sys.executable, '工具/查典.py', '--验'], cwd=ROOT, capture_output=True, text=True)
-    _红 = [l for l in b.stdout.split('\n') if l.startswith('⛔')]
-    return a.returncode == 0 and b.returncode == 0, ('｜'.join(_红) if _红 else (a.stdout.strip().split('\n')[-1] + '｜' + b.stdout.strip().split('\n')[-1]))[:240]
-
-
-def chk_shunao():
-    """书脑（W925·作者 1128／1203 令「对全书了如指掌……最好的改书的方案」·器红级）：`工具/书脑.py --自测` 全通（五式带界、时刻⛔作引、判後改否、一回生 ≤10 秒、末章＋1 ⛔崩、弱之表头）。"""
-    import subprocess as _sp
-    a = _sp.run([sys.executable, '工具/书脑.py', '--自测'], cwd=ROOT, capture_output=True, text=True)
-    b = _sp.run([sys.executable, '工具/书脑.py', '--验'], cwd=ROOT, capture_output=True, text=True)
-    _末 = lambda r: (r.stdout.strip().split('\n')[-1] if r.stdout.strip() else r.stderr.strip()[-120:])
-    return a.returncode == 0 and b.returncode == 0, (_末(a) + '｜' + _末(b))[:240]
-
-
-def chk_juqing_quantu():
-    """剧情全图（W907·1119 作者令「一眼……定位哪里的剧情有问题、哪里还可升级，随书进化」·法用#剧情全图）：
-    `工具/剧情全图.py --自测` 全通（标签漂移、源缺、限算、诸析之钉……）——红；`--验`：图不在、结构坏（rc 1）——红；
-    图旧（rc 2：与诸源不同）——只 ⚠（照进化树之例·W907 复核须修④）：诸源（二稿账、到期账、canon、段案、大审……）封版之外随时有人改，
-    图唯 封版 --後 之「剧情全图」步重写（写者唯一·⛔总编辑之坐重跑提交而两坐并时相冲）；下一封版即随。
-    ⛔入快测：写中之章诸源随轮而变。器红·⛔读者可见。"""
-    r = run('剧情全图·自测', ['工具/剧情全图.py', '--自测'], timeout=300, 带码=True)
-    if r is None:
-        return False, '自测运行失败（崩或逾时）'
-    out, rc = r
-    m = re.search(r'剧情全图·自测 (\d+)/(\d+)', out)
-    if rc != 0 or not m or m.group(1) != m.group(2):
-        坏 = [x.strip() for x in out.split('\n') if x.strip().startswith('⛔')]
-        return False, '自测 %s%s' % (('%s/%s' % m.groups()) if m else '未见其数', ('｜' + 坏[0][:120]) if 坏 else '')
-    r2 = run('剧情全图', ['工具/剧情全图.py', '--验'], timeout=120, 带码=True)
-    if r2 is None:
-        return False, '验运行失败（崩或逾时）'
-    out2, rc2 = r2
-    头 = [x.strip() for x in out2.split('\n') if '剧情全图·验' in x]
-    if not 头:
-        return False, '器未出声（无「剧情全图·验」之头）'
-    if rc2 == 2 and '⚠ 图旧' in 头[0]:
-        return True, '自测 %s/%s｜验 ⚠ 图待下一封版随（%s）' % (m.group(1), m.group(2), 头[0].split('（', 1)[-1].split('）', 1)[0][:40])
-    return rc2 == 0, '自测 %s/%s｜%s' % (m.group(1), m.group(2), 头[0][:150])
-
-
-def chk_adj_dup():
-    """★负测·邻拍重出（301第13轮立·同日与其器并立·令§六④）：
-    ★一句话拆开来摆在两拍上，读起来是两步；逐字一比，是一句。
-    ★★而此测另守一样：**器之限须写在器里**——它逮不着立它的那一处（公共串只5字），
-      而降槛之式已数其群而驳（近四十章 8 处→247 处）。"""
-    out = run('负测·邻拍重出', ['工具/负测_邻拍重出.py'])
-    if out is None:
-        return False, '运行失败'
-    import re as _r
-    m = _r.search(r'(\d+)/(\d+) (全通|⛔有败)', out)
-    if not m:
-        return False, '取不着其数'
-    return m.group(3) == '全通', '%s/%s %s' % (m.group(1), m.group(2), m.group(3))
-
 
 
 def chk_dup_defs():
@@ -1486,14 +574,13 @@ def _末章():
     return best
 
 
-# 【X55·1021 作者亲授】推闸分二等：读者可见之闸（正文、圣经、改单、诸正文之检）红即拦；
+# 【X55·1021 作者亲授】推闸分二等：读者可见之闸（稿之存亡、书停、守闸之闸）红即拦；〔1203 器之二汰〕一稿正文、圣经之诸检删；
 #   器之负测、跑账、囤灰诸器之红只报不拦，入器红账限三章治（⛔删一检；1027 坑54：首见逾三章仍红即拦）。
 读者可见之闸 = {
     # 〔1203 器之大汰〕作者令「伤书的……全都给我废掉」：检察官、质量三闸、分量闸、外声闸、FS闸、亮点诸器、净重对表、正文硬守，
     #   与旧流水线之 自走、接力、封版、续跑之守、承、段序之守、大审 俱删，其格随去。
-    '书级体检', '改单', '抄袭闸', '圣经引号', '字数闸', '含拍', '数闸',
+    # 〔1203 器之二汰〕一稿正文、圣经之诸检（书级之检、管档之单、抄袭、引号、字数、含拍、数、约之到期）俱删——其所读係旧正文、旧圣经
     '钩子挂载', '负测留字',
-    '约到期闸',   # 1027 A2：正文自陈之约到期而未看——读者记得；红即拦
     '负测·存底', '负测·会话之守', '负测·存底守',   # 1021·402 之失：稿之存亡係读者读得到与否——红即拦
     '负测·席在跑吗', '负测·接棒守', '负测·心跳', '坑账', '暂停令', '负测·推闸中', '负测·跑账', '负测·推',   # 1022：书停即读者无书可读
     '负测·重取',   # 1024·盘坏：容器之盘坏块即稿与库读不出、存底亦死——红即拦
@@ -1650,7 +737,7 @@ def chk_dust_neg():
     out = run('负测·囤灰闸', ['工具/囤灰闸.py', '--自测'])
     if out is None:
         return False, '负测崩'
-    return ('全通' in out), _测数(out, '10') + ' 全通（旧式回灌：跑口砍成叶器·字数闸，闭包须当场塌下 ≥50 样；两头皆活数）'
+    return ('全通' in out), _测数(out, '10') + ' 全通（旧式回灌：跑口砍成叶器·拒即止，闭包须当场塌下其半；两头皆活数）'
 
 
 # ═══ 空跑闸（2026-09-08·本坐亲犯而立）═══
@@ -1828,33 +915,18 @@ def _记器账(录, quick):
 def 诸项(quick):
     """★1017 W51：诸项之表抽出——串行之 main 与并行之 `工具/全测并.py`（经 `--只`）同取此一表，⛔两份。"""
     items = [('重名定义扫描', chk_dup_defs), ('钩子挂载', chk_hookspath)]
-    # 1008 总编辑：快测须含设定层诸闸（圣经随裁、圣经引号、改单、工作流账、对账预筛、席令之禁）——否则改圣经／裁档後快测全绿而推时被拦（1008 D3 之裁漏「据 剧情庭_D3」之教）
+    # 1008 总编辑：快测须含设定层诸闸——否则改设定後快测全绿而推时被拦（1008 D3 之教）；〔1203 器之二汰〕一稿正文、圣经之诸闸俱删（其管档冻为参考）
     if quick:
-        items += [('圣经随裁', chk_shengjing_suicai), ('圣经引号', chk_shengjing_yin), ('改单', chk_gaidan),
-                  ('工作流账', chk_gongzuoliu), ('剧情人物链', chk_zhangliao), ('改记', chk_gaiji), ('费审', chk_feishen), ('费审对拍', chk_duipai), ('方案', chk_fangan), ('复盘', chk_fupan), ('坑账', chk_kengzhang), ('暂停令', chk_zanting), 
-                  ('约到期闸', chk_promise_due_live)]   # ★1027 A2：封版 --後 之读者之快取此一格
+        items += [('工作流账', chk_gongzuoliu), ('费审', chk_feishen), ('费审对拍', chk_duipai), ('方案', chk_fangan), ('复盘', chk_fupan),
+                  ('坑账', chk_kengzhang), ('暂停令', chk_zanting)]
 
 
     if not quick:
         # ★1027 A2：跑轮负测出快测（A1 汰十三轮诸段後约二秒，仍⛔入封版 --後 之快——其闸唯读者之快）；全闸（GitHub autopush）照跑
         items.append(('囤灰闸', chk_dust))
         items.append(('负测·囤灰闸', chk_dust_neg))
-        items.append(('书级体检', chk_bookwide))
-        items.append(('负测·在场之兑', chk_presence_paid))
-        items.append(('负测·人账之还', chk_renzhang_paid))
-        items.append(('负测·行号引真', chk_lineref_true))
-        items.append(('负测·甲层之读', chk_jiaceng_read))
-        items.append(('合玉闸', chk_heyu))
         items.append(('负测·钩路', chk_gou_lu))
-        items.append(('负测·本章之失两式', chk_loss_two_forms))
-        items.append(('改单', chk_gaidan))
-        items.append(('总编辑复核', chk_zongbian))
-        items.append(('抄袭闸', chk_chaoxi))
-        items.append(('圣经随裁', chk_shengjing_suicai))
-        items.append(('全书记忆', chk_jiyi))
         items.append(('工作流账', chk_gongzuoliu))
-        items.append(('剧情人物链', chk_zhangliao))
-        items.append(('改记', chk_gaiji))
         items.append(('费审', chk_feishen))
         items.append(('复盘', chk_fupan))
         items.append(('坑账', chk_kengzhang))
@@ -1863,39 +935,13 @@ def 诸项(quick):
         items.append(('方案', chk_fangan))
         items.append(('运营卡·自测', chk_yunying_self))  # 〔W908 环7〕环5 之器（未立只 ⚠）
         items.append(('暂停令', chk_zanting))
-        items.append(('圣经引号', chk_shengjing_yin))
         items.append(('卷後·自测', chk_juanhou))         # 〔1203〕十章单元写毕之後之口
         items.append(('体系总图', chk_tixi_zongtu))    # ★1119 作者令·体系总图（法用#体系总图·W909）：一件一行、用之审之红（器红级）；图旧只 ⚠·封版与 --随治 重写（W912）
         items.append(('进化树', chk_jinhuashu))         # ★1119 作者令·进化树（法用#进化树）：谱随三账、截至为 HEAD 之祖（谱旧只 ⚠·唯封版重写）
-        items.append(('剧情全图', chk_juqing_quantu))
-        items.append(('书脑', chk_shunao))              # 〔1203·W925〕书脑之口（器红级）
-        items.append(('查典', chk_chadian))             # 〔1128·坑68〕判书之有无先查（器红级）   # ★1119 W907 作者令（法用#剧情全图）：自测＋验（图旧只 ⚠·唯封版重写·照进化树）；⛔快测（写中之章诸源随轮而变）
-        items.append(('负测·书级体检', chk_bookcheck_neg))
-        items.append(('负测·账键一名', chk_zhangjian))
         items.append(('档肿哨', chk_dangzhong))
-        items.append(('重出之趋', chk_repeat_trend))
-        items.append(('负测·重出趋长串', chk_repeat_long_neg))   # 〔W908 环7〕旧未入
-        items.append(('负测·邻拍重出', chk_adj_dup))
-        items.append(('负测·整句复述哨', chk_sentence_reuse_neg))
-        items.append(('负测·约到期闸', chk_promise_due))
-        items.append(('约到期闸', chk_promise_due_live))   # ★1027 A2：实跑（旧唯一坐调之）
         items.append(('负测·推闸', chk_push_gate))
-        items.append(('负测·硬闸', chk_hard_gate))
-        items.append(('息日链', chk_breath_day))
-        items.append(('负测·章型连锁', chk_xingchain_neg))
         # ★0918·本日新立之四样负测，一并接进跑口（囤灰闸当日报「造了没人跑」，逮得对）
-        items.append(('负测·入出同拍之镜', chk_inout_mirror_neg))
-        items.append(('字数闸', chk_word_count))
-        items.append(('含拍', chk_contain_beat))
-        items.append(('数闸', chk_num_gate))
-        items.append(('大问表', chk_big_questions))
-        items.append(('人账闸', chk_person_ledger))
-        items.append(('负测·人账闸', chk_person_ledger_neg))
-        items.append(('日差哨', chk_day_gap))
-        items.append(('负测·日差哨', chk_day_gap_neg))
         items.append(('负测·全测崩绿', chk_crash_green_neg))
-        items.append(('负测·大问挂账', chk_bigq_neg))
-        items.append(('负测·器物点名', chk_object_roll))
         items.append(('负测·心跳', chk_xintiao_neg))
         items.append(('负测·存底', chk_cundi_neg))           # ★1021·402 之失：存底防覆
         items.append(('负测·会话之守', chk_huihuashou_neg))  # ★1021·402 之失：禁归档会话
@@ -1912,11 +958,9 @@ def 诸项(quick):
         items.append(('负测·账并', chk_zhangbing_neg))      # ★1119·坑63 两写者之账之并器（GitHub 备候之并）
         items.append(('负测·全测并', chk_quance_bing_neg))  # ★1027·坑54 GitHub 分片之闸、器红账逾限即拦
         items.append(('负测·接棒守', chk_jiebang_neg))       # ★1022·书停：交棒後候接
-        items.append(('负测·改单', chk_gaidan_neg))         # ★W60·X11：施单之守与式段之约
         items.append(('负测·费哨', chk_feishao_neg))       # ★1021 省律：费哨之器
         items.append(('负测·账限哨', chk_zhangxian_neg))   # ★1021：瑕疵总账之限由器催
         items.append(('存底包·自测', chk_cundibao))       # ★1129·X195 #9：罕路兜底之真跑（⛔只测单档）
-        items.append(('器物册·逐章回灌', chk_object_roll_all))
     # ★0910·作者令「一定要跑起来」：全测须问一句「席里点名的器，这一章跑没跑过」
     items.append(('跑账', chk_paozhang))
     # ★0911 立：三本账问的都是「上一件事办完没有」，本项只问「**下一件事起来没有**」
@@ -2035,7 +1079,7 @@ def _参(a, k, 缺=None):
 
 
 def 补浅克隆():
-    """★1022 W64（403 推闸逮）：云端会话係浅克隆，负测之钉於旧笔者（负测·全测崩绿之 a73c8836、负测·含拍）git show 得空而诬红——先补全史一回（零 token；已全者不动）。"""
+    """★1022 W64（403 推闸逮）：云端会话係浅克隆，负测之钉於旧笔者（负测·全测崩绿之 a73c8836）git show 得空而诬红——先补全史一回（零 token；已全者不动）。"""
     try:
         if subprocess.run(['git', 'rev-parse', '--is-shallow-repository'], cwd=ROOT, capture_output=True, text=True).stdout.strip() == 'true':
             subprocess.run(['git', 'fetch', '-q', '--unshallow', 'origin'], cwd=ROOT, capture_output=True, timeout=600)

@@ -155,8 +155,8 @@ def 判(下, 文):
 
 def 末章(root=ROOT):
     try:
-        import 硬闸   # 〔1203 器之大汰〕自走 已删
-        return 硬闸.末章()
+        import _章   # 〔1203 器之大汰〕自走 已删；〔器之二汰〕章号归库 工具/_章.py
+        return _章.末章()
     except Exception:
         return 0
 
