@@ -642,6 +642,22 @@ def 断(印=True):
         L.append('  【判】候。第%d章已封（云端有「章-%d」）而本树无之——⛔起（防重写已封之章）。' % (下, 下))
         L.append('  → `git fetch origin claude/the-novel-review-4dtuit && git merge --ff-only FETCH_HEAD`，或候 `python3 工具/接棒守.py --候主 %d`，再跑本器' % 下)
         return '候', L
+    try:   # 〔1203·X221〕全书止於终章（接棒守.终章）——终章已封即⛔起 N+1：照总交接一之下一步
+        import 接棒守 as _接
+        _终 = _接.终章
+    except Exception:
+        _终 = None
+    if _终 and 末 >= _终:
+        L.append('  【判】成。全书初稿成（止於第%d章·W187 终局三关·设定/总交接.md 一）——⛔起第%d章、⛔立其段与剧情庭。' % (_终, 下))
+        _册 = os.path.exists(os.path.join(ROOT, '设定', '大审_至第%d章.md' % _终))
+        L.append('  ── 下一条（总编辑之坐办·⛔派写书会话）──')
+        if _册:
+            L.append('  末段大审已录（设定/大审_至第%d章.md）→ W931 纸证清零 → W930 後续之总法' % _终)
+            L.append('  python3 工具/工作流账.py')
+        else:
+            L.append('  python3 工具/大审.py --包 %d %d' % (_终 - 9, _终))
+            L.append("  Workflow({scriptPath:'工具/席/大审.js', args:{起:%d, 止:%d, 孤钩:[]}})" % (_终 - 9, _终))
+        return '成', L
     L.append('  【判】起。第%d章已封版且十一轮过——当起第%d章。' % (末, 下))
     if 下 >= 411:   # ★1027 法用之守：开章即印本章须用之法与其证（≤10 行·零网）；封版 --前 印其红、--後 拦
         try:
@@ -896,8 +912,8 @@ def 自测():
                any("Workflow" in x and "args:{章:9001, 重:'中', 魂路:['物证', '换账', '翻个儿'], 带:'2,900—3,300'}" in x for x in _薄)
                and not any('Workflow' in x for x in _无带) and any('先补段案之字数' in x for x in _无带)
                and any("Workflow" in x and '带:' not in x for x in _旧章)))
-    R.append(('①判得出一个字（候／跑／补／救／欠／起／庭／停）',
-               判 in ('候', '跑', '补', '救', '欠', '起', '庭', '停')))
+    R.append(('①判得出一个字（候／跑／补／救／欠／起／庭／停／成〔X221 终章已封〕）',
+               判 in ('候', '跑', '补', '救', '欠', '起', '庭', '停', '成')))
     R.append(('②末一行是一条可照抄之命令', any(
         x.strip().startswith(('python3', 'Workflow')) for x in L)))
     R.append(('③末章取自正文档名，非版本目录（版本底下有第999章之试样）',
