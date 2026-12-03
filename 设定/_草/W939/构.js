@@ -24,7 +24,7 @@ const 构S = {type:'object', properties:{
     required:['name','chapters','promise','payoff','new_mystery','reader_knows']}},
   clock:{type:'string', description:'主角之生死之钟（或主驱动力）在全书各段之刻度'},
   first30:{type:'string', description:'第1—30章逐章一行（事、钩）'},
-  reuse:{type:'string', description:'现书可取之场面与句（章:行）——⛔整段章号；正文一律依新纲重写'},
+  reuse:{type:'string', description:'现书可取之场面（只书场面之述，⛔书章行——你看不到正文；逐卷方案另以脚本定位）'},
   reveal_ladder:{type:'array', items:{type:'object', properties:{term:{type:'string'}, first_on_page:{type:'integer', description:'首次上页之章'}, payoff_ch:{type:'integer', description:'兑现（读者明白其真）之章'}, how:{type:'string', description:'借何场面、谁之口上页'}}, required:['term','first_on_page','payoff_ch','how']}, description:'须覆盖 鼎、不死药、长生、秦始皇、玄微、赵阙、骊山、九鼎之罪 八项，及「地窖古尸是谁」「赵阙为何活两千年」'},
   antagonist_arc:{type:'string', description:'赵阙何章以名与面现身、与主角当面几场（逐场之章与所争）、骊山终局之对决逐拍、他之长生之欲如何在页上说清'},
   rewrite_plan:{type:'string', description:'重写之序（先前三十、前百）与全书之费时之估'},
@@ -42,10 +42,15 @@ ${料}
 设计一份全新之全书剧情架构（不受现书 510 章之章段所缚；终局之事实与主题照现行之核，或书明其改与由）。交前以满分之尺自审，任一项不满即重写：①第1章即给读者全书最大之许诺；②每卷有兑现、⛔吊没胃口；③因果闭环、动机实；④⛔一段水；⑤人物令人共鸣、记得住；⑥终局必然而动人。只交结构化之答。`,
   {label: `构·${名}·${['二', '四', '五'].includes(名) ? 'F' : 'O'}`, phase: '构', schema: 构S, model: ['二', '四', '五'].includes(名) ? 'fable' : 'opus', effort: 'xhigh'})))   // 1203：三席 Fable（揭示、双线、自由）、二席 Opus（紧凑、人物）——盲读即兼比二模之设计
 const [构, 原] = await Promise.all([构P, 原P])
-const 有 = 构.map((x, i) => x && {席: 纲[i][0], ...x}).filter(Boolean)
+const 有 = 构.map((x, i) => x && {席: 纲[i][0], 模: ['二', '四', '五'].includes(纲[i][0]) ? 'fable' : 'opus', ...x}).filter(Boolean)
 if (有.length < 3) { log('构席有效 <3，止'); return {构, 原, 攻: null, 读: null} }
 if (args && args.段 === '构') return {构: 有, 原, 攻: null, 读: null}
-const 本 = [...有, ...(原 ? [{席: '原', outline: 原.outline}] : [])]
+const 原卷 = [['柏冢／关中', 1, 41], ['楼兰／罗布泊', 42, 60], ['青溪／黔东南', 61, 272], ['巴蜀水下', 273, 330], ['贺兰', 331, 395], ['公输维护节点', 396, 425], ['东海潮汐', 426, 450], ['都市地下', 451, 480], ['骊山终卷', 481, 510]]
+const 章注 = x => x.席 === '原'
+  ? '【篇幅：全书 510 章·约 406 万字；各卷：' + 原卷.map(([n, a, b]) => `${n} 第${a}—${b}章（${b - a + 1}章）`).join('；') + '】\n'
+  : '【篇幅：' + (x.length || '') + '；各卷：' + (x.volumes || []).map(v => `${v.name} 第${(v.chapters || [])[0]}—${(v.chapters || [])[1]}章（${(v.chapters || [])[1] - (v.chapters || [])[0] + 1}章）`).join('；') + '】\n'
+const 截 = s => (s || '').length > 6500 ? s.slice(0, 6500) + '……（逾 6500 字截）' : (s || '')
+const 本 = [...有, ...(原 ? [{席: '原', outline: 原.outline}] : [])].map(x => ({...x, 读文: 章注(x) + 截(x.outline)}))
 phase('攻与读')
 const 号 = ['本一', '本二', '本三', '本四', '本五', '本六'].slice(0, 本.length)
 const 读S = {type:'object', properties:{
@@ -53,15 +58,16 @@ const 读S = {type:'object', properties:{
   drop_at:{type:'string', description:'其余各部你会在哪一卷、哪一处放下'},
   why:{type:'string', description:'第一名凭哪几处胜你'}}, required:['rank','drop_at','why']}
 const 型 = [['老读者', '读了十多年盗墓与民俗悬疑网文的老读者，挑剔、没耐心'], ['追更者', '每天在手机上追更网文的读者，图爽、图钩子'], ['文学读者', '常读严肃文学的读者，看重人物与情感'], ['不读此类', '平时几乎不读悬疑盗墓类小说的大众读者'], ['最挑者', '眼光最挑、弃书最快的读者'], ['泛悬疑', '爱读各种悬疑推理小说的读者']]
-const 读 = parallel(Array.from({length: 24}, (_, k) => () => {
-  const 序 = k < 12 ? 本 : [...本].reverse()
+const 读数 = (args && args.读) || 12
+const 读 = parallel(Array.from({length: 读数}, (_, k) => () => {
+  const 序 = k % 2 ? [...本].reverse() : 本
   const 转 = 序.map((_, i) => 序[(i + k) % 序.length])
-  const 模 = 'opus', 型k = (k + Math.floor(k / 6)) % 6, label = `读·${k + 1}·${模}·${型[型k][0]}`
+  const 模 = 'opus', 型k = Math.floor(k / 2) % 6, label = `读·${k + 1}·${模}·${型[型k][0]}`
   return agent(`下面是${本.length}部长篇悬疑小说之全书剧情大纲（去名·${号.join('、')}）。其中几部是同一故事之不同写法，请各当作独立之书而判。
 
-${转.map((x, i) => `〈${号[i]}〉\n${x.outline}`).join('\n\n')}
+${转.map((x, i) => `〈${号[i]}〉\n${x.读文}`).join('\n\n')}
 
-——以上为全文。你是一位读者：${型[型k][1]}。假如这几部都已写成，你只会一口气追到底的是哪一部？
+——以上为全文（每本首行之篇幅即你要读的长度）。你是一位读者：${型[型k][1]}。假如这几部都已写成，你只会一口气追到底的是哪一部？
 规矩：⛔调用任何工具——只读上文，读毕直接交结构化之答。rank：从最会追到底到最不会（⛔重复）；drop_at：其余各部你会在哪一卷放下；why：第一名凭哪几处胜你。`,
     {label, phase: '攻与读', schema: 读S, model: 模}).then(r => r && ({...r, 序: r.rank.map(h => 转[号.indexOf(h)].席), _label: label}))
 }))
@@ -73,8 +79,8 @@ const 攻 = parallel([
   ['弃书', '逐席查读者会在何处放下：吊没胃口之段、水段、兑现太迟、断层卡档、人物不立'],
 ].map(([名, 文]) => () => agent(`你是《镇冢秘术》全书剧情之攻者·${名}。${愿}
 五席之全书架构：
-${JSON.stringify(有.map(x => ({席: x.席, title: x.title, length: x.length, volumes: x.volumes, clock: x.clock, first30: x.first30, reveal_ladder: x.reveal_ladder, antagonist_arc: x.antagonist_arc, why_best: x.why_best})), null, 1)}
+${JSON.stringify(有.map(x => ({席: x.席, title: x.title, length: x.length, volumes: x.volumes, clock: x.clock, first30: x.first30, reveal_ladder: x.reveal_ladder, antagonist_arc: x.antagonist_arc, why_best: x.why_best, outline: x.outline})), null, 1)}
 ${料}
-${文}；给每席 0—100 之分。只交结构化之答。`, {label: `攻·${名}`, phase: '攻与读', schema: 攻S})))
+${文}；并核各席 outline 与其 volumes／reveal_ladder 是否相合；料只许 grep（⛔通读）。给每席 0—100 之分。只交结构化之答。`, {label: `攻·${名}`, phase: '攻与读', schema: 攻S, model: 'opus'})))
 const [读果, 攻果] = await Promise.all([读, 攻])
 return {构: 有, 原, 读: 读果, 攻: 攻果}
