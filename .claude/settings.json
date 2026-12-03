@@ -148,6 +148,17 @@
           }
         ]
       }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|Bash|MultiEdit|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cd \"${CLAUDE_PROJECT_DIR:-/home/user/the-novel}\" && python3 工具/正文硬守.py"
+          }
+        ]
+      }
     ]
   },
   "_说明_链": "1013 立（坑⑰复踩之守）：PreToolUse 钩，主环之 Bash 命令有「python3 工具/X.py … | … && 下一步」而无 pipefail 者拦——管道之後之 && 判的是 tail 之码，工具败了下一步照跑。1027 扩（执行之核·线B）：等推以 pgrep／ps|grep 猜进程（坑⑤）、--no-verify／ZM_SKIP_HOOK=／-c core.hooksPath= 之绕钩（总章§五；refspec 俱 备份/* 者放）、Bash 之 git push 靶主枝（写者唯一；推.py --直 在 python 内，不经此钩）俱拦。见 工具/链之检.py 之头注。",
