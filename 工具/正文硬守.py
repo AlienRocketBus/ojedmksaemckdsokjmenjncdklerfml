@@ -11,6 +11,12 @@
   python3 工具/正文硬守.py          # 钩用：查 git 工作区里正文/ 之改动章（已改、未跟踪），非零 rc 2
   python3 工具/正文硬守.py --自测
 """
+import os as _o, sys as _s
+_s.path.insert(0, _o.path.dirname(_o.path.abspath(__file__)))
+try:
+    import _账  # 跑账·自记（工具/跑账.py）
+except Exception:
+    pass
 import os, sys, re, subprocess
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
