@@ -24,10 +24,14 @@ import tempfile
 import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-TB = ('Traceback (most recent call last):\n  File "工具/大问表.py", line 1, in <module>\n'
+TB = ('Traceback (most recent call last):\n  File "工具/某器.py", line 1, in <module>\n'
       "    import nothing_here\nModuleNotFoundError: No module named 'nothing_here'\n")
 HOOKS = ('chk_big_questions', 'chk_person_ledger', 'chk_object_roll_all')   # 〔1203 器之大汰〕chk_grand_audit、chk_outside_voice 随大审、外声闸删
 K = len(HOOKS)
+# 〔1203 器之二汰〕HOOKS 三项之器（一稿正文之闸）俱删：其名唯作①之旧式回灌（取 a73c8836 之旧全测·史）；
+#   ③⑨之新式改验今全测仍在、以 run() 跑器而认其自印之头之诸项（⛔因其器删而失守）
+NEW_HOOKS = ('chk_push_gate', 'chk_gou_lu', 'chk_dangzhong')
+NK = len(NEW_HOOKS)
 
 
 def _load():
@@ -74,9 +78,9 @@ def run():
 
     # ③新式·run 返 None 时诸项须俱红
     q.run = lambda *a, **k: None
-    new_red = sum(1 for h in HOOKS if not getattr(q, h)()[0])
+    new_red = sum(1 for h in NEW_HOOKS if not getattr(q, h)()[0])
     q.run = real_run
-    R.append(('③新式·run 返 None，诸项红 %d/%d（须满）' % (new_red, K), new_red == K))
+    R.append(('③新式·run 返 None，诸项红 %d/%d（须满）' % (new_red, NK), new_red == NK))
 
     # ④超时·先 SIGINT，子进程之 finally 得跑（旧式 SIGKILL 下 finally 不跑，档留 MUTATED）
     fd, tmp = tempfile.mkstemp(prefix='zm_crash_', suffix='.txt')
@@ -126,9 +130,9 @@ def run():
 
     # ⑨印错之路（八路·陪跑闸审「治了一半」所指）：器不崩而印错（无其自印之头），诸项须俱红——旧式（只索⛔或某数）俱绿
     q.run = lambda *a, **k: '（某器改了标签）一切都好\n'
-    bogus_red = sum(1 for h in HOOKS if not getattr(q, h)()[0])
+    bogus_red = sum(1 for h in NEW_HOOKS if not getattr(q, h)()[0])
     q.run = real_run
-    R.append(('⑨印错之路·无自印之头之印灌诸项，红 %d/%d（须满）' % (bogus_red, K), bogus_red == K))
+    R.append(('⑨印错之路·无自印之头之印灌诸项，红 %d/%d（须满）' % (bogus_red, NK), bogus_red == NK))
 
     # ⑩⑪⑫（吞红之路·_六检之败）1203 随开轮六检删
 

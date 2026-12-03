@@ -93,8 +93,8 @@ def 完本了吗():
     """全书初稿已成否（1203 器之大汰：自走 已删——取 接棒守.终章 与 正文之末章 之比，同 接棒守.哨判 之尺）。"""
     try:
         sys.path.insert(0, os.path.join(ROOT, '工具'))
-        import 硬闸, 接棒守
-        末 = 硬闸.末章()
+        import _章, 接棒守
+        末 = _章.末章()
         return 末 >= 接棒守.终章, '正文末章 %d／终章 %d' % (末, 接棒守.终章)
     except Exception:
         return False, ''

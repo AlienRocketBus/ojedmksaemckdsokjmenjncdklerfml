@@ -189,12 +189,12 @@ def 卡令(n, 案, 今=time.time):
 #   巡()：GitHub 章推之環每五分跑之（`--云巡`），止即零 token；非止方唤总编辑之坐（哨 PR 一言）——唯其有 create_session（定时所唤之新会话⛔能派·1116 演练二回）。
 #   总编辑醒（哨 PR 之言、或兜底之巡每三十分）跑 `--巡`（沙盒：并验巡印之鲜、常对拍、落巡应）：印「止」即答「止」一字而止（次行「⚠ 本坐上下文」者并转其行告作者·⑧）。
 #   旧三条每时之令（:07 :27 :47·每二十分唤总编辑一回、日七十二唤）1117 汰：日常之巡零 token。
-解停之令 = "python3 -c \"import sys;sys.path.insert(0,'工具');import 心跳,硬闸;print(心跳.解停(硬闸.末章()+1))\""
+解停之令 = "python3 -c \"import sys;sys.path.insert(0,'工具');import 心跳,_章;print(心跳.解停(_章.末章()+1))\""
 
 
 def 巡判(d, 今, 限, 停在=True, 末=None, 已封=None):
     """⛔纯判（停书之巡）：云端心跳 d → (形, 号, 由)。形：'止' 有人在写／交棒中／暂停｜'派' 停写→【重派】第 号 章｜'解' 停锁残留而令已解。
-    读不出 → 作停写（fail→派，与 哨判 同）；号取心跳之章（或毕），皆无则 末（硬闸.末章()+1）。"""
+    读不出 → 作停写（fail→派，与 哨判 同）；号取心跳之章（或毕），皆无则 末（_章.末章()+1）。"""
     if isinstance(d, dict) and d.get('章') == '暂停':
         if 停在:
             return '止', None, '暂停令在（停锁）'
@@ -414,8 +414,8 @@ def 巡(查印=False):
     末 = None
     if not (在 and isinstance(d, dict)) or (d.get('章') is None and d.get('毕') is None):
         try:
-            import 硬闸
-            末 = 硬闸.末章() + 1
+            import _章
+            末 = _章.末章() + 1
         except Exception:
             末 = None
     形, 号, 由 = 巡判(d if 在 else None, int(time.time()), 心跳.限, 停在=停在, 末=末, 已封=_已封())
@@ -450,7 +450,7 @@ def 巡(查印=False):
         print('  ②再 `python3 工具/接棒守.py --派令 <末章+1>`，以其参 create_session 一回')
         return 3
     if 号 is None:
-        print('  ⛔章号读不出——取正文末章之次（硬闸.末章()+1），再 `python3 工具/接棒守.py --派令 N --重`、以其参 create_session')
+        print('  ⛔章号读不出——取正文末章之次（_章.末章()+1），再 `python3 工具/接棒守.py --派令 N --重`、以其参 create_session')
         return 2
     坐 = str(d.get('坐') or '') if isinstance(d, dict) else ''
     if isinstance(d, dict) and d.get('章') is not None and 坐 and 坐 not in ('暂停令', '未名'):
@@ -784,7 +784,7 @@ def 巡印判之义(d, 今, 章=None):
 
 def 末封之章(d):
     """〔W910〕末封之章：写第 N 章（心跳之章 N）→ N−1；交棒中（毕＝所交之章·收 N+1，见 席在跑吗:302、心跳.解停 末章+1）→ 毕−1；
-    暂停、读不出 → 硬闸.末章()（正文之末）。"""
+    暂停、读不出 → _章.末章()（正文之末·库 工具/_章.py，1203 器之二汰立）。"""
     if isinstance(d, dict):
         章 = d.get('章')
         if isinstance(章, int) and not isinstance(章, bool):
@@ -794,8 +794,8 @@ def 末封之章(d):
                 return int(d['毕']) - 1
             except (TypeError, ValueError):
                 pass
-    import 硬闸
-    return 硬闸.末章()
+    import _章
+    return _章.末章()
 
 
 def 章推之时(n, 根=None):
@@ -2119,10 +2119,10 @@ def 存底包之语(n):
 
 
 def _已封():
-    """〔X221〕正文已有之末章（硬闸.末章()）；读不得即 None（⛔因之误判全书成）。"""
+    """〔X221〕正文已有之末章（_章.末章()）；读不得即 None（⛔因之误判全书成）。"""
     try:
-        import 硬闸
-        return 硬闸.末章()
+        import _章
+        return _章.末章()
     except Exception:
         return None
 
@@ -2132,7 +2132,7 @@ def _已封():
 
 def 哨判(d, 今, 限, 已封=None):
     """⛔纯判（定时之保用）：云端心跳 d（dict 或 None）→ (rc, 由)。rc=0 有人在写或交棒中｜2 停写。
-    已封：正文已有之末章（硬闸.末章()）——≥终章 而锁空（章 None）即「全书初稿成」rc=0（X221）。"""
+    已封：正文已有之末章（_章.末章()）——≥终章 而锁空（章 None）即「全书初稿成」rc=0（X221）。"""
     if not isinstance(d, dict):
         return 2, '⛔停写：心跳读不出或不在'
     if d.get('章') is None and 已封 is not None and 已封 >= 终章:
@@ -2155,8 +2155,8 @@ def 哨():
     import 心跳
     在, d = 心跳._远()
     try:
-        import 硬闸
-        _封 = 硬闸.末章()
+        import _章
+        _封 = _章.末章()
     except Exception:
         _封 = None
     rc, 由 = 哨判(d if 在 else None, int(time.time()), 心跳.限, 已封=_封)
@@ -2165,8 +2165,8 @@ def 哨():
         N = (d or {}).get('章') or (d or {}).get('毕') if (在 and isinstance(d, dict)) else None
         if not N:
             try:
-                import 硬闸
-                N = 硬闸.末章() + 1
+                import _章
+                N = _章.末章() + 1
             except Exception:
                 N = '?'
         print('  下一章 N=%s' % N)
@@ -2443,7 +2443,7 @@ def 自测():
     诸报 = {'章-404': dict(红报), '治-bbbbbbbbbbbb': None}
     飞 = lambda 标: [('治-bbbbbbbbbbbb', 'b' * 40)] if 标 == 'a' * 40 else []
     候中 = 章之坏报(404, 读=lambda 枝: 诸报.get(枝), 标='a' * 40, 飞=飞)
-    诸报['治-bbbbbbbbbbbb'] = dict(红报, ref='治-bbbbbbbbbbbb', sha='b' * 40, 红=['✗ 改单  治推又红'])
+    诸报['治-bbbbbbbbbbbb'] = dict(红报, ref='治-bbbbbbbbbbbb', sha='b' * 40, 红=['✗ 负测·存底  治推又红'])
     治红 = 章之坏报(404, 读=lambda 枝: 诸报.get(枝), 标='a' * 40, 飞=飞)
     T('⑤之七 章红而含此章之治枝在飞：未毕 → 候（⛔以章之旧红早返）；治报红 → 返治之红', 候中 == [] and any('治推又红' in x for x in 治红)
       and not any('一章一日' in x for x in 治红))
@@ -2583,18 +2583,18 @@ def 自测():
       and 巡印判({'时': _今 - 3600}, _今, 章=lambda: 1 / 0) == ''
       and '停摆' in 巡印判(None, _今, 章=(476, _t章)) and '读不出' in 巡印判(None, _今, 章=(476, _t章))
       and '停摆' in 巡印判({'时': 'x'}, _今, 章=lambda: (476, _t章)) and 巡印判(None, _今, 章=(476, 0)) == '')
-    import 硬闸 as _走
+    import _章 as _走
     _旧心, _旧推 = globals()['_巡之心'], globals()['章推之时']
     _推取 = []
     try:      # 行为之钉（复核：旧以子串「_巡之心」钉之，函之文档即满之·删码行仍绿）——心缺取 _巡之心、心明取心、巡印鲜⛔取章推之时
-        globals()['_巡之心'] = {'章': 9001, '时': _今 - 60, '坐': 'B'}       # 章号取远於正文之末者（心缺而退 硬闸.末章() 即异）
+        globals()['_巡之心'] = {'章': 9001, '时': _今 - 60, '坐': 'B'}       # 章号取远於正文之末者（心缺而退 _章.末章() 即异）
         globals()['章推之时'] = lambda n, 根=None: (_推取.append(n), _今 - 3 * 60)[1]
         _由心 = 巡印之由(_今, d={'时': _今 - 3600})
         _由明 = 巡印之由(_今, d={'时': _今 - 3600}, 心={'章': 470, '时': _今 - 60})
         _由鲜 = 巡印之由(_今, d={'时': _今 - 60})
     finally:
         globals()['_巡之心'], globals()['章推之时'] = _旧心, _旧推
-    T('⑪之二b 末封之章：写第 N 章→N−1；交棒中（毕＝所交之章：收 N+1）→毕−1；暂停、读不出→硬闸.末章()；巡印之由惰取章推之时（鲜⛔取）、心缺取 _巡之心（9001→章推之时(9000)）、心明取心（470→469）%s' % _推取,
+    T('⑪之二b 末封之章：写第 N 章→N−1；交棒中（毕＝所交之章：收 N+1）→毕−1；暂停、读不出→_章.末章()；巡印之由惰取章推之时（鲜⛔取）、心缺取 _巡之心（9001→章推之时(9000)）、心明取心（470→469）%s' % _推取,
       末封之章({'章': 477, '时': 1}) == 476 and 末封之章({'章': None, '毕': 478, '时': 1}) == 477
       and 末封之章({'章': '暂停'}) == _走.末章() and 末封之章(None) == _走.末章() and 末封之章({'章': True}) == _走.末章()
       and _推取 == [9000, 469] and _由心 == _由明 == _由鲜 == ''

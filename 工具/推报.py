@@ -1437,7 +1437,7 @@ def 跑流(诸文, 档, 事, 裸, 目, 基env, 省败=False):
 
 _桩全测 = r'''#!/usr/bin/env python3
 # 桩之全测（推报·自测）：载真 全测（_真全测.py）而以桩格代其诸项——--片数、--片、--并果 之真码照跑。
-#   ZM_STUB：绿｜红（字数闸·读者可见）｜器红（桩器乙）；ZM_STUB_CNT 记每格之跑；ZM_STUB_MOVE=<他之克隆>：首格之中把他之主枝推上（一回）；
+#   ZM_STUB：绿｜红（负测·存底·读者可见）｜器红（桩器乙）；ZM_STUB_CNT 记每格之跑；ZM_STUB_MOVE=<他之克隆>：首格之中把他之主枝推上（一回）；
 #   ZM_STUB_CRASH=k：第 k 片未跑即崩（⛔落果）。ZM_STUB_LAN=k：第 k 片於省取之仓（promisor）懒取一回而败（形同 git 之 promisor fetch），
 #   其片诸格随之红（降级全取而重跑即绿——法用#闸取仓之速）。
 import os, sys, importlib.util, subprocess
@@ -1447,8 +1447,8 @@ sp = importlib.util.spec_from_file_location('全测', os.path.join(H, '_真全�
 m = importlib.util.module_from_spec(sp)
 sys.modules['全测'] = m
 sp.loader.exec_module(m)
-红 = {'红': {'字数闸', '桩器乙'}, '器红': {'桩器乙'}}.get(os.environ.get('ZM_STUB', '绿'), set())
-名们 = ['字数闸', '全书检'] + ['桩器' + x for x in '甲乙丙丁戊'] + ['桩格%02d' % i for i in range(40)]
+红 = {'红': {'负测·存底', '桩器乙'}, '器红': {'桩器乙'}}.get(os.environ.get('ZM_STUB', '绿'), set())
+名们 = ['负测·存底', '全书检'] + ['桩器' + x for x in '甲乙丙丁戊'] + ['桩格%02d' % i for i in range(40)]
 
 
 def 格(名):
@@ -1827,7 +1827,7 @@ def 自测():
       all('推报.坏(' in s and '推报.坏果' not in s for s in 源们.values()))
     # W908 环4：冲突之档入报（gate 之 output chong·JSON 之列）；演之「期」；摘（summary）；注（::error 注实因）；片注（片之红分等）
     d冲 = 成报('章-473', 'f' * 40, '败', '⛔备候不成（因 merge）——未入片闸；看 run_url\n', 因='merge', 冲突=_冲突之参('["设定/费账.json","设定/方法账.md"]'))
-    e期 = 成演报('试', 'x', 'a' * 40, '红', '  ✗ 字数闸  坏\n', 期='红')
+    e期 = 成演报('试', 'x', 'a' * 40, '红', '  ✗ 负测·存底  坏\n', 期='红')
     摘文, 注文 = 摘([dict(d冲, 类='推'), dict(e期, 类='演'), dict(成报('治-a', 'b' * 40, '成', 印), 类='推')]), 注([dict(d冲, 类='推'), dict(e期, 类='演')])
     T('①之八〔W908 环4〕冲突之档入报（JSON 之列／「|」分俱解；⛔改红行）；演之期（缺即过）；摘书果因期、冲突之档、红行；注：坏报 ::error 首注实因（冲突之档）、果＝期之演⛔注',
       d冲.get('冲突') == ['设定/费账.json', '设定/方法账.md'] and _冲突之参('a.txt|b.txt') == ['a.txt', 'b.txt'] and _冲突之参('') == []
@@ -1839,13 +1839,13 @@ def 自测():
             f = os.path.join(t, 'shard%d.json' % len(os.listdir(t)))
             json.dump({'果': 果, '留字': list(留), '毕': 毕}, open(f, 'w', encoding='utf-8'), ensure_ascii=False)
             return f
-        器只 = 片注(_片([['字数闸', True, 'ok', 1], ['跑账', False, '坏一处\n次行', 1]]), 1, '1/3')
-        读之 = 片注(_片([['字数闸', False, '缺字', 1], ['跑账', False, '坏', 1]]), 1, '2/3')
+        器只 = 片注(_片([['负测·存底', True, 'ok', 1], ['跑账', False, '坏一处\n次行', 1]]), 1, '1/3')
+        读之 = 片注(_片([['负测·存底', False, '缺字', 1], ['跑账', False, '坏', 1]]), 1, '2/3')
         留之 = 片注(_片([['跑账', False, '坏', 1]], 留=['设定/x.md']), 1, '3/3')
         未毕 = 片注(_片([['跑账', False, '坏', 1]], 毕=False), 1, '3/3')
         无档 = 片注(os.path.join(t, '无.json'), 1, '1/3')
     T('①之九〔W908 环4〕片注：只器之红 → ::warning 而 rc 0；读者可见之红、留字、未毕、片之果不在 → ::error 而 rc 照旧；rc 0 ⛔注（判归并判）',
-      器只 == (['::warning title=片 1/3·器红（只报·判归并判）::跑账：坏一处'], 0) and 读之[1] == 1 and 读之[0][0] == '::error title=片 2/3·读者可见之红::字数闸：缺字'
+      器只 == (['::warning title=片 1/3·器红（只报·判归并判）::跑账：坏一处'], 0) and 读之[1] == 1 and 读之[0][0] == '::error title=片 2/3·读者可见之红::负测·存底：缺字'
       and any(x.startswith('::warning') and '跑账' in x for x in 读之[0]) and 留之[1] == 1 and any('留字' in x for x in 留之[0])
       and 未毕[1] == 1 and 无档[1] == 1 and 片注('/无', 0) == ([], 0))
     # W908 环4·复核：期红而器红（因非空：备候败、片崩、逾时、未判）⛔作意中之红；坑53：分等、钉律、报之读（本跑、史）唯一处
@@ -2054,7 +2054,7 @@ def 自测():
       == [(演径('试一'), '演', '过')])
     e = 演['红']
     T('④之三 读者可见之红 → 主枝不动、治枝留、报「红」带 ✗ 之行与全测总红之行%s' % 示(e), 恰一(e) and not e['T在主'] and e['R'] in e['枝们']
-      and 报合(e, '红') and any('✗' in x and '字数闸' in x for x in e['报']['红']) and any(x.startswith('⛔全测未过：') for x in e['报']['红']))
+      and 报合(e, '红') and any('✗' in x and '负测·存底' in x for x in e['报']['红']) and any(x.startswith('⛔全测未过：') for x in e['报']['红']))
     e = 演['逾']
     T('④之四 器红逾限（云端器红账首见 410、今 420）→ 红、报带「⛔推闸·器红逾限」、主枝不动%s' % 示(e), 报合(e, '红') and not e['T在主']
       and e['报'].get('逾') == ['桩器乙'] and any(x.startswith('⛔推闸·器红逾限') for x in e['报']['红']))
@@ -2104,7 +2104,7 @@ def 自测():
       恰一(e) and (e.get('演报') or {}).get('果') == '过' and e['演报'].get('名') == '试一' and not e['T在主'] and e['R'] in e['枝们']
       and e.get('器红账') is None and e.get('报') is None and e['演报'].get('sha') == e['T'])
     e = 演['演红']
-    T('④之十二 演练之红 → 报/演 果「红」带红行%s' % 示(e), (e.get('演报') or {}).get('果') == '红' and any('字数闸' in x for x in e['演报'].get('红') or []))
+    T('④之十二 演练之红 → 报/演 果「红」带红行%s' % 示(e), (e.get('演报') or {}).get('果') == '红' and any('负测·存底' in x for x in e['演报'].get('红') or []))
     e = 演['演推']
     T('④之十三 演练（推 备份/演/<名>）：名去前缀、所演即其树、果「过」%s' % 示(e), (e.get('演报') or {}).get('果') == '过'
       and e['演报'].get('ref') == 演之前缀 + '试一' and not e['T在主'])
@@ -2118,8 +2118,8 @@ def 自测():
       '::warning title=片' in e.get('印', '') and '::error title=片' not in e.get('印', '') and (e.get('果') or {}).get('gate', {}).get('result') == 'success'
       and 报合(e, '成') and e['报'].get('器红') == ['桩器乙'])
     e = 演['红']
-    T('④之十九〔W908 环4〕读者可见之红：片 ::error（字数闸）而 job 红；报步 ::error 注实因（推·<枝> 红）%s' % 示(e),
-      '::error title=片' in e.get('印', '') and '字数闸' in e.get('印', '') and (e.get('果') or {}).get('gate', {}).get('result') == 'failure'
+    T('④之十九〔W908 环4〕读者可见之红：片 ::error（负测·存底）而 job 红；报步 ::error 注实因（推·<枝> 红）%s' % 示(e),
+      '::error title=片' in e.get('印', '') and '负测·存底' in e.get('印', '') and (e.get('果') or {}).get('gate', {}).get('result') == 'failure'
       and ('::error title=推·%s 红' % e.get('R')) in e.get('印', ''))
     e = 演['冲突']
     T('④之二十〔W908 环4〕真冲突：备候出冲突之档（chong）→ 报「败·merge」带冲突（a.txt）、summary 与注书之；⛔降级全取（全取亦冲突）%s' % 示(e),
