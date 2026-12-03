@@ -109,7 +109,7 @@ def 候(n, 限分=30, 隔=60, 读=None, 我=None, 今=time.time, 睡=time.sleep)
 
 
 主枝 = 'claude/the-novel-review-4dtuit'
-总编辑 = 'session_018Kg61yNoErKBZZ1R2JeyTX'   # 1201 作者令：总编辑 018Kg61wtqSo 遭平台之检停（safety_stopped），第504章之坐接为总编辑；唯其有 create_session 之器（1201 作者令：旧总编辑 018Kg61wMk 遭平台之检停而不可用，第502章之坐接为总编辑；前 018Kg61wMk、016Hgfc2）
+总编辑 = 'session_018Kg61wtqSoaBdhwDa2hfzx'   # 〔1203〕作者 1201 令「从你这个地方重新开始一个总对话」之坐复任（018Kg61yNo 闲於 12-02 16:55、哨 PR 之唤入本坐）；前注： 1201 作者令：总编辑 018Kg61wtqSo 遭平台之检停（safety_stopped），第504章之坐接为总编辑；唯其有 create_session 之器（1201 作者令：旧总编辑 018Kg61wMk 遭平台之检停而不可用，第502章之坐接为总编辑；前 018Kg61wMk、016Hgfc2）
 def _源():
     """〔W919·X146〕仓之正址（工具/_仓.py 唯一之源）——⛔取 origin：环境重置其机即把 origin 改回旧仓（RobotSpa/the-novel），
     旧之推法（自 origin 推）令【重派】之 create_session 之 source_url 随之指旧仓。"""
@@ -174,6 +174,15 @@ def 派令(n, 重=False, 今=time.time, 治=None):
             'run_once_at': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime(int(今()) + 120)),
             'prompt': ('【派】开第 %d 章之写书会话%s：以下参原样调 create_session 一回即毕（会话之守钩自验锁、暂停、已封、前章入主、'
                        '重派与参之形；拦即照其由办），⛔另查、⛔改参：%s' % (int(n), '（重派·自「%s」起、先治第 %d 章）' % (治, int(n) - 1) if 治 else '', 参))}
+
+
+def 卡令(n, 案, 今=time.time):
+    """〔1203·作者「由你全权决定的机制真正生效」〕章坐卡死（rc 3 确不能自裁、平台之检尽拒等）之上交：
+    create_trigger 之参入总编辑之坐（一分後）——⛔问作者、⛔候巡（巡二十五分方见、且只【重派】同章即复拒）。"""
+    return {'persistent_session_id': 总编辑, 'name': '【卡】第%d章' % int(n), 'initiation': 'own_followup',
+            'run_once_at': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime(int(今()) + 60)),
+            'prompt': ('【卡】第 %d 章之坐卡住：%s——总编辑醒即读 设定/交接_续跑.md 首节之案与 版本/第%d章/_席之因.json，'
+                       '照八大主义自裁（改段案之拍、--一稿／--二稿、重造之备、【重派】），办毕报所为；⛔问作者、⛔列选项。' % (int(n), str(案)[:300], int(n)))}
 
 
 # ── ④停书之巡（1116 作者令「stops at most 1 hour」；1117 作者令「定时检查不花 token、最大程度利用 GitHub」→ 交 GitHub：见⑤云巡）──
@@ -2388,6 +2397,8 @@ def 自测():
     T('④之三 撤锁十分（交棒中）→ rc=0（⛔另开一坐）', 哨判({'章': None, '毕': 403, '时': 今 - 600}, 今, 限)[0] == 0)
     T('④之四 撤锁逾三十分无人接 → rc=2 停写（402 封後书停之形）', 哨判({'章': None, '毕': 402, '时': 今 - 31 * 60}, 今, 限)[0] == 2)
     T('④之五 心跳读不出 → rc=2', 哨判(None, 今, 限)[0] == 2)
+    _卡 = 卡令(504, '六执笔俱拒')
+    T('④之七 卡令：入总编辑之坐、名【卡】、令带案与 ⛔问作者', _卡['persistent_session_id'] == 总编辑 and _卡['name'] == '【卡】第504章' and '六执笔俱拒' in _卡['prompt'] and '⛔问作者' in _卡['prompt'])
     T('④之六 X221 终章已封而锁空 → rc=0 全书初稿成（⛔重派）；未至终章照判停写', 哨判({'章': None, '毕': 终章, '时': 今 - 99 * 60}, 今, 限, 已封=终章)[0] == 0 and 哨判({'章': None, '毕': 终章, '时': 今 - 99 * 60}, 今, 限, 已封=终章 - 1)[0] == 2)
     import io, contextlib
     钟 = [0.0]
@@ -3901,6 +3912,11 @@ if __name__ == '__main__':
         # 守书之会话立之（只查、⛔写书）：Stop 钩见之⛔令此坐写书。⛔写书之坐立之——其 Stop 钩之守即失。
         open(os.path.join(_仓目(), '守书.flag'), 'w').write('守书之会话（定时之保）\n')
         print('✓本机立为守书之坐（%s）' % os.path.join(_仓目(), '守书.flag'))
+        sys.exit(0)
+    if '--卡令' in a:
+        i = a.index('--卡令')
+        print('照下参调 create_trigger 一回（⛔改·⛔问作者）：')
+        print(json.dumps(卡令(int(a[i + 1]), ' '.join(a[i + 2:]) or '（未书其案）'), ensure_ascii=False, indent=1))
         sys.exit(0)
     if '--派令' in a:
         i = a.index('--派令')

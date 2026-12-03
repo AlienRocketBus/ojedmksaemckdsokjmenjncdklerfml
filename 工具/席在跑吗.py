@@ -184,7 +184,7 @@ def 守书开头之判(坐, 守):
         import 接棒守
         总 = 接棒守.总编辑
     except Exception:
-        总 = 'session_018Kg61yNoErKBZZ1R2JeyTX'
+        总 = 'session_018Kg61wtqSoaBdhwDa2hfzx'
     号 = lambda s: str(s or '').replace('session_', '').replace('cse_', '')
     return bool(守) and 号(坐) != 号(总)
 
