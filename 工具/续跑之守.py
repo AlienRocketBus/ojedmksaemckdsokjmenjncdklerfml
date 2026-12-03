@@ -393,8 +393,8 @@ def 开件之判(a, root=None):
     except Exception as e:
         return '⛔续跑之守（开件之闸）：工作流账读不出（%s）——先治账再派' % e
     件 = next((x for x in 账.get('件') or [] if x.get('id') == W), None)
-    if not 件 and a.get('预审') is True and re.fullmatch(r'W\d+', W) and os.path.isfile(os.path.join(root or ROOT, '设定', '方案', W + '.md')):
-        return ''                    # 〔W911 环6〕预审在开前（件未开·方案在·只攻）——⛔互锁；已开、已成之件带旗⛔放（照下之旧判）
+    if (not 件 or 件.get('状态') == '未始') and a.get('预审') is True and re.fullmatch(r'W\d+', W) and os.path.isfile(os.path.join(root or ROOT, '设定', '方案', W + '.md')):
+        return ''                    # 〔W911 环6〕预审在开前（件未开·方案在·只攻）——⛔互锁；已开、已成之件带旗⛔放（照下之旧判）；〔1203〕日程预登之「未始」之件同未开（W925 之踩）
     if not 件:
         return '⛔续跑之守（开件之闸·1027）：%s 不在工作流账——先开件：%s' % (W, 令)
     if 件.get('状态') != '进行':
