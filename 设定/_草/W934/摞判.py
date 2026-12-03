@@ -1,57 +1,110 @@
 #!/usr/bin/env python3
-"""W934 摞判（零 token·方案 W934 判据 3、5、7）：读 摞.js 之果（{校:[批1,批2], R0:[…]}·每席有「序」＝名之次第），
-算诸篇之首选率与 Borda，判门0（校）与 R0 之晋级。用：python3 设定/_草/W934/摞判.py <果.json> [--废 <label>…]｜--自测"""
-import sys, json, statistics as st
-B = [5, 4, 3, 2, 1]
-def 计(席们, 废=()):
+"""W934 摞判（零 token·方案 W934 判据 3、5、7）：读 摞.js 之果（{校:[批1,批2], 门0, R0:[…], 骨单:[…]}·每席有「序」＝名之次第），
+判门0（校）、R0 首页之支之晋级（对乙修之配对胜率严格 >0.5、按 Borda 取前四、与第四之差 < SE 者并列）、骨单之支之第一（对原骨配对胜率 >0.5）。
+用：python3 设定/_草/W934/摞判.py <果.json> [--run wf_…] [--废 <label>…]｜--自测
+--run：自 `费审.py <Run>` 机剔工具 ≠1 之席；rank 有重者亦剔。σ 之口径＝四固定样 Borda 之 bootstrap SE（种子定）。"""
+import sys, os, json, random, statistics as st, subprocess
+仓 = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..'))
+def 剔(席们, 废):
+    有, 弃 = [], []
+    for r in 席们 or []:
+        if not r: continue
+        if r.get('_label') in 废 or len(set(r['序'])) != len(r['序']): 弃.append(r.get('_label')); continue
+        有.append(r)
+    return 有, 弃
+def 计(有):
     见, 首, 分 = {}, {}, {}
-    for r in 席们:
-        if not r or r.get('_label') in 废: continue
+    for r in 有:
+        k = len(r['序'])
         for i, n in enumerate(r['序']):
-            见[n] = 见.get(n, 0) + 1; 分[n] = 分.get(n, 0) + B[i]
+            见[n] = 见.get(n, 0) + 1; 分[n] = 分.get(n, 0) + (k - i)
         首[r['序'][0]] = 首.get(r['序'][0], 0) + 1
-    return {n: {'见': 见[n], '首': 首.get(n, 0), '首率': round(首.get(n, 0) / 见[n], 3), 'Borda': round(分[n] / 见[n], 2)} for n in 见}
-def 门0(批们, 废=()):
-    数 = [计(b, 废) for b in 批们]
-    def 合(d):
-        对 = [('乙修', 'A1'), ('A1', '原稿'), ('原稿', '平铺')]
-        return sum(d[a]['Borda'] > d[b]['Borda'] for a, b in 对), d['乙修']['Borda'] > d['平铺']['Borda']
-    条 = []
-    for d in 数:
-        n, 必 = 合(d)
-        条.append(n >= 2 and 必 and d['平铺']['首'] <= 1)
-    同 = set(数[0]) & set(数[1])
-    σ = round(st.mean(abs(数[0][n]['Borda'] - 数[1][n]['Borda']) for n in 同), 3) if 同 else None
-    return all(条), {'批': 数, 'σ': σ, '逐批过': 条}
-def 晋级(R0, 废=()):
-    d = 计(R0, 废)
-    骨 = sorted([n for n in d if n.startswith('骨')], key=lambda n: (-d[n]['首率'], -d[n]['Borda']))
-    主 = d.get('乙修', {'首率': 1.0})
-    入 = [n for n in 骨 if d[n]['见'] >= 10 and d[n]['首率'] >= 主['首率']][:4]
+    return {n: {'见': 见[n], '首': 首.get(n, 0), 'Borda': round(分[n] / 见[n], 3)} for n in 见}
+def 配对(有, a, b):
+    同 = [r for r in 有 if a in r['序'] and b in r['序']]
+    胜 = sum(r['序'].index(a) < r['序'].index(b) for r in 同)
+    return 胜, len(同)
+def SE(有, n, 次=400, 种=7):
+    rnd = random.Random(种); 值 = []
+    for _ in range(次):
+        样 = [rnd.choice(有) for _ in 有]
+        d = 计(样)
+        if n in d: 值.append(d[n]['Borda'])
+    return round(st.pstdev(值), 3) if 值 else None
+def 门0批(有):
+    基上 = sum(1 for r in 有 for 基 in [next((x for x in r['序'] if x.startswith('基')), None)] if 基 and r['序'].index(基) < r['序'].index('平铺'))
+    d = 计(有)
+    return (len(有) >= 10 and 配对(有, '乙修', '平铺')[0] >= 9 and 基上 >= 9
+            and d.get('乙修', {}).get('首', 0) > d.get('平铺', {}).get('首', 0))
+def 晋级(有, 主='乙修', 前=4):
+    d = 计(有)
+    合 = []
+    for n in d:
+        if n == 主 or n.startswith('基'): continue
+        w, m = 配对(有, n, 主)
+        if m >= 10 and w / m > 0.5: 合.append(n)
+    合.sort(key=lambda n: -d[n]['Borda'])
+    入 = 合[:前]
+    if len(合) > 前:
+        se = SE(有, 合[前 - 1]) or 0
+        入 += [n for n in 合[前:] if d[合[前 - 1]]['Borda'] - d[n]['Borda'] < se]
     return 入, d
+def 费审之废(run):
+    o = subprocess.run([sys.executable, '工具/费审.py', run], cwd=仓, capture_output=True, text=True).stdout
+    废 = set()
+    for l in o.split('\n'):
+        f = l.split()
+        if len(f) > 3 and ('·' in f[0]) and f[2].isdigit() and f[2] != '1': 废.add(f[0])
+    return 废
 def 自测():
     def 席(序, l='x'): return {'序': 序, '_label': l}
-    好 = [席(['乙修', 'A1', '基0', '原稿', '平铺']) for _ in range(12)]
-    ok, x = 门0([好, 好]); assert ok and x['σ'] == 0, x
+    好 = [席(['乙修', '基0', 'A1', '原稿', '平铺']) for _ in range(12)]
+    assert 门0批(剔(好, set())[0])
     坏 = [席(['平铺', '原稿', 'A1', '乙修', '基0']) for _ in range(12)]
-    assert not 门0([好, 坏])[0]
+    assert not 门0批(剔(坏, set())[0])
+    有, 弃 = 剔([席(['a', 'a', 'b', 'c', 'd'], 'dup')] + 好, set()); assert 弃 == ['dup'] and len(有) == 12
     R0 = [席(['骨一', '乙修', '骨二', '骨三', '基1']) for _ in range(12)] + [席(['乙修', '骨二', '骨三', '骨一', '基1']) for _ in range(12)]
-    入, d = 晋级(R0); assert 入 == ['骨一'] and d['骨一']['首率'] == 0.5 and d['乙修']['首率'] == 0.5, (入, d)
-    assert 计([席(['a', 'b', 'c', 'd', 'e'], 'z')], {'z'}) == {}
-    print('摞判·自测 4/4（门0 过与不过、σ、晋级以首率 ≥ 乙修、--废）')
+    入, d = 晋级(R0); assert 入 == [], (入, d)                          # 骨一 对乙修 12/24＝0.5 ⛔过（严格 >0.5）
+    R0b = R0 + [席(['骨一', '乙修', '骨二', '骨三', '基1'])]
+    入, _ = 晋级(R0b); assert 入 == ['骨一'], 入
+    assert SE(好, '乙修') == SE(好, '乙修')                              # 种子定
+    单 = [席(['一', '原', '二', '三']) for _ in range(12)]
+    入单, _ = 晋级(单, 主='原', 前=1); assert 入单 == ['一'], 入单
+    print('摞判·自测 6/6（门0 过与不过、rank 重者剔、严格 >0.5、并 0.5 ⛔过、SE 种子定、骨单之支）')
+def 印(名, d, 有, 主):
+    for n, v in sorted(d.items(), key=lambda kv: -kv[1]['Borda']):
+        w, m = 配对(有, n, 主) if n != 主 else (0, 0)
+        print('  %s Borda %.2f·首 %d/%d%s' % (n, v['Borda'], v['首'], v['见'], ('·胜%s %d/%d' % (主, w, m)) if m else ''))
 if __name__ == '__main__':
     if sys.argv[1:] == ['--自测']:
         自测(); sys.exit()
-    果 = json.load(open(sys.argv[1], encoding='utf-8'))
+    果 = json.load(open(sys.argv[1], encoding='utf-8')); 果 = 果.get('result', 果)
     废 = set(sys.argv[sys.argv.index('--废') + 1:]) if '--废' in sys.argv else set()
-    ok, x = 门0(果['校'], 废)
-    print('── 门0（校）：%s ──  σ＝%s  逐批：%s' % ('过' if ok else '⛔不过', x['σ'], x['逐批过']))
-    for i, d in enumerate(x['批']):
-        print('  批%d：%s' % (i + 1, '  '.join('%s %s/%s·B%s' % (n, v['首'], v['见'], v['Borda']) for n, v in sorted(d.items(), key=lambda kv: -kv[1]['Borda']))))
-    if not ok:
-        print('⇒ S1 尺未过校——骨擂⛔判（判据3）'); sys.exit(2)
-    入, d = 晋级(果['R0'], 废)
-    print('── R0 ──')
-    for n, v in sorted(d.items(), key=lambda kv: (-kv[1]['首率'], -kv[1]['Borda'])):
-        print('  %s 首 %s/%s（%.2f）·Borda %s' % (n, v['首'], v['见'], v['首率'], v['Borda']))
-    print('⇒ 晋级（入 W935·R1）：%s' % ('、'.join(入) if 入 else '无——八骨俱⛔胜擂主之首二千字（判据5）'))
+    if '--run' in sys.argv: 废 |= 费审之废(sys.argv[sys.argv.index('--run') + 1])
+    批 = [剔(b, 废) for b in 果['校']]
+    ok = all(门0批(有) for 有, _ in 批)
+    合 = [r for 有, _ in 批 for r in 有]
+    σ = {n: SE(合, n) for n in ('乙修', 'A1', '原稿', '平铺')}
+    print('── 门0（校）：%s ──  σ（bootstrap SE·四固定样）＝%s  剔：%s' % ('过' if ok else '⛔不过', σ, [x for _, 弃 in 批 for x in 弃]))
+    for i, (有, _) in enumerate(批):
+        print(' 批%d：' % (i + 1)); 印('', 计(有), 有, '平铺')
+    if not ok or not 果.get('R0'):
+        print('⇒ S1 尺未过校——R0 ⛔判（判据3）'); sys.exit(2)
+    有, 弃 = 剔(果['R0'], 废)
+    入, d = 晋级(有)
+    print('── R0 首页之支（剔 %d）──' % len(弃)); 印('', d, 有, '乙修')
+    位 = {}
+    for r in 有:
+        for i, n in enumerate(r['名们']): 位.setdefault(n, [0] * 5)[i] += 1
+    print('  位之分布：%s' % {n: v for n, v in sorted(位.items())})
+    有单, 弃单 = 剔(果.get('骨单'), 废)
+    入单, d单 = 晋级(有单, 主='原', 前=1)
+    print('── 骨单之支（剔 %d）──' % len(弃单)); 印('', d单, 有单, '原')
+    旁p = os.path.join(os.path.dirname(os.path.abspath(__file__)), '骨之旁.json')
+    旁 = json.load(open(旁p, encoding='utf-8')) if os.path.exists(旁p) else {}
+    并 = list(dict.fromkeys(入 + ['骨' + n for n in 入单]))
+    print('⇒ 首页之支晋级：%s｜骨单之支保一：%s' % (入 or '无', 入单 or '无'))
+    print('⇒ 晋级（入 W935·R1）：%s' % ('、'.join(并) if 并 else '无——七骨俱⛔胜擂主（判据5）'))
+    for n in 并:
+        x = 旁.get(n.lstrip('骨'), {})
+        print('  %s：轴 %s·tail %s·受动 %s' % (n, x.get('轴'), x.get('tail_class'), (x.get('affected') or '')[:80]))
