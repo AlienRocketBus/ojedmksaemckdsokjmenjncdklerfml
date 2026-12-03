@@ -14,8 +14,8 @@ def 落审(果):
     坏 = (['缺角 %s' % 缺] if 缺 else []) + ([] if len(角) == 4 else ['角只 %s' % 角]) + ([] if 果.get('攻') else ['无攻之果'])
     return 坏
 def 触开篇(u):
-    章 = u.get('章') or []
-    return bool((章 and min(章) <= 30) or u.get('first3') or re.search(r'(?:^|[^十])[一三七](?:、|节)', u.get('所动圣经节') or ''))
+    章 = u.get('chapters') or []
+    return bool((章 and min(章) <= 30) or u.get('first3') or re.search(r'(?:^|[^十])[一三七](?:、|节)', u.get('bible_secs') or ''))
 def 落裁(裁, 验):
     坏, 审id, 坏id = [], set(), set()
     for r in 验.get('审') or []:
@@ -24,7 +24,7 @@ def 落裁(裁, 验):
             if u.get('证验', '✓') != '✓' or u.get('章验', '✓') != '✓': 坏id.add(k)
     for n, a in enumerate(验.get('攻') or []):
         for j, _ in enumerate((a or {}).get('missed') or []): 审id.add('攻-%s-%d' % (('闭环', '好看')[n], j + 1))
-    for u in 裁.get('约') or []:
+    for u in 裁.get('pacts') or []:
         for s in u.get('src_ids') or [u.get('id')]:
             if s not in 审id: 坏.append('约 %s 之源 %s 不在审攻' % (u.get('id'), s))
         if set(u.get('src_ids') or [u.get('id')]) <= 坏id: 坏.append('约 %s 之证俱 ⚠（裁须於 text 书补证）' % u.get('id'))
@@ -32,11 +32,11 @@ def 落裁(裁, 验):
     return 坏
 def 自测():
     验 = {'审': [{'角': '闭环', 'upgrades': [{'证验': '✓', '章验': '✓'}, {'证验': '⚠无引文', '章验': '✓'}]}], '攻': [{'missed': [{}]}, None]}
-    裁 = {'约': [{'id': '闭环-1', 'src_ids': ['闭环-1'], '章': [3, 5], 'first3': False, '所动圣经节': '十二之补'},
-                 {'id': '闭环-2', 'src_ids': ['闭环-2'], '章': [], 'first3': False, '所动圣经节': '十六'},
-                 {'id': 'X', 'src_ids': ['攻-闭环-1', '吸引-9'], '章': [], 'first3': False, '所动圣经节': '七、人物'}]}
+    裁 = {'pacts': [{'id': '闭环-1', 'src_ids': ['闭环-1'], 'chapters': [3, 5], 'first3': False, 'bible_secs': '十二之补'},
+                 {'id': '闭环-2', 'src_ids': ['闭环-2'], 'chapters': [], 'first3': False, 'bible_secs': '十六'},
+                 {'id': 'X', 'src_ids': ['攻-闭环-1', '吸引-9'], 'chapters': [], 'first3': False, 'bible_secs': '七、人物'}]}
     坏 = 落裁(裁, 验)
-    assert 裁['约'][0]['opening_dep'] == '触开篇' and 裁['约'][2]['opening_dep'] == '触开篇' and 'opening_dep' not in 裁['约'][1]
+    assert 裁['pacts'][0]['opening_dep'] == '触开篇' and 裁['pacts'][2]['opening_dep'] == '触开篇' and 'opening_dep' not in 裁['pacts'][1]
     assert any('闭环-2' in e and '⚠' in e for e in 坏) and any('吸引-9' in e for e in 坏)
     assert 落审({'审': [{'角': a} for a in '甲乙丙'] + [{'角': '丁', '缺': True}], '攻': None})
     print('落·自测 4/4（触开篇之机判、坏证之约、源 id 之校、缺角之校）')
@@ -49,6 +49,6 @@ if __name__ == '__main__':
         print('✓ 审攻_果.json' if not 坏 else '⚠ ' + '；'.join(坏)); sys.exit(1 if 坏 else 0)
     裁 = 读(a[1]); 验 = json.load(open(os.path.join(根, '审攻_验.json'), encoding='utf-8')); 坏 = 落裁(裁, 验)
     open(os.path.join(仓, '设定/设定升级_W937.md'), 'w', encoding='utf-8').write(裁['text'])
-    json.dump({'约': 裁['约'], '弃': 裁.get('弃', [])}, open(os.path.join(仓, '设定/设定升级_W937_约.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
-    print('✓ 落 设定升级_W937.md 与 _约.json（约 %d·弃 %d·触开篇 %d）' % (len(裁['约']), len(裁.get('弃', [])), sum(u['opening_dep'] == '触开篇' for u in 裁['约'])))
+    json.dump({'约': 裁['pacts'], '弃': 裁.get('dropped', [])}, open(os.path.join(仓, '设定/设定升级_W937_约.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    print('✓ 落 设定升级_W937.md 与 _约.json（约 %d·弃 %d·触开篇 %d）' % (len(裁['pacts']), len(裁.get('dropped', [])), sum(u['opening_dep'] == '触开篇' for u in 裁['pacts'])))
     for e in 坏: print('  ⚠', e)
