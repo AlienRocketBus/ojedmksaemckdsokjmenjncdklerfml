@@ -1,10 +1,10 @@
 export const meta = {
   name: 'W934-luo',
   description: 'W934 环3：S1 一摞之选——先校（二批×十二席·过门方续）→ R0 首页之支（五十六席）＋骨单之支（二十四席）',
-  phases: [{ title: '校' }, { title: 'R0' }, { title: '骨单' }],
+  phases: [{ title: '校' }, { title: 'R0' }, { title: '骨单' }, { title: '模型对' }],
 }
 /*ARGS*/
-// A = {样: {乙修, A1, 原稿, 平铺}, 基准: [文×4], 骨: {一..七: 文}, 骨单: {一..七, 原: 单}}
+// A = {样: {乙修, A1, 原稿, 平铺}, 基准: [文×4], 骨: {一..七: 文（Fable）}, 对: {一, 四: 文（Opus 同令同料）}, 骨单: {一..七, 原: 单}}
 const 型 = [
   ['老读者', '读了十多年盗墓与民俗悬疑网文的老读者，挑剔、没耐心'],
   ['追更者', '每天在手机上追更网文的读者，图爽、图钩子'],
@@ -32,7 +32,7 @@ ${篇.map((t, i) => `〈${号[i]}〉\n${t}`).join('\n\n')}
 
 ——以上为四份大纲全文。你是一位读者：${per}。假如这四部都已写成，你只会一口气追到第30章的是哪一部？
 规矩：⛔调用任何工具——只读上面之文，读毕直接交结构化之答。rank：从最会追到第30章到最不会，排出四本（⛔重复）；drop_at：其余三部你各会在第几章弃；why：第一名凭哪几处胜你（剧情之连贯、紧凑、钩）。只交产出。`
-const 文之 = n => n.startsWith('基') ? A.基准[+n.slice(1)] : n.startsWith('骨') ? A.骨[n.slice(1)] : A.样[n]
+const 文之 = n => n.startsWith('基') ? A.基准[+n.slice(1)] : n.startsWith('骨') ? A.骨[n.slice(1)] : n.startsWith('对') ? A.对[n.slice(1)] : A.样[n]
 const 转之 = (名们, k) => 名们.map((_, i) => 名们[(i + k) % 名们.length])
 const 读页 = (名们, k, 型k, label, phase) => {
   const 转 = 转之(名们, k)
@@ -70,5 +70,9 @@ const 骨单P = parallel(Array.from({length: 24}, (_, s) => () => {
   return agent(单令(转.map(n => A.骨单[n]), 型[s % 6][1]), {label, phase: '骨单', schema: S(4)})
     .then(r => r && ({...r, 名们: 转, 序: r.rank.map(h => 转[号.indexOf(h)]), _label: label}))
 }))
-const [R0, 骨单] = await Promise.all([R0P, 骨单P])
-return {校, 门0, R0, 骨单}
+phase('模型对')
+// Fable（骨一、骨四）对 Opus（对一、对四）：同令同料、只换模型；二十四席，位置与型轮转
+const 对P = parallel(Array.from({length: 24}, (_, k) => () =>
+  读页(['骨一', '对一', '骨四', '对四', '乙修'], k % 5, (k + Math.floor(k / 5)) % 6, `对·${k + 1}·${型[(k + Math.floor(k / 5)) % 6][0]}`, '模型对')))
+const [R0, 骨单, 模型对] = await Promise.all([R0P, 骨单P, 对P])
+return {校, 门0, R0, 骨单, 模型对}

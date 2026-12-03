@@ -22,14 +22,15 @@ def 节(L, H, 起, 顶=None):
             if 顶 and n + len(p) > 顶: 行.append('〔节余略：以 grep -n 於 设定/00_镇冢秘术_唯一总圣经.md 第%d—%d行 查·⛔通读〕' % (k + 1, j)); return '\n'.join(行)
             行.append('经%d｜%s' % (k + 1, p)); n += len(p)
     return '\n'.join(行)
-def 庭之裁(p):
-    t = open(p, encoding='utf-8').read().split('\n'); o, 在 = [], False
-    for l in t:
-        if l.startswith('## '):
-            if 在: break
-            在 = l.startswith('## 裁')
-        if 在: o.append(l)
-    return '\n'.join(o) or '\n'.join(t[:25])
+def 庭之裁(p, 顶=40):
+    t = open(p, encoding='utf-8').read().split('\n')
+    def 取(判):
+        for i, l in enumerate(t):
+            if l.startswith('## ') and 判(l):
+                j = next((k for k in range(i + 1, len(t)) if t[k].startswith('## ')), len(t))
+                return '\n'.join(t[i:min(j, i + 顶)])
+    return (取(lambda l: l.startswith('## 裁') or l.startswith('## ⛔此裁无效'))
+            or 取(lambda l: re.match(r'## [甲壹一子][、，]裁定', l)) or '\n'.join(t[:25]))
 def 跑(*a):
     return subprocess.run([sys.executable, *a], cwd=仓, capture_output=True, text=True).stdout
 def 造():
@@ -58,6 +59,8 @@ def 自测():
     assert all(len(x) <= 1500 for x in 折('甲。' * 2000)) and ''.join(折('甲。' * 2000)) == '甲。' * 2000
     assert 折('短') == ['短']
     L = ['## a', 'x' * 10, '## b', 'y']; assert '经2｜' in 节(L, [0, 2], 1) and 'y' not in 节(L, [0, 2], 1)
-    print('切料·自测 3/3（折无失字、短行不动、节界）')
+    d4 = 庭之裁(os.path.join(仓, '设定/剧情庭_D4_玄微走九站.md')); assert d4.startswith('## 一、裁定'), d4[:40]
+    for f in ('D1_老头之年', 'D6_床上那人', 'D10_师兄师弟'): assert '裁定' in 庭之裁(os.path.join(仓, '设定/剧情庭_%s.md' % f)).split('\n')[0], f
+    print('切料·自测 5/5（折无失字、短行不动、节界、D4 之裁定入核、D1/D6/D10 之裁定入核）')
 if __name__ == '__main__':
     自测() if sys.argv[1:] == ['--自测'] else 造()

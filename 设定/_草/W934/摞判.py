@@ -49,6 +49,12 @@ def 晋级(有, 主='乙修', 前=4):
         se = SE(有, 合[前 - 1]) or 0
         入 += [n for n in 合[前:] if d[合[前 - 1]]['Borda'] - d[n]['Borda'] < se]
     return 入, d
+def 模型之判(有):
+    # 判据9：Fable（骨一、骨四）对 Opus（对一、对四）之配对，合 48 对；≥29（>60%）→ W935 执笔用 Fable；否则 Opus（同效择省）
+    胜 = 共 = 0
+    for a, b in (('骨一', '对一'), ('骨四', '对四')):
+        w, m = 配对(有, a, b); 胜 += w; 共 += m
+    return 胜, 共, ('Fable' if 共 >= 40 and 胜 * 48 >= 29 * 共 else 'Opus')
 def 费审之废(run):
     o = subprocess.run([sys.executable, '工具/费审.py', run], cwd=仓, capture_output=True, text=True).stdout
     废 = set()
@@ -70,7 +76,9 @@ def 自测():
     assert SE(好, '乙修') == SE(好, '乙修')                              # 种子定
     单 = [席(['一', '原', '二', '三']) for _ in range(12)]
     入单, _ = 晋级(单, 主='原', 前=1); assert 入单 == ['一'], 入单
-    print('摞判·自测 6/6（门0 过与不过、rank 重者剔、严格 >0.5、并 0.5 ⛔过、SE 种子定、骨单之支）')
+    对 = [席(['骨一', '对一', '骨四', '对四', '乙修']) for _ in range(24)]
+    assert 模型之判(对)[2] == 'Fable' and 模型之判([席(['对一', '骨一', '对四', '骨四', '乙修']) for _ in range(24)])[2] == 'Opus'
+    print('摞判·自测 7/7（模型对之判、门0 过与不过、rank 重者剔、严格 >0.5、并 0.5 ⛔过、SE 种子定、骨单之支）')
 def 印(名, d, 有, 主):
     for n, v in sorted(d.items(), key=lambda kv: -kv[1]['Borda']):
         w, m = 配对(有, n, 主) if n != 主 else (0, 0)
@@ -105,6 +113,10 @@ if __name__ == '__main__':
     并 = list(dict.fromkeys(入 + ['骨' + n for n in 入单]))
     print('⇒ 首页之支晋级：%s｜骨单之支保一：%s' % (入 or '无', 入单 or '无'))
     print('⇒ 晋级（入 W935·R1）：%s' % ('、'.join(并) if 并 else '无——七骨俱⛔胜擂主（判据5）'))
+    有对, 弃对 = 剔(果.get('模型对'), 废)
+    if 有对:
+        胜, 共, 择 = 模型之判(有对)
+        print('── 模型对（剔 %d）：Fable 胜 %d/%d 对 ⇒ W935 执笔用 %s（判据9）' % (len(弃对), 胜, 共, 择)); 印('', 计(有对), 有对, '乙修')
     for n in 并:
         x = 旁.get(n.lstrip('骨'), {})
         print('  %s：轴 %s·tail %s·受动 %s' % (n, x.get('轴'), x.get('tail_class'), (x.get('affected') or '')[:80]))
