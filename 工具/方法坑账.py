@@ -279,7 +279,7 @@ def 验(root=ROOT, 章=None, 今=None):
 
 
 # ★1203 坑78·限写之规复立（作者令「限制写书的……以後这种东西永远不再弄」）：扫二稿之档，凡见禁词表、上页之禁、禁写之口吻即红。
-#   只扫新书之档（新圣经、二稿圣经.json、新纲、W189 诸设计、九鼎镇气/ 之设计与令·正文之章⛔扫）；⛔扫常令与删单（其记作者废禁之令，含此等字为史）。
+#   只扫新书之档（唯一圣经 九鼎镇气/圣经.md 与 九鼎镇气/ 之设计与令·正文之章⛔扫；1204 旧圣经、新纲、书脑 json、W189 俱合入 圣经.md，旧档只作参考⛔扫）；⛔扫常令与删单（其记作者废禁之令，含此等字为史）。
 #   豁免：词前八字内有「无／废／删／不设／没有／作罢」或词後八字内有「废／删／作罢」——述「已废、本书无」之句非立禁。
 限写之式 = re.compile(r'禁词表|禁用之词|禁词|上页之禁|⛔\s*写|⛔\s*上页|禁写|禁止写|不准写|不许写|不得早出|不许上页|不上页|页上⛔')
 限写豁免前 = re.compile(r'无|废|删|不设|没有|作罢')
@@ -288,9 +288,7 @@ def 验(root=ROOT, 章=None, 今=None):
 
 
 def 新书之档(root=ROOT):
-    出 = [os.path.join('设定', '00_九鼎镇气_圣经.md'), os.path.join('设定', '书脑', '二稿圣经.json'),
-         os.path.join('设定', '全书新纲_W939.md')]
-    出 += sorted(os.path.relpath(f, root) for f in glob.glob(os.path.join(root, '设定', '_草', 'W189', '*.js')))
+    出 = [os.path.join('九鼎镇气', '圣经.md')]   # 〔1204〕唯一圣经（合旧圣经、新纲、书脑 json、W189 定稿为一）
     书 = os.path.join(root, '九鼎镇气')
     if os.path.isdir(书):
         for dp, _, fs in os.walk(书):
@@ -299,6 +297,7 @@ def 新书之档(root=ROOT):
                 continue
             出 += sorted(os.path.relpath(os.path.join(dp, f), root) for f in fs
                         if f.endswith(('.md', '.js', '.json', '.txt')) and not 章名式.search(f))
+    出 = list(dict.fromkeys(出))   # 圣经.md 亦在 九鼎镇气/ 之巡中——去重，⛔一处报两回
     return [p for p in 出 if os.path.exists(os.path.join(root, p))]
 
 
@@ -561,8 +560,8 @@ def 自测():
         # ★1027（#48 #138）：入口三档（第一铁律之档已删）；回灌：旧之四档表即红
         共 += 1; ok += (len(入口) == 3 and not any('第一铁律' in p for p in 入口) and 'README.md' in 入口)
         # ★1203 坑78：新书之档立禁即红（负测）；述「本书无禁用之词」「禁词机制废」⛔红；常令含禁字⛔扫
-        os.makedirs(os.path.join(t, '设定', '书脑'), exist_ok=True)
-        圣 = os.path.join(t, '设定', '00_九鼎镇气_圣经.md')
+        os.makedirs(os.path.join(t, '九鼎镇气'), exist_ok=True); os.makedirs(os.path.join(t, '设定'), exist_ok=True)
+        圣 = os.path.join(t, '九鼎镇气', '圣经.md')
         常 = os.path.join(t, '设定', '00_作者常令_不停之律.md')
         open(常, 'a', encoding='utf-8').write('作者令：禁写、禁词表、上页之禁俱删\n')
         open(圣, 'w', encoding='utf-8').write('一\n本书无任何禁用之词、无「上页之禁」（作者令：禁词机制彻底废除）\n')
