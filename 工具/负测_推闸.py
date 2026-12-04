@@ -7,7 +7,7 @@
 import os as _o, sys as _s
 _s.path.insert(0, _o.path.dirname(_o.path.abspath(__file__)))
 try:
-    import _账  # 跑账·自记
+    import _账  # 自记
 except Exception:
     pass
 import sys, importlib.util, tempfile, os, io, subprocess
@@ -21,7 +21,7 @@ spec.loader.exec_module(m)
 
 # ⑫ X55 分等：读者可见之红必拦；只器之红放行（只测 分等，⛔写器红账）
 for 名, f, 期读, 期器 in [
-    ('⑫之a 只器红', ['负测·费哨', '档肿哨', '链之检'], [], ['负测·费哨', '档肿哨', '链之检']),
+    ('⑫之a 只器红', ['坑账', '档肿哨', '链之检'], [], ['坑账', '档肿哨', '链之检']),
     ('⑫之b 器红＋暂停令', ['档肿哨', '暂停令'], ['暂停令'], ['档肿哨']),
     ('⑫之c 负测留字必拦', ['负测留字'], ['负测留字'], []),
     ('⑫之d 负测·存底必拦', ['负测·存底', '负测·推闸'], ['负测·存底'], ['负测·推闸']),

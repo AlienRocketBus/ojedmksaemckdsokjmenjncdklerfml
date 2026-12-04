@@ -18,7 +18,7 @@
 import os as _o, sys as _s
 _s.path.insert(0, _o.path.dirname(_o.path.abspath(__file__)))
 try:
-    import _账  # 跑账·自记
+    import _账  # 自记
 except Exception:
     pass
 import os, sys, time, json, glob, fcntl, subprocess
@@ -151,7 +151,7 @@ def 起(开=subprocess.Popen, 盘=None, 守书=None):
             print(l)
     except Exception:
         pass
-    # 1027 A2：守书之坐（只读之巡、⛔写书）——五分一存推「备份/存底-<守书之坐>」；〔1203 作者令〕跑账之器删，会话开头之承账随去
+    # 1027 A2：守书之坐（只读之巡、⛔写书）——五分一存推「备份/存底-<守书之坐>」；〔1203 作者令〕会话开头之承账随其器去
     try:
         if 守书 is None:
             import 席在跑吗
@@ -215,7 +215,7 @@ def 自测():
         f = open(锁档, 'a+')
         fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
         起(开=lambda *a, **k: 起们.append(a), 守书=False)
-        T('③已有一守在跑 → ⛔再起守（1203：承账随跑账之器删）', len(起们) == 0 and 在跑())
+        T('③已有一守在跑 → ⛔再起守（1203：承账随其器删）', len(起们) == 0 and 在跑())
         起们.clear()
         fcntl.flock(f, fcntl.LOCK_UN)
         f.close()

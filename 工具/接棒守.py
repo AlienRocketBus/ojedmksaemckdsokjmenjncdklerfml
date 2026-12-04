@@ -30,23 +30,19 @@
                                            #   403 未入主枝而其报红／拒／败（或缺章标而 备份/存底 有其封版之提交）→ 自出【重派】之参：自「章-403」（或其源）起、先治（1027 A2）
   python3 工具/接棒守.py --巡              # 停书之巡（总编辑之坐·醒於哨 PR 之言或兜底之巡）：印「止」或【重派】之参（rc 0 止｜2 派｜3 解停｜4 合入之卡：坏报或无果逾三十分、被顶即判〔W908 环2(b)〕｜5 環未随章起（末封之章推逾十五分而巡印旧於其推·W910）→降级｜6 对拍不合｜7 巡印复鲜而前巡应之降未复→复常〔W911 重造：降之粘——巡应之「降」rc 4／3／2 ⛔覆〕｜8 章停待裁〔W924〕）；沙盒每跑落 备份/巡应
                                            #   〔W924·巡之盲〕rc 8：设定/交接_续跑.md 首节之「- ▶ **N 停於…」而第 N 章未封（续跑之守.已封之凭）→ 印「⛔ 章停待裁·第N章…」、⛔印「止」（501 停於造而巡恒止）；rc 8 亦印 ⑧／⑧之二 之次行（〔W924 复审〕停待裁可持数日）
-                                           #   〔W911 重造 环1②〕rc 0 而本坐（总编辑）上下文逾 巡压之界（〔W919〕二十万）→ 「止」之次行印「⚠ 本坐上下文 N 万……宜作者键 /compact……；答「止」并转此行告作者」（首行恒「止」·见 ⑧）
-                                           #   〔W911 重造 环1④〕rc 0 而本唤冷（与前唤隔逾一时、首回缓存读≈0）→ 次行印「⚠ 本唤冷……list_triggers 对 接棒守.兜底之令」（见 ⑧之二）
-                                           #   〔1119 执行之审·治1〕沙盒并验活守：钩活、存底刻、钩死之自决代扫与补印、每日首巡（印俱 stderr·stdout 照旧·唯 ⑧ 之次行）——见 ⑥活守
-                                           #   〔W908 环12〕印之首行＝00_总章.md 第一律之首句；自决代扫之果（扫至、红、片、首）入巡应——见 ⑦自决之机
+                                           #   〔1119 执行之审·治1〕沙盒并验活守：钩活、存底刻、钩死之补印（印俱 stderr·stdout 照旧）——见 ⑥活守
                                            #   〔W921 环6〕X132：rc 7 唯巡印之义「鲜／随章」（章推未逾十五分、t 取不得 承前之降·⛔每章一摆）；巡印之证时唯 環／手（cron、试⛔掩 rc 5）；
-                                           #     执行之查（stderr）：版之鲜（心跳之器、本地 施-*／w9xx 以章界计）、段序之守之报（末三封）、
-                                           #     云巡之期（巡印逾期 1.5 倍 → run_workflow 巡.yml）——⚠／🟡 唯异方印；⛔／🔴／败 每巡必印（见「执行之查」节）
+                                           #     云巡之期（stderr）：巡印逾期 1.5 倍 → 印 run_workflow 巡.yml 之令
+                                           #   〔1204 作者令「只留绝对关键之器」〕自决之代扫、第一律之印、上下文与冷唤之察（费之算）、执行之查（文书之查）俱删
   python3 工具/接棒守.py --早止 N          # 章推之環（巡.yml）每巡後跑：主枝含章-N 且新坐已接（心跳之章 ≥N+1 而其坐异於章-N 之封者·其提交之 Claude-Session）或暂停 → 0 可止｜1 局悬｜2 读不出｜3 坐之易不可验
   python3 工具/接棒守.py --云巡 [--试]      # GitHub（巡.yml·章推之環每五分一巡）：巡()、落巡印、非止即於哨 PR 留言唤总编辑（--试 必留一言，验唤醒之路）
-                                           #   〔W908 环12〕巡应之自决红未清 → 哨 PR 一言（附片与第一律之句·同局一唤）而红
                                            #   〔W921 环6〕巡印添 源（push→環、schedule→cron、workflow_dispatch→手、--试→试）、環时、器（rev-parse HEAD·⛔GITHUB_SHA）、期（巡.yml 近十回 schedule 之隔之中位·取不得⛔书）
   python3 工具/接棒守.py --自测
 """
 import os as _o, sys as _s
 _s.path.insert(0, _o.path.dirname(_o.path.abspath(__file__)))
 try:
-    import _账  # 跑账·自记
+    import _账  # 自记
 except Exception:
     pass
 import os, re, sys, time, json, fcntl, subprocess
@@ -123,29 +119,6 @@ def _源():
 源 = _源()
 
 
-def 务之名(n, 上审=None, 待至=None, 段至=None):
-    """第 n 章之会话开头实将做何——只为题名（零 token），令⛔随之变。1024 立：题恒为「第N章」，
-    而 411 之会话实做 408—410 之大审，作者见题即疑「怎么开始写 411 了」。"""
-    try:
-        import 大审
-        上 = 上审 if 上审 is not None else ((大审.诸册() or [[0]])[-1][0])
-        止 = 大审.到期(int(n) - 1, 上)
-    except Exception:
-        止 = None
-    if not 止:
-        return '第%d章' % int(n)
-    if 待至 is None and 段至 is None:
-        try:
-            _待 = json.load(open(os.path.join(ROOT, '设定', '暂停令.json'), encoding='utf-8'))
-            _待 = (_待.get('待') or {}) if not _待.get('解') else {}
-            待至, 段至 = _待.get('大审至'), _待.get('段案至')
-        except Exception:
-            待至 = 段至 = None
-    if 段至 and str(段至).isdigit() and int(段至) == int(n):     # ★1120 待之「段案至」：审毕、立段案验过即停（⛔写其首章）
-        return '大审第%d—%d章（审毕、立第%d—%d章之段案验过後暂停·⛔写第%d章）' % (上 + 1, 止, int(n), int(n) + 9, int(n))
-    return '大审第%d—%d章（%s）' % (上 + 1, 止, '审毕暂停' if 待至 and int(待至) == 止 else '後接第%d章' % int(n))
-
-
 def 派之参(n, 重=False, 名=None, 治=None):
     """开第 n 章之会话之 create_session 参（备参·〔1203〕会话之守⛔再逐键比之；二稿之词：书名、新纲、新圣经）。
     治（1027 A2·死锁之治）：前章（n-1）已封而未入主枝、且其报红／拒／败（或缺章标而 备份/存底 有其封版之提交）——
@@ -160,7 +133,7 @@ def 派之参(n, 重=False, 名=None, 治=None):
                 'source_revision': 治, 'outcome_branch': 主枝, 'prompt': '【重派】' + 令}
     令 = ('接《九鼎镇气》第 %d 章之棒：先 `python3 工具/心跳.py --跳 %d`（被拒即止——他坐已写）、再读总章、设定/全书新纲_W939.md 与 设定/00_九鼎镇气_圣经.md、'
           '照其所判办（写此单元、或照暂停令停）；末了照总章三之5 接棒' % (n, n))
-    return {'title': '九鼎镇气·' + (名 or 务之名(n)), 'model': 'claude-opus-5-5', 'source_url': 源,
+    return {'title': '九鼎镇气·' + (名 or '第%d章' % n), 'model': 'claude-opus-5-5', 'source_url': 源,
             'source_revision': 主枝, 'outcome_branch': 主枝, 'prompt': ('【重派】' if 重 else '') + 令}
 
 
@@ -187,7 +160,7 @@ def 卡令(n, 案, 今=time.time):
 
 # ── ④停书之巡（1116 作者令「stops at most 1 hour」；1117 作者令「定时检查不花 token、最大程度利用 GitHub」→ 交 GitHub：见⑤云巡）──
 #   巡()：GitHub 章推之環每五分跑之（`--云巡`），止即零 token；非止方唤总编辑之坐（哨 PR 一言）——唯其有 create_session（定时所唤之新会话⛔能派·1116 演练二回）。
-#   总编辑醒（哨 PR 之言、或兜底之巡每三十分）跑 `--巡`（沙盒：并验巡印之鲜、常对拍、落巡应）：印「止」即答「止」一字而止（次行「⚠ 本坐上下文」者并转其行告作者·⑧）。
+#   总编辑醒（哨 PR 之言、或兜底之巡每三十分）跑 `--巡`（沙盒：并验巡印之鲜、常对拍、落巡应）：印「止」即答「止」一字而止。
 #   旧三条每时之令（:07 :27 :47·每二十分唤总编辑一回、日七十二唤）1117 汰：日常之巡零 token。
 解停之令 = "python3 -c \"import sys;sys.path.insert(0,'工具');import 心跳,_章;print(心跳.解停(_章.末章()+1))\""
 
@@ -259,7 +232,7 @@ def 闸跑之态(n, sha, 仓=None, 取=None):
     """〔W908 环2(b)〕云端 autopush 於「章-n」（head_sha＝sha）诸跑之态 → '顶'｜'候'｜'飞'｜'毕'｜None。
     顶：其跑俱毕而末跑 cancelled（并发组只容一候，後推者顶之）、且 autopush 无他跑排候（再闸即成唯一之候·⛔顶他人）；
     候：末跑 cancelled 而他跑排候（再闸即顶之——候其起）；飞：其跑有未毕者；毕：末跑非 cancelled。
-    读不出（沙盒无 GITHUB_TOKEN、非 GitHub 之机、API 败、无其跑）→ None：合入之卡退回三十分之界（方案「败则」）。
+    读不出（沙盒无 GITHUB_TOKEN、非 GitHub 之机、API 败、无其跑）→ None：合入之卡退回三十分之界。
     取（径 → JSON）可注（自测）。"""
     import urllib.parse
     仓 = 仓 or os.environ.get('GITHUB_REPOSITORY', '')
@@ -621,7 +594,7 @@ def _砌(档, 体, 信):
     return subprocess.run(['git', 'commit-tree', t or '-', '-m', 信], cwd=ROOT, capture_output=True, text=True, env=env).stdout.strip()   # 树空即败而返空
 
 
-读枝之限 = 15                    # 秒：〔W921 环7〕新添之步（落巡印之前、--巡 之执行之查）之 fetch／show 之时限（逾即作读不出·⛔拖巡）
+读枝之限 = 15                    # 秒：〔W921 环7〕新添之步（落巡印之前、--巡 之云巡之期）之 fetch／show 之时限（逾即作读不出·⛔拖巡）
 
 
 def _读枝档(枝, 档, 限=None):
@@ -705,14 +678,11 @@ def 落巡印(rc, 印, 今, 跑='', 心=None, 私=False, 源=None, 期=None):
 def 巡应之体(rc, 今, 态=None, 前=None):
     """→ _巡应.json 之体。〔W911 重造 环1①〕「降」：rc 5 → 真；rc 7 → 假；余承 前（前巡应）之降（前降·旧巡应无「降」者以 rc 5 论）——
     降级之记⛔被 rc 4／3／2 之巡覆（旧病：降级永驻）。〔1119 执行之审·治1(e)〕态（活守() 之返）在即添三键「钩」「存底刻」「钩死起」——云巡之 活守判 以之兜底（〔W910〕唯存底刻定红·钩之态只记）；
-    活守败（态 None）即⛔添（云巡作旧巡应论、⛔红：缺之由已印於沙盒之 stderr）。
-    〔W908 环12②〕态带「自决」（自决之代扫之果：扫至、红、片、首）即并入——云巡之 自决之巡 读之（⛔另立枝）。"""
+    活守败（态 None）即⛔添（云巡作旧巡应论、⛔红：缺之由已印於沙盒之 stderr）。"""
     d = {'时': 今, '刻': time.strftime('%Y-%m-%d %H:%M:%S', time.gmtime(今)), 'rc': rc, '坐': os.environ.get('CLAUDE_CODE_SESSION_ID', ''),
          '降': True if rc == 5 else (False if rc == 7 else 前降(前)), '器': 本器之版()}     # 〔W921 环6②〕器＝rev-parse HEAD
     if isinstance(态, dict):
         d.update({'钩': 态.get('钩'), '存底刻': 态.get('存底刻'), '钩死起': 态.get('钩死起')})
-        if isinstance(态.get('自决'), dict):
-            d['自决'] = 态['自决']
     return json.dumps(d, ensure_ascii=False)
 
 
@@ -1013,20 +983,19 @@ def 再闸(仓, n, 报=None, 标=None, 今主=None, 派=None, 态=None):
 
 
 # ── ⑥活守〔1119 执行之审·治1〕巡即总编辑之坐之活守（根乙：守之活只靠一触、且只见一坐）──
-#   1119 实踩：总编辑之坐 cwd＝/home/user、仓之 .claude/settings.json 不载——开头之钩、Stop（自决之守）、PreToolUse（链之检、续跑之守⑤）俱停：
+#   1119 实踩：总编辑之坐 cwd＝/home/user、仓之 .claude/settings.json 不载——开头之钩、Stop、PreToolUse（链之检）俱停：
 #   本坐 _器之迹 中 链之检（无参）末迹 11-16T13:12:23；存底守.log 自 11-16 13:17:09 跳至 11-19 16:31:45；同期巡 106 回俱 rc 0，三日无一器见。
 #   今沙盒之 --巡 每跑（零 token）：
 #   (a) 钩活：_器之迹 末 64KB 里本巡前 60 秒内有 链之检.py（参 []）一行即活；连三巡无方判死（⛔误拦），态记 <git 公目>/钩之态.json（同 存底守.log·⛔入仓）；
 #   (b) 存底刻：存底守.log 末一存（✓ 之行）逾十五分即「存底迟」（抓「守在跑却不存」；守方起而未逾一隔⛔算）；
 #       〔W922 环1·X157〕守今方起而末存逾界：容器起（/proc/uptime）晚於末存、且主树末存以来无未存（未存之算：无改、HEAD 已在云）→ ℹ（⛔⚠·
 #       总编辑之坐之容器闲即收、守随之死，其隙无进程能改盘）；未存非空、容器起 ≤ 末存（守死於活容器）、读不得 → 照旧 ⚠；
-#   (c) 钩死即 Stop 钩不在：以 自决之守.中问() 扫本坐转录自末活之巡以来之答（「自决红」）；首见钩死、其後每见 compact_boundary，
-#       补印开头之钩之串（.claude/settings.json 之 SessionStart「startup|compact|clear」原令·⛔另拟）；
-#   (d) 本坐上下文只记（〔1203〕「减本坐之活」之印删；〔1203 作者令〕费审之器删，每日首巡记本坐之费随去）；
+#   (c) 钩死：首见钩死、其後每见 compact_boundary（扫本坐转录自末活之巡以来）——补印开头之钩之串（.claude/settings.json 之 SessionStart「startup|compact|clear」原令·⛔另拟）；
+#       〔1204〕自决之代扫、本坐上下文之记随其器删；
 #   (e) 落巡应带「钩」「存底刻」「钩死起」：云巡唯见存底迟逾二十四时，态变方唤而红（键唯存底迟之起）；旧巡应无此三键⛔红。
 #       〔W910〕钩死⛔作红与唤之由：钩复载已弃（方法账「钩复载…弃」·以巡代钩——本坐 cwd 为 /home/user、仓之钩永不载，
-#       (c) 每巡代扫自决、代印开头之串），钩死即已裁之常态；钩之态仍记於巡应、沙盒之巡仍印其 ⚠。
-#   诸印俱走 stderr——stdout 仍只「止」或旧印（云巡之对拍⛔乱；〔W911 重造〕唯 ⑧ 上下文之察 於「止」之次行印一行·首行恒「止」）。回：删此节与 巡应之体 之三键即复旧。
+#       (c) 代印开头之串），钩死即已裁之常态；钩之态仍记於巡应、沙盒之巡仍印其 ⚠。
+#   诸印俱走 stderr——stdout 仍只「止」或旧印（云巡之对拍⛔乱）。回：删此节与 巡应之体 之三键即复旧。
 钩之态档 = os.path.join(os.path.dirname(锁档), '钩之态.json')     # <git 公目>（同 锁档·⛔再跑 git）
 迹档 = os.path.join(ROOT, '_器之迹.jsonl')
 迹尾 = 64 * 1024
@@ -1231,10 +1200,8 @@ def 本坐转录(根=None, 坐=None):
 
 
 def 转录之增(路, 偏, 自=0):
-    """→ (新偏, 诸答 [(时, 文)], compact 之数, 末上下文)：读 路 自 偏（字节）至末一完整之行；自＞0 即只计其时 ≥ 自 之行
-    （初跑、换档之滤）。上下文＝增量里末一回之 自决之守.一回之上下文（同一把尺）；无即 0。"""
-    import 自决之守
-    答, 压, 上 = [], 0, 0
+    """→ (新偏, compact 之数)：读 路 自 偏（字节）至末一完整之行；自＞0 即只计其时 ≥ 自 之行（初跑、换档之滤）。"""
+    压 = 0
     try:
         with open(路, 'rb') as f:
             f.seek(0, 2)
@@ -1243,29 +1210,22 @@ def 转录之增(路, 偏, 自=0):
             f.seek(偏)
             b = f.read()
     except Exception:
-        return 偏, [], 0, 0
+        return 偏, 0
     末 = b.rfind(b'\n')
     if 末 < 0:
-        return 偏, [], 0, 0
+        return 偏, 0
     for l in b[:末 + 1].split(b'\n'):
-        if not l.strip():
+        if b'compact_boundary' not in l:
             continue
         try:
             d = json.loads(l)
         except Exception:
             continue
-        n = 自决之守.一回之上下文(d)
-        if n:
-            上 = n
         if 自 and _录时(d.get('timestamp')) < 自:
             continue
         if d.get('type') == 'system' and d.get('subtype') == 'compact_boundary':
             压 += 1
-        elif d.get('type') == 'assistant':
-            for x in (d.get('message') or {}).get('content') or []:
-                if isinstance(x, dict) and x.get('type') == 'text' and x.get('text'):
-                    答.append((_录时(d.get('timestamp')), x['text']))
-    return 偏 + 末 + 1, 答, 压, 上
+    return 偏 + 末 + 1, 压
 
 
 def 开头之串(根=ROOT):
@@ -1283,7 +1243,7 @@ def 开头之串(根=ROOT):
 
 
 def 补印(由, 根=ROOT):
-    """钩死之补（治1·c）：跑 开头之串（CLAUDE_PROJECT_DIR＝仓根），其印归 stderr——总章首段、法用之守 --报 --首 前六行、费哨 --章、升级链末五。"""
+    """钩死之补（治1·c）：跑 开头之串（CLAUDE_PROJECT_DIR＝仓根），其印归 stderr——总章首段。"""
     令 = 开头之串(根)
     if not 令:
         sys.stderr.write('⚠ 补印不成：.claude/settings.json 无 SessionStart（compact）之令\n')
@@ -1336,9 +1296,8 @@ def 活守(今=None, 守先在=True, 态档=None, 迹=None, 志=None, 录=None, 
             迟 += '；旁枝未推 %d：首 %s' % (len(枝), 枝[0])
     if 迟:
         print(迟)
-    # (c) 钩不活：扫本坐转录（自决）、补印
+    # (c) 钩不活：补印（首见钩死、其後每见 compact）
     路 = 本坐转录() if 录 is None else 录
-    上, 决 = 0, None                 # 决：〔W908 环12②〕自决之代扫之果（钩死而转录可读方扫）——入巡应，云巡读之
     if 路:
         换 = 路 != 旧.get('录') or not isinstance(旧.get('偏'), int)
         if 换:                       # 初跑：自末 4MB 起；换档（坑62·会话换目录而续）：新档自首起——俱以 扫自 之时滤之
@@ -1350,36 +1309,20 @@ def 活守(今=None, 守先在=True, 态档=None, 迹=None, 志=None, 录=None, 
         else:
             偏 = 旧['偏']
         扫自 = int(旧.get('扫自') or (今 - 35 * 60))
-        新偏, 答, 压, 上 = 转录之增(路, 偏, 扫自 - 60)
+        新偏, 压 = 转录之增(路, 偏, 扫自 - 60)
         if 态['钩'] == '死':
-            import 自决之守
-            中 = []
-            for t, 文 in 答:
-                片 = 自决之守.中问(文)
-                if 片 and 片 not in [x for _, x in 中]:
-                    中.append((t, 片))
-            决 = 自决之果(中, 今, 旧.get('自决首'))
-            for t, 片 in 中[-5:]:
-                print('⛔ 自决红：「%s」（%s UTC）——钩死而 Stop 之自决之守不在：第一律⛔候作者之许，照最好之法自决自办、办毕再报' % (片.strip(), _刻(t)))
-            print('⚠ 钩死（连 %d 巡无 链之检.py 之迹·起 %s UTC）：本坐之钩不载——开头之钩、Stop（自决之守）、PreToolUse（链之检、续跑之守⑤）俱停'
-                  '（钩复载已弃·以巡代钩：本巡代扫自决、代印开头之串）' % (态['无钩'], _刻(态['钩死起'])))
+            print('⚠ 钩死（连 %d 巡无 链之检.py 之迹·起 %s UTC）：本坐之钩不载——开头之钩、Stop、PreToolUse（链之检）俱停'
+                  '（钩复载已弃·以巡代钩：本巡代印开头之串）' % (态['无钩'], _刻(态['钩死起'])))
             if 旧.get('钩') != '死':
                 (补 or 补印)('首见钩死')
             elif 压:
                 (补 or 补印)('compact 之後 %d 回' % 压)
-        if 态['钩'] != '疑':          # 疑（缺而未满三巡）⛔进偏：判死之巡自末活之处扫起（⛔漏其间之答）
+        if 态['钩'] != '疑':          # 疑（缺而未满三巡）⛔进偏：判死之巡自末活之处扫起（⛔漏其间之 compact）
             态.update(录=路, 偏=新偏, 扫自=今)
         else:
             态.update(录=路, 偏=偏, 扫自=扫自)
     elif 态['钩'] == '死':
-        print('⚠ 本坐转录读不出（CLAUDE_CODE_SESSION_ID 缺或档不在）——钩死而自决⛔能代扫（缺）')
-    态['自决'] = 决 or {'扫至': None, '红': 0, '片': [], '首': None,
-                     '由': {'活': '钩活（Stop 之自决之守在·⛔代扫）', '疑': '钩疑（未满三巡·⛔扫）'}.get(态['钩'], '转录读不出（⛔能代扫）')}
-    态['自决首'] = 态['自决']['首']
-    # (d) 上下文只记（〔1203 作者令〕记本坐之费随其器删）
-    # 〔1203〕「减本坐之活／请作者 /compact」之印删（总编辑读全圣经、新纲、全稿係写书之本；⛔以上下文之数压其读）；立停之巡删（⛔以费停写）
-    上 = 上 or int(旧.get('上下文') or 0)
-    态['上下文'] = 上
+        print('⚠ 钩死而本坐转录读不出（CLAUDE_CODE_SESSION_ID 缺或档不在）——compact 之後之补印⛔能判')
     态['末巡'] = 今
     try:
         tmp = 态档 + '.tmp%d' % os.getpid()
@@ -1407,7 +1350,7 @@ def _活守之起(应d, 今, 界时=活守之界时):
 def 活守判(应d, 今, 界时=活守之界时):
     """⛔纯判（治1·e·云巡）：巡应 → ''｜红之由。旧巡应（无「钩」「存底刻」「钩死起」三键）→ ''（⛔红）。
     其久以巡应之时量（沙盒所见；巡应陈旧係坐死，归 应判）；唯末一存逾 界时 → 红。
-    〔W910〕钩死逾 界时 ⛔红：钩复载已弃（以巡代钩·沙盒之巡每巡代扫自决、代印开头之串）——已知、已裁之常态之空警（虫洞⛔）。"""
+    〔W910〕钩死逾 界时 ⛔红：钩复载已弃（以巡代钩·沙盒之巡每巡代印开头之串）——已知、已裁之常态之空警（虫洞⛔）。"""
     起 = _活守之起(应d, 今, 界时)
     if not 起 or not 起[1]:
         return ''
@@ -1477,100 +1420,8 @@ def 活守之巡(仓, 今, 应d=None, 号=None, 键们=None, 发=None, 停=None)
         if 键 in (_诸键(仓, 号, 自) if 键们 is None else 键们):
             print('· 活守此态已唤（%s）——⛔再唤（态变方唤；红随唤）' % 键)
             return 0
-        体 = ('【巡警·活守】%s\n\n总编辑：醒即沙盒跑 `python3 工具/接棒守.py --巡`，照其 stderr 之印办（存底迟、自决红）。\n\n'
+        体 = ('【巡警·活守】%s\n\n总编辑：醒即沙盒跑 `python3 工具/接棒守.py --巡`，照其 stderr 之印办（存底迟）。\n\n'
               '⚠ 本跑红——哨 PR 之言即达作者（态变方唤）。\n\n%s' % (由, 警记 % 键))
-        (发 or (lambda b: _接口('POST', '/repos/%s/issues/%d/comments' % (仓, 号), {'body': b})))(体)
-        print('✓ 已唤（哨 PR #%s·%s）' % (号, 键))
-        return 1
-    except Exception as e:
-        print('⛔ 唤不成：%s' % e)
-        return 1
-
-
-# ── ⑦自决之机·GitHub 之半〔W908 环12·作者 1119 令「GitHub 能否时刻提醒你……让这件事完全奏效」〕──
-#   ①沙盒之 --巡 印之首行＝00_总章.md「第一律·自决」之首句（唯一之源·随仓进化；⛔另写其文）——读不得即「⚠ 第一律读不得」；
-#   ②钩死之自决代扫（⑥活守 (c)·自决之守.中问 同尺）之果——扫至、红、片、首（红之首见之刻）——入每巡既落之 备份/巡应（⛔另立枝）；
-#   ③云巡（诸 rc 俱验·私停之後）读巡应：自决红未清 → 哨 PR 一言唤总编辑之坐，附其片与第一律之句（同局一唤：键「自决·<首>」）而红；
-#     暂停中只印（作者亲令之停·候其令下合第一律）；无红零 API。回：删此节、活守之「决」、巡应之体之「自决」、云巡之 自决之巡 即复旧。
-总章档 = '00_总章.md'
-
-
-def 第一律之句(根=ROOT):
-    """⛔纯（读档·W908 环12①）：00_总章.md 首「**★第一律·自决（…）：」之体之首句（至括、引之外之首「。」）——照录（⛔另写）；读不得即 ''。"""
-    try:
-        文 = open(os.path.join(根, 总章档), encoding='utf-8').read()
-    except Exception:
-        return ''
-    m = re.search(r'^\*\*★?第一律·自决', 文, re.M)
-    if not m:
-        return ''
-    行, 深, 起 = 文[m.start():].split('\n', 1)[0], 0, None
-    for i, ch in enumerate(行):
-        if ch in '（(「『':
-            深 += 1
-        elif ch in '）)」』':
-            深 = max(0, 深 - 1)
-        elif 深 == 0 and ch == '：' and 起 is None:
-            起 = i + 1
-        elif 深 == 0 and ch == '。' and 起 is not None:
-            return 行[起:i + 1].strip()
-    return ''
-
-
-def 第一律之印(根=ROOT):
-    """→ 「第一律·自决（00_总章.md）：<首句>」｜「⚠ 第一律读不得……」——--巡 之首行、自决之唤之言同取此（⛔两写）。"""
-    句 = 第一律之句(根)
-    return ('第一律·自决（%s）：%s' % (总章档, 句)) if 句 else '⚠ 第一律读不得（%s 首「第一律·自决」之首句取不出）' % 总章档
-
-
-def 自决之果(中, 今, 旧首=None):
-    """⛔纯（W908 环12②）：本巡代扫所中 [(时, 片)] → 巡应之「自决」{扫至, 红, 片（末三·各≤80 字）, 首}。
-    首＝红之首见之刻（转录之时）：连红之巡承旧首（同局）；红 0 即清（首 None）——云巡之键取之（同局一唤）。"""
-    红 = len(中)
-    return {'扫至': 今, '红': 红, '片': [str(x).strip()[:80] for _, x in 中[-3:]],
-            '首': (旧首 or min(t for t, _ in 中) or 今) if 红 else None}
-
-
-def 自决之键(应d):
-    """⛔纯判（W908 环12③）：巡应 → (键, 决)｜('', None)。「自决」之红＞0（未清）→ 键「自决·<首·UTC 至分>」；
-    旧巡应（无「自决」）、红 0、坏 → ('', None)（⛔红）。"""
-    决 = 应d.get('自决') if isinstance(应d, dict) else None
-    if not isinstance(决, dict):
-        return '', None
-    try:
-        红, 首 = int(决.get('红') or 0), int(决.get('首') or 0) or int(应d.get('时') or 0)
-    except (TypeError, ValueError):
-        return '', None
-    if 红 <= 0:
-        return '', None
-    return '自决·' + time.strftime('%Y-%m-%dT%H:%MZ', time.gmtime(首)), 决
-
-
-def 自决之巡(仓, 今, 应d=None, 号=None, 键们=None, 发=None, 停=None, 根=ROOT):
-    """云巡（W908 环12③）：巡应之「自决」红未清 → 哨 PR 一言唤总编辑之坐（附其片与第一律之句）而红（rc 1）；
-    同局（键「自决·<红之首见之刻>」）已唤 → 0（同局一唤·红随唤）；无红、旧巡应 → 0（零 API）；暂停中（停 None 即 _暂停中()）→ 只印、0。"""
-    应d = _读枝档(巡应枝, 巡应档) if 应d is None else 应d
-    键, 决 = 自决之键(应d)
-    if not 键:
-        return 0
-    片 = '｜'.join('「%s」' % x for x in (决.get('片') or [])) or '（片缺）'
-    由 = ('⛔ 自决红未清：总编辑之坐之答中「问作者／候作者之许」之式 %s 处（代扫至 %s UTC·自决之守.中问 同尺）：%s'
-          % (决.get('红'), _刻(决.get('扫至')), 片))
-    if _暂停中() if 停 is None else 停:
-        print('· 暂停中⛔唤（自决）：%s' % 由)
-        return 0
-    print(由)
-    try:
-        号 = 哨PR(仓) if 号 is None else 号
-        if not 号:
-            print('⛔ 哨 PR（头枝 %s）不在——唤不得：总编辑立之、订之' % 巡警枝)
-            return 1
-        if 键 in (_诸键(仓, 号, (int(决.get('首') or 0) or 今) - 600) if 键们 is None else 键们):
-            print('· 自决此局已唤（%s）——⛔再唤（同局一唤；红随唤）' % 键)
-            return 0
-        体 = ('【巡警·自决】%s\n\n%s\n\n总编辑：醒即照第一律自决自办（⛔候作者之许、⛔列选项请作者择），办毕再报；'
-              '并沙盒跑 `python3 工具/接棒守.py --巡`（代扫其後之答，无新红即清）。\n\n'
-              '⚠ 本跑红——哨 PR 之言即达作者（同局一唤）。\n\n%s' % (由, 第一律之印(根), 警记 % 键))
         (发 or (lambda b: _接口('POST', '/repos/%s/issues/%d/comments' % (仓, 号), {'body': b})))(体)
         print('✓ 已唤（哨 PR #%s·%s）' % (号, 键))
         return 1
@@ -1604,9 +1455,8 @@ def 云巡(试=False):
     if 私 and not 试:
         return 私停(仓, 今)
     应 = {} if 试 else (_读枝档(巡应枝, 巡应档) or {})
-    决rc = 0 if 试 else 自决之巡(仓, 今, 应d=应)      # 〔W908 环12③〕自决红未清 → 同局一唤而红（诸 rc 俱验；无红零 API）
     if rc == 0 and not 试:
-        return max(活守之巡(仓, 今, 应d=应), 决rc)   # 〔1119 执行之审·治1(e)〕巡应示存底迟逾二十四时 → 态变方唤而红（W908 环2(a)；W910 钩死⛔红⛔唤）；余 0（零 token）
+        return 活守之巡(仓, 今, 应d=应)   # 〔1119 执行之审·治1(e)〕巡应示存底迟逾二十四时 → 态变方唤而红（W908 环2(a)；W910 钩死⛔红⛔唤）；余 0（零 token）
     try:
         号 = 哨PR(仓)
         if not 号:
@@ -1632,166 +1482,17 @@ def 云巡(试=False):
             唤, 键 = True, '试·%d' % 今
         if not 唤:
             print('· 同局（%s）%d 分内已唤——⛔再唤（红随唤：二十分一红，⛔每五分一邮）' % (键, 唤之隔分))
-            return 决rc
+            return 0
         体 = ('【巡警】%s\n\n```\n%s\n```\n\n总编辑：醒即照总章三之5「醒於【巡】」办——沙盒跑 `python3 工具/接棒守.py --巡` 自验（⛔凭此言径派）。'
               '%s%s\n\n%s' % ('试唤（验唤醒之路·无须派）' if 试 else (卡之题(印) if rc == 4 else ('停书 %s 分' % 停分 if 停分 >= 0 else '器之报')),
                               印.strip()[:3000], ''.join('\n\n' + x for x in (闸由, 应由) if x),
                               '\n\n⚠ 本跑红——哨 PR 之言即达作者。' if (红 and not 试) else '', 警记 % 键))
         _接口('POST', '/repos/%s/issues/%d/comments' % (仓, 号), {'body': 体})
         print('✓ 已唤（哨 PR #%d·%s）' % (号, 键))
-        return max(1 if (红 and not 试) else 0, 决rc)
+        return 1 if (红 and not 试) else 0
     except Exception as e:
         print('⛔ 唤不成：%s' % e)
         return 1
-
-
-# ── ⑧本坐上下文之察〔W911 重造 环1②·1120 作者问「每次……都会唤醒对话……从头到尾会话再去读一遍……非常的消耗 token」〕──
-#   每唤之费 ∝ 本坐之上下文（缓存读·一时之档：唤隔 <60 方暖·坑61）——唤隔⛔改（逾一时即冷、每唤约十倍），减费之根唯上下文；本坐⛔能自压，唯作者键 /compact。
-#   沙盒之 --巡 印「止」（rc 0）之後：本坐为总编辑之坐（心跳.坐() 去前缀＝总编辑之号·同 席在跑吗.守书开头之判）→ 倒读本坐转录之尾
-#   （本坐转录·_读尾：64KB 起、至 8MB·⛔全读数十兆）求末一回 assistant 之入三项（自决之守.一回之上下文·同一把尺）与其模型；
-#   逾 巡压之界（〔W919〕二十万·与 活守(d) 同源同「>」；自决之守.压之界 照三十万）即印次行（stdout）「⚠ 本坐上下文 N 万（逾 M 万）：每唤约 $X——宜作者键 /compact
-#   （压後约 N 万）；答「止」并转此行告作者」（M 取其界·⛔写死；末句告本坐：兜底之令「印止即答止」而此行⛔转则作者⛔见——X151（原号 X134）之效⛔恃模型之裁）：
-#   〔1203 作者令〕费审之器删：每唤之 $ 不复算——只印其数与压後之底（压後之上下文·〔W919〕十万）。读不得、无模型、非总编辑之坐 → 静（⛔印、⛔崩、⛔改 rc）；
-#   云巡（--云巡）与 GitHub 之 --巡 ⛔调。活守(d) 之 态['上下文'] ⛔借：其量无模型（价须模型），借之仍须倒读其尾——故独读而同尺（一回之上下文）、同界（巡压之界）、同比。
-#   回：删此节、__main__ 之 上下文之印 一行、自测「W911 重造 环1②」之段（其调 上下文之察／上下文之印／察尾们）即复旧。
-压後之上下文 = 100000      # 〔W919·1124 作者压缩之令③〕压後之底约十万（设定/00_作者常令_不停之律.md:595·旧 150000 係 1120 之一回 154,657）
-巡压之界 = 200000          # 〔W919·1124 作者压缩之令①③〕巡之请压之界（一源）：纯巡每唤之读与压费之摊相抵处约二十万——活守(d)、⑧ 上下文之察 俱取之；
-                           #   自决之守.压之界（Stop 钩之示·诸坐俱载）照三十万⛔动（章之坐一章即换会话·罕逾）；钉：巡压之界 < 自决之守.压之界
-一唤之回 = 3               # 每唤约三回（跑 --巡、读其印、答「止」）
-察尾们 = (64 * 1024, 1024 * 1024, 8 * 1024 * 1024)
-
-
-def _坐号(s):
-    """会话之号去 session_／cse_ 之前缀（同 心跳.坐、席在跑吗.守书开头之判）。"""
-    return re.sub(r'^(session_|cse_)', '', str(s or '').strip())
-
-
-def 末回之用(路, 尾们=察尾们):
-    """→ (末一回 assistant 之入三项, 其模型)｜(0, '')：倒读转录之尾（尾们 依次放宽·⛔全读），逢 usage 非零之 assistant 之行即止。"""
-    import 自决之守
-    for n in 尾们:
-        for l in reversed(_读尾(路, n)):
-            if '"usage"' not in l or '"assistant"' not in l:
-                continue
-            try:
-                d = json.loads(l)
-            except Exception:
-                continue
-            c = 自决之守.一回之上下文(d)
-            if c:
-                return c, str((d.get('message') or {}).get('model') or '')
-        try:
-            if os.path.getsize(路) <= n:
-                break
-        except Exception:
-            break
-    return 0, ''
-
-
-def 上下文之察(坐=None, 录=None, 目=None, 尾们=察尾们):
-    """→ ''（静）｜「止」之次行（见 ⑧）。坐、录（转录之路）可注（自测）；目 留作旧调之容（〔1203〕价目⛔用）。"""
-    try:
-        if _坐号(坐 if 坐 is not None else _我()) != _坐号(总编辑):
-            return ''
-        路 = 本坐转录() if 录 is None else 录
-        if not 路:
-            return ''
-        界 = 巡压之界
-        C, 模 = 末回之用(路, 尾们)
-        if C <= 界 or not 模:      # 逾界方印（「>」·同 活守(d) 与 自决之守.压之示）
-            return ''
-        return ('⚠ 本坐上下文 %d 万（逾 %d 万）：每唤 %d 回俱重读之——宜作者键 /compact（压後约 %d 万）；答「止」并转此行告作者'
-                % (round(C / 10000), 界 // 10000, 一唤之回, 压後之上下文 // 10000))
-    except Exception:
-        return ''
-
-
-印次行之rc = (0, 8)   # 〔W924 复审〕rc 8（章停待裁）可持数时至数日、每三十分一唤：上下文与冷唤之示亦随之印（旧唯 rc 0 → 停待裁之际二示俱哑）
-
-
-def 上下文之印(rc, 察=None):
-    """沙盒之 --巡 於 巡(查印=True) 之後调之：rc 0（已印「止」）或 rc 8（已印章停待裁）而 上下文之察 有言 → 印为次行；余⛔印。rc ⛔改、⛔崩。"""
-    if rc not in 印次行之rc:
-        return
-    try:
-        言 = (察 or 上下文之察)()
-    except Exception:
-        言 = ''
-    if 言:
-        print(言)
-
-
-# ── ⑧之二 冷唤之察〔W911 重造 环1④·预审（声明之律 险5）：兜底之隔之声明可虚书——update_trigger 手改（或解停只开甲）而码不改，诸钉俱绿〕──
-#   零 token：倒读本坐转录之尾（同 末回之用·⛔全读），诸 assistant 之回（流式之重行同唤即聚）自末往前；同唤之回相隔 <十分（巡、读印、答）；
-#   本唤之首回 F 与前唤之末回 P 相隔逾一时（缓存一时之档·坑61）而 F 之缓存读 ≤ 其上下文之 5%、缓存写 ≥ 其半 → 冷：「止」之次行印
-#   「⚠ 本唤冷（隔 N 分）——兜底之令之实或已改：list_triggers 对 接棒守.兜底之令」。暂停令在（兜底之令俱停）、非总编辑之坐、读不得、
-#   前唤不在尾内 → 静（⛔印、⛔崩、⛔改 rc）；云巡⛔调。每唤之出（如 W912 之图之摘）亦入上下文——增印者须并算其费（坑61·预审 险12）。
-冷唤之界秒 = 3600
-同唤之聚秒 = 600
-
-
-def _停在():
-    try:
-        import 暂停令
-        return bool(暂停令.在(ROOT)[0])
-    except Exception:
-        return False
-
-
-def 冷唤之察(坐=None, 录=None, 停=None, 尾们=察尾们):
-    """→ ''（静）｜「⚠ 本唤冷……」（见 ⑧之二）。坐、录、停（→ 暂停否）可注（自测）。"""
-    from datetime import datetime
-    try:
-        if _坐号(坐 if 坐 is not None else _我()) != _坐号(总编辑) or (停 or _停在)():
-            return ''
-        路 = 本坐转录() if 录 is None else 录
-        if not 路:
-            return ''
-        for n in 尾们:
-            回 = []
-            for l in reversed(_读尾(路, n)):
-                if '"usage"' not in l or '"assistant"' not in l:
-                    continue
-                try:
-                    d = json.loads(l)
-                    m = d.get('message') or {}
-                    u = m.get('usage') or {}
-                    if d.get('type') != 'assistant' or not u:
-                        continue
-                    读, 写 = int(u.get('cache_read_input_tokens') or 0), int(u.get('cache_creation_input_tokens') or 0)
-                    回.append((datetime.fromisoformat(str(d['timestamp']).replace('Z', '+00:00')).timestamp(),
-                              读, 写, 读 + 写 + int(u.get('input_tokens') or 0)))
-                except Exception:
-                    continue
-            i = 0
-            while i + 1 < len(回) and 回[i][0] - 回[i + 1][0] < 同唤之聚秒:
-                i += 1
-            if i + 1 < len(回):
-                (t首, 读, 写, 全), t前 = 回[i], 回[i + 1][0]
-                if t首 - t前 <= 冷唤之界秒 or not 全 or 读 > 0.05 * 全 or 写 < 0.5 * 全:
-                    return ''
-                return ('⚠ 本唤冷（隔 %d 分·缓存写 %d 万）——兜底之令之实或已改（码之常 %s）：list_triggers 对 接棒守.兜底之令；答「止」并转此行告作者'
-                        % ((t首 - t前) // 60, round(写 / 10000), 兜底之刻()))
-            try:
-                if os.path.getsize(路) <= n:
-                    break
-            except Exception:
-                break
-        return ''
-    except Exception:
-        return ''
-
-
-def 冷唤之印(rc, 察=None):
-    """沙盒之 --巡 於 上下文之印 之後调之：rc 0 或 rc 8（印次行之rc）而 冷唤之察 有言 → 印为次行；余⛔印。rc ⛔改、⛔崩。"""
-    if rc not in 印次行之rc:
-        return
-    try:
-        言 = (察 or 冷唤之察)()
-    except Exception:
-        言 = ''
-    if 言:
-        print(言)
 
 
 def 派令之治(n, 主=None, 治=None):
@@ -2020,88 +1721,8 @@ def 在候():
         f.close()
 
 
-# ── 执行之查（W921 环6·X132、版之鲜、败之必见、段序之守之报、云巡之期）──
-#   沙盒（总编辑之坐）之 --巡 於活守之後、执行之图之前後印之（stderr·stdout 仍只「止」或旧印·rc ⛔动）：
-#   ①败（〔1203 作者令〕费审之器删：败之扫、无件之扫、执行之图之摘〔体系总图〕俱去）；
-#   ②版之鲜：写书之坐之心跳「器」之基（merge-base 之工具树）≠ origin/主:工具 → 🟡「旧版在跑」、主之工具变後已过一章界犹异 🔴、物不知 ⚪；
-#     本地 施-*／w9xx 之枝未入主：末笔後过一章界 🟡、过二 🔴；其 W 在施（工作流账 状态非「已成」）只列；
-#   ③段序之守之报：origin/主 末三封之 版本/第N章/_器之迹.md「段序之守之报」——每巡必印（三章俱无方转拦）；
-#   ④云巡之期：巡印带「期」而其时逾期之 1.5 倍 → 印 run_workflow 巡.yml 之令（补 cron 之疏·零 token）；
-#   ⑤唯异方印：⚠／🟡 之行同前巡（指纹去其数）即略；⛔／🔴／败／甲之拦／段序之守之报 每巡必印；摘逾时之行附前巡之 🔴 数。
-#   版之鲜⛔入 rc。
-巡之印态档 = os.path.join(os.path.dirname(锁档), '巡之印态.json')     # <git 公目>（同 锁档）
-
-
-def _git出(a, 根=None, 限=10):
-    try:
-        r = subprocess.run(['git', '-c', 'core.quotepath=off'] + list(a), cwd=根 or ROOT, capture_output=True, text=True, timeout=限)
-        return r.stdout if r.returncode == 0 else ''
-    except Exception:
-        return ''
-
-
-def 章界之数(自秒, 根=None):
-    """origin/主 上 自秒 之後之「封版#」之笔之数（章界）。"""
-    return sum(1 for 题 in _git出(['log', '--since=@%d' % (int(自秒) + 1), '--format=%s', '-n', '300', 'refs/remotes/origin/' + 主枝], 根).split('\n')
-               if '封版#' in 题)
-
-
-def 版之鲜(心=None, 根=None, 账=None):
-    """→ [行]（🟡／🔴／⚪／·）。心：云端心跳（巡() 所读·_巡之心）；崩之项即略（⛔崩巡）。"""
-    出 = []
-    try:
-        主树 = _git出(['rev-parse', 'refs/remotes/origin/%s:工具' % 主枝], 根).strip()
-        器 = (心 or {}).get('器') if isinstance(心, dict) else None
-        if isinstance(器, dict) and 器.get('基') and 主树 and 器['基'] != 主树:
-            坐 = str((心 or {}).get('坐') or '')[:12]
-            if subprocess.run(['git', 'cat-file', '-e', 器['基']], cwd=根 or ROOT, capture_output=True).returncode != 0:
-                出.append('⚪ 版之鲜：写书之坐（%s·第%s章）之工具树 %s 本地物不知——⛔判' % (坐, (心 or {}).get('章'), 器['基'][:12]))
-            else:
-                t = 提交之时(_git出(['log', '-1', '--format=%H', 'refs/remotes/origin/' + 主枝, '--', '工具'], 根).strip() or '0' * 40, 根)
-                n = 章界之数(t, 根) if t else 0
-                出.append('%s 版之鲜：写书之坐（%s·第%s章）旧版在跑——其基之工具树 %s ≠ 主枝 %s%s' % (
-                    '🔴' if n >= 1 else '🟡', 坐, (心 or {}).get('章'), 器['基'][:12], 主树[:12],
-                    ('（主之工具变後已过 %d 章界犹异：新坐自主枝起即愈；在跑之坐⛔中断）' % n) if n >= 1 else '（主之工具新变·本章封後之新坐即随）'))
-        try:
-            件们 = {x.get('id'): x for x in (账 if 账 is not None else json.load(open(os.path.join(根 or ROOT, '设定', '工作流账.json'), encoding='utf-8')).get('件') or [])}
-        except Exception:
-            件们 = {}
-        for b in _git出(['for-each-ref', '--format=%(refname:short)', 'refs/heads'], 根).split('\n'):
-            b = b.strip()
-            if not b or not (b.startswith('施-') or re.match(r'(?i)wt?9\d\d', b)):
-                continue
-            k = _git出(['rev-list', '--count', 'refs/remotes/origin/%s..%s' % (主枝, b)], 根).strip()
-            if not k.isdigit() or int(k) == 0:
-                continue
-            ct = 提交之时(b, 根)
-            n = 章界之数(ct, 根) if ct else 0
-            m = re.search(r'(?i)w(9\d\d)', b)
-            W = ('W' + m.group(1)) if m else ''
-            状 = str((件们.get(W) or {}).get('状态') or '')
-            if W and 状 and 状 != '已成':
-                出.append('· 版之鲜：本地 %s 未入主 %s 笔（%s 在施·%s·只列）' % (b, k, W, 状))
-            elif n >= 1:
-                出.append('%s 版之鲜：本地 %s 未入主 %s 笔，末笔後已过 %d 章界——入主或推 origin 备份/%s 而删本地枝（带由）' % ('🔴' if n >= 2 else '🟡', b, k, n, b))
-    except Exception as e:
-        出.append('⚠ 版之鲜之查崩（%s）' % type(e).__name__)
-    return 出
-
-
-def 末三封之报(心=None, 根=None):
-    """origin/主 末三封之 版本/第N章/_器之迹.md 之「段序之守之报」→ [行]；无即 []。"""
-    出 = []
-    try:
-        n = 末封之章(心)
-        for m in range(n, n - 3, -1):
-            文 = _git出(['show', 'refs/remotes/origin/%s:版本/第%d章/_器之迹.md' % (主枝, m)], 根)
-            if '## 段序之守之报' in 文:
-                出 += ['⛔ 段序之守之报·第%d章 %s' % (m, l[2:].strip()) for l in 文.split('## 段序之守之报', 1)[1].split('\n## ', 1)[0].split('\n')
-                      if l.startswith('- ')][:4]
-    except Exception:
-        pass
-    return 出
-
-
+# ── 云巡之期（W921 环6④）：沙盒之 --巡 印之（stderr·rc ⛔动）——巡印带「期」而其时逾期之 1.5 倍 → 印 run_workflow 巡.yml 之令（补 cron 之疏·零 token）。
+#   〔1204〕执行之查之余（版之鲜、段序之守之报、唯异方印）随文书之查删。
 def 巡印逾期(印d, 今=None):
     """巡印带「期」（云巡之期·分）而其时逾期之 1.5 倍 → 一行（补 cron 之疏之令）；无期、读不出 → ''。"""
     try:
@@ -2114,56 +1735,6 @@ def 巡印逾期(印d, 今=None):
     except Exception:
         pass
     return ''
-
-
-_必印式 = re.compile(r'^\S{1,2} 败 \S|^⚠ 图之摘逾时|^⚠ 无件之 Run ')   # 〔W919 环16〕无件之 Run 亦每巡必印   # 〔W921 环7〕败之印（断之败以 ⚠ 起）、摘逾时（附前巡 🔴 数）每巡必印至 --裁（方案环6④）
-
-
-def 印之滤(行们, 前=None):
-    """⑤唯异方印：→ (所印, 今之指纹, 略数)。⚠／🟡 起之行同前巡（指纹＝去其数）即略；余（⛔、🔴、败、·、题）俱印——
-    合 _必印式 之行虽以 ⚠ 起亦每巡必印。"""
-    前 = set(前 or ())
-    出, 指, 略 = [], [], 0
-    for l in 行们:
-        t = l.strip()
-        if t.startswith(('⚠', '🟡')) and not _必印式.search(t):
-            fp = re.sub(r'\d+(?:\.\d+)?', '#', t)[:200]
-            指.append(fp)
-            if fp in 前:
-                略 += 1
-                continue
-        出.append(l)
-    return 出, 指, 略
-
-
-def _印态(写=None):
-    try:
-        if 写 is not None:
-            json.dump(写, open(巡之印态档, 'w', encoding='utf-8'), ensure_ascii=False)
-            return 写
-        return json.load(open(巡之印态档, encoding='utf-8'))
-    except Exception:
-        return {}
-
-
-def 执行之查(心=None, 印d=None, 态=None, 今=None, 写态=True):
-    """→ [行]（印於 stderr）：版之鲜、段序之守之报、云巡之期——唯异方印；态之指纹随写。崩项只 ⚠。
-    〔1203 作者令〕败之项、无件之项、图之项随其器删。"""
-    态 = _印态() if 态 is None else 态
-    前指 = 态.get('指') or []
-    行 = []
-    行 += 版之鲜(心)
-    行 += 末三封之报(心)
-    x = 巡印逾期(印d, 今)
-    if x:
-        行.append(x)
-    出, 指, 略 = 印之滤(行, 前指)
-    if 略:
-        出.append('·（⚠／🟡 同前巡 %d 行略·唯异方印）' % 略)
-    态['指'] = 指
-    if 写态:
-        _印态(态)
-    return 出
 
 
 def 自测():
@@ -2293,11 +1864,7 @@ def 自测():
       and 参['source_revision'] == 参['outcome_branch'] == 主枝 and 参['source_url'] == 源 and __import__('re').match(r'^https://github\.com/[^/]+/[^/]+$', 源)
       and '第 411 章' in 参['prompt'] and '--跳 411' in 参['prompt'] and not 参['prompt'].startswith('【重派】'))
     T('⑦之二 重派：令首带【重派】、余同', 派之参(411, True, '第411章')['prompt'] == '【重派】' + 参['prompt'])
-    import importlib.util as _iu5
-    T('⑦之五 题名实务：大审到期即名其段（1024 作者疑「怎么开始写 411」）〔1203：大审 已删·免〕',
-      _iu5.find_spec('大审') is None or 务之名(411, 上审=407, 待至=410) == '大审第408—410章（审毕暂停）' and 务之名(421, 上审=410, 待至=410) == '大审第411—420章（後接第421章）'
-      and 务之名(412, 上审=410) == '第412章' and 务之名(411, 上审=410) == '第411章'
-      and 务之名(481, 上审=470, 段至=481) == '大审第471—480章（审毕、立第481—490章之段案验过後暂停·⛔写第481章）' and 务之名(481, 上审=470, 段至=491) == '大审第471—480章（後接第481章）')   # ★1120 待之段案至
+    T('⑦之五〔1204〕题恒「第N章」（大审已删·务之名随去）', 'def 务之名' not in src and 派之参(412)['title'] == '九鼎镇气·第412章')
     T('⑦之六 令⛔言「写」第 N 章（实务由交接判）', '照其所判办' in 参['prompt'] and not 参['prompt'].startswith('写'))
     令 = 派令(411, 今=lambda: 0)
     T('⑦之三 派令：入总编辑之会话、二分後、令中之参可原样解回', 令['persistent_session_id'] == 总编辑
@@ -2321,7 +1888,7 @@ def 自测():
       and _隔(_常分) == 兜底之隔分 == 30 and _限 // 60 + 兜底之隔分 + 5 <= 60 and _隔(_降分) == 20 and _限 // 60 + _隔(_降分) + 5 <= 50
       and 兜底之分() == sorted(_常分) and 兜底之分(True) == sorted(_降分) and 兜底之刻() == ':27 :57' and 兜底之刻(True) == ':07 :27 :47'
       and [x[0] for x in 兜底之令] == ['甲', '乙', '丙'] and len({x[1] for x in 兜底之令}) == 3 and all(str(x[1]).startswith('trig_') for x in 兜底之令)
-      and 兜底之令[0][1] == _席.守书之令 and 兜底之令[0][4] is True)   # 旧三令之号之去：法用册「废·停书之巡三令与每时之警报」之去证守之
+      and 兜底之令[0][1] == _席.守书之令 and 兜底之令[0][4] is True)
     T('⑩之六 兜底之巡每令一时至多一跑（平台定时之令最短一时·1117 拒「27,57 * * * *」之一令）：常、降之 cron 俱五栏、分栏只一数（0—59）、余栏俱「*」',
       all(len(c.split()) == 5 and re.fullmatch(r'[0-9]{1,2}', c.split()[0]) and int(c.split()[0]) < 60 and c.split()[1:] == ['*'] * 4
           for _, _, 常, 降之, _ in 兜底之令 for c in (常, 降之)))
@@ -2586,8 +2153,8 @@ def 自测():
           and _桩('停')[3][1][:2] == (0, '') and '四续' in _桩('停')[3][1][2]
           and _桩('停')[3][2][:2] == (0, '') and '902:巡环·章-478' in _桩('停')[3][2][2]
           and _桩('停')[3][3][0] == 0 and '"xu": "1"' in _桩('停')[3][3][1]))
-    T('⑪之三c 云巡先印 巡() 之出、後跑 自决之巡／活守之巡（巡.yml 以印之首行定局之所恃）',
-      _段云.index('print(印.rstrip())') < _段云.index('自决之巡(仓, 今') < _段云.index('活守之巡(仓, 今'))
+    T('⑪之三c 云巡先印 巡() 之出、後跑 活守之巡（巡.yml 以印之首行定局之所恃）；〔1204〕自决之巡删',
+      _段云.index('print(印.rstrip())') < _段云.index('活守之巡(仓, 今') and '自决之巡' not in src)
     _旧A, _新B = '018旧坐_封477', '018新坐_写478'
     T('⑪之十 早止判（W910·章推之環·复核要害）：主枝含章-N 而心跳之章 ≥N+1 且其坐异於章-N 之封者（旧坐）→真；旧坐持 N+1（封版之坐先跳 N+1 後推章-N、至主含方收）→假（局悬 rc 1）；'
       '旧坐不可取、心跳之坐空或未名→假（rc 3·坐之易不可验）；暂停→真（⛔问含·无可察）；交棒中（章 None·毕）、主未含、心跳之章 ≤N、非 int（字串、bool）→假（rc 1）；读不出（非 dict）、N 非数→假（rc 2）',
@@ -2657,7 +2224,7 @@ def 自测():
       and _段巡.index('return 5') < _段巡.index('return 7') < _段巡.index('return 6') < _段巡.index("print('止')"))
     T('⑪之八 云巡：仓私即自停（disable·在唤之前）、唤而未应即红；红随唤（不唤之跑⛔红）；落巡印记所判之心跳',
       '私停(仓, 今)' in _段云 and _段云.index('私停(仓, 今)') < _段云.index('哨PR(仓)') and '应判(' in _段云
-      and "return 决rc\n" in _段云.split('if not 唤:')[1].split('体 =')[0] and '心=d' in _段云 and '_巡之心' in _段云   # 〔W908 环12③〕同局已唤⛔红（唯自决之唤之红随之）
+      and "return 0\n" in _段云.split('if not 唤:')[1].split('体 =')[0] and '心=d' in _段云 and '_巡之心' in _段云   # 同局已唤⛔红
       and '/disable' in src.split('def 私停(')[1].split('\ndef ')[0])
     T('⑦之四 诸印之令俱指 --派令（⛔手拟【派】）', src.count('--派令 %s') >= 2 and '令「【派】开第' not in src)
     _起们 = []
@@ -2928,7 +2495,7 @@ def 自测():
               and 容器起之时(1000, 源=os.path.join(_dd3, '无')) is None and isinstance(容器起之时(int(time.time())), (float, type(None))))
     except Exception as e:
         T('活守②之七〔W922 环1·X157〕之测崩：%s %s' % (type(e).__name__, e), False)
-    # 验3：钩死之自决代扫与补印（转录以 11-16 之真句造：11:31 红、11:40 红、「等你下令（暂停令）」绿）
+    # 验3：钩死之补印（转录以 11-16 之真句造；〔1204〕自决之代扫删）
     with tempfile.TemporaryDirectory() as _dd:
         _录 = os.path.join(_dd, 'fc.jsonl')
         def _写录(诸, 续=False):
@@ -2959,17 +2526,15 @@ def 自测():
         with contextlib.redirect_stdout(io.StringIO()) as _o3:
             _s3 = 跑(_t + 3600)
         _o1, _o2, _o3 = _o1.getvalue(), _o2.getvalue(), _o3.getvalue()
-        T('活守③〔治1·c·验3〕钩死（第三缺）：扫末活以来之答——「这一步要你点头」（11:31）、「等你开好两步验证跟我说一声」（11:40）→ 自决红；'
-          '「等你下令（暂停令）」→ ⛔红；首见钩死即补印一回、钩死起＝首缺；〔W910〕钩死之 ⚠ 书「钩复载已弃·以巡代钩」（⛔「待甲」）',
-          _s1['钩'] == '死' and _s1['钩死起'] == _t - 3600 and _o1.count('自决红') == 2 and '要你点头' in _o1 and '跟我说' in _o1
-          and '等你下令' not in _o1 and '钩死' in _o1 and _补[:1] == ['首见钩死']
-          and '（钩复载已弃·以巡代钩：本巡代扫自决、代印开头之串）' in _o1 and '待甲' not in _o1)
-        T('活守③之二 其後之巡只扫增量（⛔复红旧句）、见 compact_boundary 即再补印；钩复活即清（⛔扫、⛔补、钩死起空、偏进至末）',
-          _o2.count('自决红') == 1 and '要不要我' in _o2 and _补 == ['首见钩死', 'compact 之後 1 回']
-          and _s3['钩'] == '活' and _s3['钩死起'] is None and '自决红' not in _o3 and len(_补) == 2 and _s3['偏'] == os.path.getsize(_录))
-        T('活守③之三〔治1·d〕〔1203〕上下文逾界⛔再印「减本坐之活」（⛔压总编辑之读）、上下文照记；费审之器删：每日首巡⛔再记本坐之费',
-          '减本坐之活' not in _o1 and '/compact' not in _o1 and '减本坐之活' not in _o2 and _s1['上下文'] == 334567
-          and 'def 记本坐之费' not in src and '费审' not in src.split('def 活守(')[1].split('\ndef ')[0])
+        T('活守③〔治1·c·验3〕钩死（第三缺）：首见钩死即补印一回、钩死起＝首缺；〔W910〕钩死之 ⚠ 书「钩复载已弃·以巡代钩」（⛔「待甲」）；〔1204〕⛔代扫自决',
+          _s1['钩'] == '死' and _s1['钩死起'] == _t - 3600 and '自决' not in _o1
+          and '钩死' in _o1 and _补[:1] == ['首见钩死']
+          and '（钩复载已弃·以巡代钩：本巡代印开头之串）' in _o1 and '待甲' not in _o1)
+        T('活守③之二 其後之巡只扫增量、见 compact_boundary 即再补印；钩复活即清（⛔补、钩死起空、偏进至末）',
+          _补 == ['首见钩死', 'compact 之後 1 回']
+          and _s3['钩'] == '活' and _s3['钩死起'] is None and len(_补) == 2 and _s3['偏'] == os.path.getsize(_录))
+        T('活守③之三〔1204〕上下文、费之记俱删（活守之态⛔带上下文、自决）',
+          '上下文' not in _s1 and '自决' not in _s1 and '自决' not in src.split('def 活守(')[1].split('\ndef ')[0])
         json.dump({}, open(_态档, 'w'))
         with contextlib.redirect_stdout(io.StringIO()):
             _s4 = 跑(_t)
@@ -3007,7 +2572,7 @@ def 自测():
       '〔W910〕钩死逾二十四时而存底不迟 → ⛔唤⛔红；唤之言⛔书钩死；云巡 rc 0 之支走之（私停之後）',
       _r1 == 1 and len(_发) == 1 and (警记 % _日键) in _发[0] and _r2 == 0 and _r3 == 0 and _r4 == 0 and _r5 == 0
       and '钩死' not in _发[0] and '存底迟' in _发[0]
-      and 'return max(活守之巡(仓, 今, 应d=应), 决rc)' in _段云 and _段云.index('私停(仓, 今)') < _段云.index('return max(活守之巡(仓, 今, 应d=应), 决rc)'))
+      and 'return 活守之巡(仓, 今, 应d=应)' in _段云 and _段云.index('私停(仓, 今)') < _段云.index('return 活守之巡(仓, 今, 应d=应)'))
     # 〔1119 执行之审·复核〕暂停中⛔唤：巡判 暂停→止→rc 0→云巡走 活守之巡；巡应停於末回之态，存底迟逾二十四时即恒红——每日一唤一红一邮（总章 §三.5「三令俱停」）
     import 暂停令 as _停令2
     _原在2 = _停令2.在
@@ -3035,66 +2600,9 @@ def 自测():
       and '_态 = 活守(守先在=_守先在)' in _段沙 and 'redirect_stdout(sys.stderr):\n                _态 = 活守(' in _段沙
       and _段沙.find('_态 = 活守(') < _段沙.find('_rc = 巡(查印=True)') and '落巡应(_rc, 态=_态, 前=_前巡应)' in _段沙)
     _串 = 开头之串()
-    T('活守⑥〔治1·c〕补印之串＝ .claude/settings.json 之 SessionStart（startup|compact|clear）原令（总章至「## 一、」、法用之守 --报 --首 前六行；〔1203〕⛔费哨 --章）——⛔另拟',
-      "awk '/^## 一、/{exit}1' 00_总章.md" in _串 and '法用之守.py --报 --首' in _串 and '费哨.py --章' not in _串
+    T('活守⑥〔治1·c〕补印之串＝ .claude/settings.json 之 SessionStart（startup|compact|clear）原令（总章至「## 一、」；〔1204〕⛔印他器之报）——⛔另拟',
+      "awk '/^## 一、/{exit}1' 00_总章.md" in _串 and '--报' not in _串
       and "'CLAUDE_PROJECT_DIR=根'" not in src and 'CLAUDE_PROJECT_DIR=根' in src.split('def 补印(')[1].split('\ndef ')[0])
-    # 〔W908 环12〕自决之机·GitHub 之半：①--巡 首行印第一律之首句（唯一之源）；②代扫之果入巡应；③云巡读之、自决红未清即唤（同局一唤）。
-    #   回灌：首行另写其文或移於活守之後、句断於括引之内、巡应缺「自决」或漏余态、连红之巡易其首（同局二唤）、红 0 亦取哨 PR、暂停中唤、云巡⛔调或调於私停之前 → 各即红。
-    _句 = 第一律之句()
-    _总文 = open(os.path.join(ROOT, 总章档), encoding='utf-8').read()
-    with tempfile.TemporaryDirectory() as _dz:
-        open(os.path.join(_dz, 总章档), 'w', encoding='utf-8').write('# 总章\n\n**★第一律·自决（甲令「一。二：三」·坑55）：我自决（问之⛔。）；⛔问作者。余句。**\n')
-        _伪句 = 第一律之句(_dz)
-        _dz2 = os.path.join(_dz, '空')
-        os.makedirs(_dz2)
-        _缺句, _缺印 = 第一律之句(_dz2), 第一律之印(_dz2)
-        open(os.path.join(_dz2, 总章档), 'w', encoding='utf-8').write('# 总章\n\n**★唯一之的**：x。\n')
-        _无律 = 第一律之句(_dz2)
-    T('自决①〔W908 环12①〕第一律之句＝00_总章.md「第一律·自决」之首句照录（括、引之内之「：」「。」⛔断）；档缺、无其律即空而印「⚠ 第一律读不得」；'
-      '沙盒之 --巡 首行印之（stderr·在存底守与活守之前）；本器⛔另写其文',
-      bool(_句) and _句 in _总文 and _句.startswith('我是最高责任人') and _句.endswith('。') and '至高无上之权' in _句
-      and 第一律之印() == '第一律·自决（00_总章.md）：' + _句 and _伪句 == '我自决（问之⛔。）；⛔问作者。'
-      and _缺句 == '' and _缺印.startswith('⚠ 第一律读不得') and _无律 == ''
-      and 'sys.stderr.write(第一律之印()' in _段沙 and -1 < _段沙.find('sys.stderr.write(第一律之印()') < _段沙.find('_守先在 = True') < _段沙.find('_态 = 活守(')
-      and '至高无上之权' not in src and '第一律之印(根)' in src.split('def 自决之巡(')[1].split('\ndef ')[0])
-    _体9 = json.loads(巡应之体(0, _今, dict(_s1)))
-    T('自决②〔W908 环12②〕代扫之果入巡应：钩死扫得二红 → 自决｛红 2、片含「要你点头」、首＝11:31 之刻、扫至＝本巡｝；连红之巡承旧首（同局）；'
-      '钩复活 → 红 0、首空、由「钩活」；疑 → 红 0、由「钩疑」；巡应之体并「自决」（余态仍⛔出）；自决之果：红 0 首空、末三片各≤80 字、转录之时坏即取今',
-      _s1['自决']['红'] == 2 and any('要你点头' in x for x in _s1['自决']['片']) and _s1['自决']['首'] == _录时('2026-11-16T11:31:32.984Z')
-      and _s1['自决']['扫至'] == _t and _s1['自决首'] == _s1['自决']['首']
-      and _s2['自决']['红'] == 1 and _s2['自决']['首'] == _s1['自决']['首'] and '要不要我' in _s2['自决']['片'][0]
-      and _s3['自决']['红'] == 0 and _s3['自决']['首'] is None and '钩活' in _s3['自决']['由'] and _s3['自决首'] is None
-      and _s4['自决']['红'] == 0 and '钩疑' in _s4['自决']['由']
-      and _体9.get('自决') == _s1['自决'] and not any(k in _体9 for k in ('偏', '录', '自决首', '无钩', '扫自'))
-      and 自决之果([], 9) == {'扫至': 9, '红': 0, '片': [], '首': None} and 自决之果([(0, 'x')], 9)['首'] == 9
-      and 自决之果([(5, 'a' * 100)], 9)['片'] == ['a' * 80] and 自决之果([(k, str(k)) for k in range(1, 6)], 9, 7) == {'扫至': 9, '红': 5, '片': ['3', '4', '5'], '首': 7})
-    _应9 = {'时': _今, 'rc': 0, '自决': {'扫至': _今, '红': 2, '片': ['这一步要你点头', '跟我说一声'], '首': _今 - 600}}
-    _键9 = 自决之键(_应9)[0]
-    _发9, _调9 = [], []
-    _原接9 = globals()['_接口']
-    try:
-        globals()['_接口'] = lambda 法, 径, 体=None: (_调9.append((法, 径)) or ([{'user': {'type': 'Bot'}, 'body': 警记 % _键9}] if '/comments' in 径 else [{'number': 1}]))
-        with contextlib.redirect_stdout(io.StringIO()) as _o9:
-            _q1 = 自决之巡('o/r', _今, 应d=_应9, 号=1, 键们=set(), 发=_发9.append, 停=False)
-            _q2 = 自决之巡('o/r', _今, 应d=_应9, 号=1, 键们={_键9}, 发=_发9.append, 停=False)
-            _q3 = 自决之巡('o/r', _今, 应d=dict(_应9, 自决=dict(_应9['自决'], 红=0)), 发=_发9.append, 停=False)
-            _q4 = 自决之巡('o/r', _今, 应d={'时': _今, 'rc': 0}, 发=_发9.append, 停=False)
-            _调前 = len(_调9)
-            _q5 = 自决之巡('o/r', _今, 应d=_应9, 号=1, 键们=set(), 发=_发9.append, 停=True)
-            _q6 = 自决之巡('o/r', _今, 应d=_应9, 发=_发9.append, 停=False)      # 键们 None → _诸键（哨 PR 之言）见同键 → ⛔再唤
-    finally:
-        globals()['_接口'] = _原接9
-    _o9 = _o9.getvalue()
-    T('自决③〔W908 环12③〕云巡之自决之巡：自决红未清 → 唤（键「自决·<首>」、言附片与第一律之句）而红；同局已唤（键们、或哨 PR 之言）→ ⛔唤⛔红；'
-      '红 0、旧巡应 → 0 且⛔取哨 PR（零 API）；暂停中 → 只印、0；云巡於私停之後、rc 之分支之前调之（读巡应一回），诸 rc 之返并其 rc',
-      _键9 == '自决·' + time.strftime('%Y-%m-%dT%H:%MZ', time.gmtime(_今 - 600)) and _q1 == 1 and len(_发9) == 1
-      and all(k in _发9[0] for k in ('【巡警·自决】', '「这一步要你点头」', _句, 警记 % _键9, '接棒守.py --巡'))
-      and _q2 == 0 and _q3 == 0 and _q4 == 0 and _调前 == 0 and _q5 == 0 and '暂停中⛔唤（自决）' in _o9 and _q6 == 0 and len(_发9) == 1
-      and any('/comments' in p and 'since=' in p for _, p in _调9)
-      and 自决之键({'时': 1, '自决': '坏'}) == ('', None) and 自决之键({'时': _今, '自决': {'红': 1, '首': None}})[0] == '自决·' + time.strftime('%Y-%m-%dT%H:%MZ', time.gmtime(_今))
-      and "决rc = 0 if 试 else 自决之巡(仓, 今, 应d=应)" in _段云
-      and _段云.index('私停(仓, 今)') < _段云.index('自决之巡(仓, 今, 应d=应)') < _段云.index('if rc == 0 and not 试')
-      and 'return max(1 if (红 and not 试) else 0, 决rc)' in _段云 and '_暂停中() if 停 is None else 停' in src.split('def 自决之巡(')[1].split('\ndef ')[0])
     # ── W908 环2（接棒守之判六改·每改一局钉之）──
     #   (a) 活守之键态变方唤（旧键带日：钩死起 11-19 18:27:54 UTC → 11-20 18:28 起每日一空唤一红）
     #   〔W910〕钩死⛔作红与唤之由（钩复载已弃·以巡代钩）：键唯存底迟之起定——钩死逾二十四时、复活再死俱⛔唤
@@ -3263,7 +2771,7 @@ def 自测():
       and _L9[1:-1] == ['  ' + x for x in _推报9.报之语(_m报9)]
       and 卡之题(_c9) == '合入之卡 37 分·章-473' and 云巡判(4, {'章': 474, '时': _今8}, _今8, [], _c9)[1] == 'rc4·473'
       and '推报.报之语(r)' in _段卡 and '冲突之档' not in _卡8(37, 坏=lambda n: ('章-473', dict(_m报, 果='红', 因='', 冲突=None))))
-    # 〔W911 重造 环1③〕①降之粘（巡() 之桩·落巡应 真跑而 _砌 与推俱桩）②上下文之察（假转录）③坑61 之钉——逐一退其改即红
+    # 〔W911 重造 环1③〕①降之粘（巡() 之桩·落巡应 真跑而 _砌 与推俱桩）②坑61 之钉——逐一退其改即红
     import 心跳 as _心11, 暂停令 as _停令11, io as _io11, contextlib as _cl11
     _今11 = int(time.time())     # 巡() 以真钟判心跳之鲜
     _原11 = {k: globals()[k] for k in ('_读枝档', '合入之卡', '巡印之由', '对拍判', '派令之治', '_砌', '章停待裁')}
@@ -3363,122 +2871,12 @@ def 自测():
           and _rc8 == 8 and _印8.strip() == _言24 and '止' not in _印8.strip().split('\n')
           and _rc0 == 0 and _印0.strip() == '止' and _rc云 == 0 and _印云.strip() == '止'
           and "章停待裁" not in src.split('def 云巡(')[1].split('\ndef ')[0])
-        _o8 = _io11.StringIO()          # 〔W924 复审〕rc 8 可持数日、每三十分一唤：上下文、冷唤之示⛔随之哑
-        with _cl11.redirect_stdout(_o8):
-            上下文之印(8, 察=lambda: '⚠ 上'); 冷唤之印(8, 察=lambda: '⚠ 冷')
-            上下文之印(2, 察=lambda: '⚠ 二'); 冷唤之印(4, 察=lambda: '⚠ 四'); 冷唤之印(6, 察=lambda: '⚠ 六')
-        T('W924 复审：rc 8（章停待裁）之巡亦印上下文、冷唤之次行（印次行之rc＝0、8）；rc 2／4／6 照⛔印', _o8.getvalue() == '⚠ 上\n⚠ 冷\n')
     except Exception as e:
         T('W924 巡之盲之测崩：%s %s' % (type(e).__name__, e), False)
     finally:
         globals().update(_原24)
         _sh24.rmtree(_根24, ignore_errors=True)
-    _总11 = 总编辑
-
-    def _录11(目录, 名, 末们, 前填=0, 後填=0):
-        """假转录：前填（字节）之 user 行、末们 [(入三项之和, 模型)] 之 assistant 行、後填之 user 行（无 usage）。"""
-        路 = os.path.join(目录, 名)
-        填 = json.dumps({'type': 'user', 'message': {'role': 'user', 'content': 'x' * 4000}}) + '\n'
-        with open(路, 'w', encoding='utf-8') as f:
-            f.write(填 * (前填 // len(填)))
-            for c, 模 in 末们:
-                f.write(json.dumps({'type': 'assistant', 'message': {'model': 模, 'usage': {
-                    'input_tokens': 2, 'cache_read_input_tokens': c - 1002, 'cache_creation_input_tokens': 1000, 'output_tokens': 50}}}) + '\n')
-            f.write(填 * (後填 // len(填)))
-        return 路
-    with tempfile.TemporaryDirectory() as _d11:
-        _r31 = _录11(_d11, 'a.jsonl', [(500000, 'claude-opus-5-5'), (210000, 'claude-opus-5-5')], 後填=3000)   # 〔W919〕界 二十万：21 万印、19 万静（只认末回）
-        _r29 = _录11(_d11, 'b.jsonl', [(490000, 'claude-opus-5-5'), (190000, 'claude-opus-5-5')])
-        _r大 = _录11(_d11, 'd.jsonl', [(210000, 'claude-opus-5-5')], 前填=30 * 1024 * 1024, 後填=2 * 1024 * 1024)
-        _言31 = 上下文之察(坐=_总11, 录=_r31)
-        _t11 = time.time()
-        _言大 = 上下文之察(坐='cse_' + _总11.replace('session_', ''), 录=_r大)
-        _秒11 = time.time() - _t11
-        _o11 = _io11.StringIO()
-        with _cl11.redirect_stdout(_o11):
-            print('止')
-            _印rc = 上下文之印(0, 察=lambda: 上下文之察(坐=_总11, 录=_r31))
-        _o29, _o2, _o坏 = _io11.StringIO(), _io11.StringIO(), _io11.StringIO()
-        with _cl11.redirect_stdout(_o29):
-            print('止')
-            上下文之印(0, 察=lambda: 上下文之察(坐=_总11, 录=_r29))
-        with _cl11.redirect_stdout(_o2):
-            上下文之印(2, 察=lambda: 上下文之察(坐=_总11, 录=_r31))
-        with _cl11.redirect_stdout(_o坏):
-            上下文之印(0, 察=lambda: 1 / 0)
-        _静 = [上下文之察(坐=_总11, 录=_r29), 上下文之察(坐=_总11, 录=os.path.join(_d11, '缺.jsonl')), 上下文之察(坐=_总11, 录=''),
-              上下文之察(坐='ABC123', 录=_r31), 上下文之察(坐='', 录=_r31)]
-        _界言 = [上下文之察(坐=_总11, 录=_录11(_d11, 'e%d.jsonl' % c, [(c, 'claude-opus-5-5')])) for c in (巡压之界, 巡压之界 + 1)]   # 界之比「>」·同 活守(d)
-        _境11 = {k: os.environ.get(k) for k in ('HOME', 'CLAUDE_CODE_REMOTE_SESSION_ID', 'CLAUDE_SESSION_ID', 'CLAUDE_CODE_SESSION_ID')}
-        _uuid11 = '0f9e8d7c-6b5a-4321-9fed-cba987654321'
-        os.makedirs(os.path.join(_d11, '.claude', 'projects', '-home-user'))
-        _录11(os.path.join(_d11, '.claude', 'projects', '-home-user'), _uuid11 + '.jsonl', [(210000, 'claude-opus-5-5')])
-        try:                         # 默之路（__main__ 所走·⛔注 坐／录）：坐取 心跳.坐()（REMOTE 之号＝总编辑）、录取 CLAUDE_CODE_SESSION_ID 之转录
-            os.environ.update(HOME=_d11, CLAUDE_CODE_REMOTE_SESSION_ID='cse_' + _坐号(_总11), CLAUDE_CODE_SESSION_ID=_uuid11)
-            os.environ.pop('CLAUDE_SESSION_ID', None)
-            _默言 = 上下文之察()
-            os.environ.pop('CLAUDE_CODE_REMOTE_SESSION_ID')      # 唯 CLAUDE_CODE_SESSION_ID（uuid·永⛔等总编辑）→ 静
-            _默静 = 上下文之察()
-        finally:
-            for k, v in _境11.items():
-                os.environ.pop(k, None) if v is None else os.environ.__setitem__(k, v)
-    _段沙11 = _段主.split("if '--巡' in a:")[1].split('sys.exit(_rc)')[0]
-    T('W911 重造 环1②上下文之察〔W919 界 二十万〕：末回 21 万 → 「止」之次行「⚠ 本坐上下文 21 万（逾 20 万）：每唤 3 回俱重读之——宜作者键 /compact（压後约 10 万）；答「止」并转此行告作者」'
-      '（〔1203〕费审删：⛔$；只认末回；界取 巡压之界·⛔写死；压後取 压後之上下文 十万；巡压之界 < 自决之守.压之界〔二界之序〕；末句告本坐转之）、首行恒「止」、rc 非 0 ⛔印、察崩⛔崩；19 万、恰二十万（「>」·同 活守(d)）、转录缺、非总编辑之坐 → 静；'
-      '默之路（⛔注 坐／录）：REMOTE 之号＝总编辑即印、唯 CLAUDE_CODE_SESSION_ID 即静；'
-      '三十兆之转录倒读其尾（_读尾·至 8MB·⛔全读）≤ 1 秒（%.3f 秒·末回後二兆⛔usage 亦得）；沙盒之 --巡 於 巡(查印=True) 之後、落巡应之前调之，GitHub 之 --巡 与云巡⛔调' % _秒11,
-      _言31 == '⚠ 本坐上下文 21 万（逾 20 万）：每唤 3 回俱重读之——宜作者键 /compact（压後约 10 万）；答「止」并转此行告作者' and _言大 == _言31 and _秒11 <= 1.0
-      and _界言[0] == '' and _界言[1].startswith('⚠ 本坐上下文 20 万（逾 20 万）') and _默言 == _言31 and _默静 == ''
-      and 巡压之界 == 200000 and 压後之上下文 == 100000
-      and '界 = 巡压之界' in src.split('def 上下文之察(')[1].split('\ndef ')[0] and '界 = 自决之守.压之界' not in src.split('def 上下文之察(')[1].split('\ndef ')[0]
-      and _o11.getvalue().split('\n')[:2] == ['止', _言31] and _印rc is None and _o29.getvalue() == '止\n'
-      and _o2.getvalue() == '' and _o坏.getvalue() == '' and _静 == [''] * 5
-      and 'reversed(_读尾(路, n))' in src.split('def 末回之用(')[1].split('\ndef ')[0] and '.read()' not in src.split('def 末回之用(')[1].split('\ndef ')[0]
-      and max(察尾们) <= 8 * 1024 * 1024
-      and _段沙11.find('_rc = 巡(查印=True)') < _段沙11.find('上下文之印(_rc)') < _段沙11.find('落巡应(_rc')
-      and _段沙11.find('GITHUB_ACTIONS') < _段沙11.find('上下文之印(_rc)')
-      and '上下文之' not in src.split('def 云巡(')[1].split('\ndef ')[0].split('\n# ──')[0] and '上下文之' not in src.split('def 巡(查印=False):')[1].split('\ndef ')[0])
-
-    # 〔W911 重造 环1④〕冷唤之察：假转录（回以 id 去重·流式之重行）——隔二时而首回缓存读 0 → 印；隔三十分、首回暖、暂停、非总编辑、rc 非 0、察崩 → 静
-    def _录14(目录, 名, 回们):
-        """回们：[(id, 距今秒〔负〕, 读, 写〔, 入〕)] 依时序；每回写两行（流式）。"""
-        from datetime import datetime as _dt14, timezone as _tz14
-        路 = os.path.join(目录, 名)
-        with open(路, 'w', encoding='utf-8') as f:
-            for i, 秒, 读, 写, *入 in 回们:
-                for _ in range(2):
-                    f.write(json.dumps({'type': 'assistant', 'timestamp': _dt14.fromtimestamp(time.time() + 秒, _tz14.utc).isoformat().replace('+00:00', 'Z'),
-                                        'message': {'id': i, 'model': 'claude-opus-5-5', 'usage': {'input_tokens': (入 or [2])[0], 'cache_read_input_tokens': 读,
-                                                                                                 'cache_creation_input_tokens': 写}}}) + '\n')
-                f.write(json.dumps({'type': 'user', 'message': {'role': 'user', 'content': 'x'}}) + '\n')
-        return 路
-    with tempfile.TemporaryDirectory() as _d14:
-        _冷 = _录14(_d14, '冷.jsonl', [('p1', -9010, 300000, 500), ('p2', -9000, 300500, 400), ('f1', -1800, 0, 301000), ('f2', -1790, 301000, 300)])
-        _暖 = _录14(_d14, '暖.jsonl', [('p1', -3700, 300000, 500), ('f1', -1800, 300500, 900), ('f2', -1790, 301000, 300)])
-        _隔暖 = _录14(_d14, '隔暖.jsonl', [('p1', -9000, 300000, 500), ('f1', -1800, 299000, 2000)])
-        _无前 = _录14(_d14, '无前.jsonl', [('f1', -1800, 0, 301000), ('f2', -1790, 301000, 300)])
-        _近冷 = _录14(_d14, '近冷.jsonl', [('p1', -3610, 300000, 500), ('f1', -1800, 0, 301000)])     # 隔三十分而缓存写（如 /compact 後）→ 静（界在一时）
-        _半暖 = _录14(_d14, '半暖.jsonl', [('p1', -9000, 300000, 500), ('f1', -1800, 100000, 201000)])  # 隔二时而缓存读逾 5%（半暖）→ 静
-        _无存 = _录14(_d14, '无存.jsonl', [('p1', -9000, 300000, 500), ('f1', -1800, 0, 1000, 300000)])  # 隔二时而缓存写不及半（入项未缓存）→ 静（⛔判冷唤）
-        _不停 = lambda: False
-        _言冷 = 冷唤之察(坐=_总11, 录=_冷, 停=_不停)
-        _静14 = [冷唤之察(坐=_总11, 录=_暖, 停=_不停), 冷唤之察(坐=_总11, 录=_隔暖, 停=_不停), 冷唤之察(坐=_总11, 录=_无前, 停=_不停),
-                冷唤之察(坐=_总11, 录=_冷, 停=lambda: True), 冷唤之察(坐='ABC123', 录=_冷, 停=_不停), 冷唤之察(坐=_总11, 录='', 停=_不停),
-                冷唤之察(坐=_总11, 录=os.path.join(_d14, '缺.jsonl'), 停=_不停), 冷唤之察(坐=_总11, 录=_近冷, 停=_不停), 冷唤之察(坐=_总11, 录=_半暖, 停=_不停), 冷唤之察(坐=_总11, 录=_无存, 停=_不停)]
-        _o14, _o14b = _io11.StringIO(), _io11.StringIO()
-        with _cl11.redirect_stdout(_o14):
-            print('止')
-            冷唤之印(0, 察=lambda: 冷唤之察(坐=_总11, 录=_冷, 停=_不停))
-        with _cl11.redirect_stdout(_o14b):
-            冷唤之印(2, 察=lambda: 冷唤之察(坐=_总11, 录=_冷, 停=_不停))
-            冷唤之印(0, 察=lambda: 1 / 0)
-    T('W911 重造 环1④冷唤之察（预审·声明可虚书之守）：隔逾一时而本唤首回缓存读 0、写逾其半 → 「止」之次行「⚠ 本唤冷（隔 120 分……）——兜底之令之实或已改……list_triggers」；'
-      '隔三十分（暖·或缓存写）、隔二时而首回仍暖、半暖（读逾 5%%）或写不及半、前唤不在、暂停令在、非总编辑之坐、转录缺 → 静；rc 非 0、察崩 ⛔印；--巡 之沙盒段 上下文之印 → 冷唤之印 → 落巡应，云巡⛔调——%s' % _言冷,
-      _言冷.startswith('⚠ 本唤冷（隔 120 分') and 'list_triggers 对 接棒守.兜底之令' in _言冷 and 兜底之刻() in _言冷 and _静14 == [''] * 10
-      and _o14.getvalue() == '止\n' + _言冷 + '\n' and _o14b.getvalue() == ''
-      and _段沙11.find('上下文之印(_rc)') < _段沙11.find('冷唤之印(_rc)') < _段沙11.find('落巡应(_rc')
-      and '冷唤之' not in src.split('def 云巡(')[1].split('\ndef ')[0].split('\n# ──')[0] and '冷唤之' not in src.split('def 巡(查印=False):')[1].split('\ndef ')[0]
-      and 'reversed(_读尾(路, n))' in src.split('def 冷唤之察(')[1].split('\ndef ')[0] and '.read()' not in src.split('def 冷唤之察(')[1].split('\ndef ')[0])
+    T('〔1204〕上下文与冷唤之察（费之算）俱删', all(('def %s' % x) not in src for x in ('上下文之察', '冷唤之察', '末回之用')))
 
     def _日分11(c):
         """cron 之分、时二栏 → 一日之刻（分）之集——* 、*/n、a-b、a-b/n、a,b。"""
@@ -3497,7 +2895,7 @@ def 自测():
       '坑61：唤隔逾一时则缓存恒冷——每唤约十倍（1120 驳席实测冷唤 $3.3—4.1·费反为每三十分之 2.3 倍）' % _隔11,
       _隔11 < 60 and 兜底之隔分 < 60 and len(_刻11) >= 24)
     T('〔1203〕立停之巡已删（⛔以费停写、停设计、停读者验）', 'def 立停之巡' not in src and '立停：TaskStop' not in src)
-    # 〔W921 环6〕X132 之三义、巡印之源與環时、版之鲜、败之必见、唯异方印、云巡之期、【重派】⛔试派
+    # 〔W921 环6〕X132 之三义、巡印之源與環时、云巡之期、【重派】⛔试派（〔1204〕版之鲜、唯异方印、执行之查删）
     try:
         今6 = 1_800_000_000
         _章6 = (485, 今6 - 20 * 60)
@@ -3535,21 +2933,10 @@ def 自测():
         T('⑥之五 云巡之期：近十回 schedule 之隔之中位（分）；取不得 → None（⛔书）；巡印无「期」→ ⛔印补令；逾期 1.5 倍 → 印 run_workflow 巡.yml',
           _期 == 75 and 云巡之期('x/y', 取=lambda: 1 / 0) is None and 巡印逾期({'时': 今6 - 9999}, 今6) == ''
           and 'run_workflow 巡.yml' in 巡印逾期({'时': 今6 - 50 * 60, '期': 30}, 今6) and 巡印逾期({'时': 今6 - 40 * 60, '期': 30}, 今6) == '')
-        _出1, _指1, _ = 印之滤(['🔴 甲', '⚠ 乙 3 分', '⛔ 丙'], [])
-        _出2, _, _略2 = 印之滤(['🔴 甲', '⚠ 乙 4 分', '⛔ 丙', '🟡 丁'], _指1)
-        T('⑥之六 唯异方印：同指纹之 🔴、⛔ 次巡仍印；⚠ 同（去数）即略；新 🟡 印', _出1 == ['🔴 甲', '⚠ 乙 3 分', '⛔ 丙']
-          and _出2 == ['🔴 甲', '⛔ 丙', '🟡 丁'] and _略2 == 1)
-        _查6 = 执行之查(None, None, 态={}, 写态=False)
-        _体6 = src.split('def 执行之查(')[1].split('\ndef ')[0]
-        T('⑥之七〔1203〕执行之查⛔调已删之器（费审之败之扫／无件之扫、体系总图之摘）、⛔印「执行之图」；照返其行（版之鲜、段序之守之报、云巡之期）',
-          isinstance(_查6, list) and not any('执行之图' in x or '败 ' in x for x in _查6)
-          and '费审' not in _体6 and '体系总图' not in _体6 and '摘' not in _体6)
+        T('⑥之七〔1204〕执行之查（版之鲜、段序之守之报、唯异方印）删', all(('def %s' % x) not in src for x in ('执行之查', '版之鲜', '印之滤', '末三封之报')))
         _重 = 派之参(9999, True)
         T('⑥之八【重派】⛔试派：巡() 之码⛔调 段序之守.判（新坐自起其钩判之）；主枝无第 N 章之料 → 派之参照出',
           '段序之守' not in 巡.__code__.co_names and isinstance(_重, dict) and '9999' in json.dumps(_重, ensure_ascii=False))
-        T('⑥之九 版之鲜：心跳无「器」→ 无行（⛔误报）；心跳之基＝主树 → 无行',
-          not [x for x in 版之鲜({'章': 1}) if '写书之坐' in x]
-          and not [x for x in 版之鲜({'章': 1, '器': {'基': subprocess.run(['git', 'rev-parse', 'refs/remotes/origin/%s:工具' % 主枝], cwd=ROOT, capture_output=True, text=True).stdout.strip()}}) if '写书之坐' in x])
         _见, _原run = [], subprocess.run
         def _慢run(a_, **k_):
             _见.append(k_.get('timeout'))
@@ -3561,21 +2948,21 @@ def 自测():
             subprocess.run = _原run
         import inspect as _insp
         _主 = open(os.path.abspath(__file__), encoding='utf-8').read().split("if __name__ == '__main__':")[-1]
-        T('⑥之十〔W921 环7〕新添之读带时限：_读枝档 之 fetch 逾时 → None（⛔拖巡）；落巡印之前巡印、--巡 之执行之查（心跳、巡印）俱传 限（⛔心跳._远 之无限 fetch）',
+        T('⑥之十〔W921 环7〕新添之读带时限：_读枝档 之 fetch 逾时 → None（⛔拖巡）；落巡印之前巡印、--巡 之云巡之期（巡印）俱传 限（⛔心跳._远 之无限 fetch）',
           _逾 is None and _见 == [读枝之限] and '限=读枝之限' in _insp.getsource(落巡印)
-          and '_读枝档(_心.枝, _心.档, 限=读枝之限)' in _主 and '_心._远()' not in _主)
+          and '_读枝档(巡印枝, 巡印档, 限=读枝之限)' in _主 and '_心._远()' not in _主)
     except Exception as e:
         T('⑥〔W921〕之测崩：%s %s' % (type(e).__name__, e), False)
-    try:                             # 〔W919·X146〕origin 之址自正（工具/_仓.py·诸局显传 环）；_源 取 _仓.正址（⛔取 origin）；沙盒之 --巡 於第一律之印之後、存底守之前调之
+    try:                             # 〔W919·X146〕origin 之址自正（工具/_仓.py·诸局显传 环）；_源 取 _仓.正址（⛔取 origin）；沙盒之 --巡 首段、存底守之前调之
         import _仓
         for _n46, _c46 in _仓.自测之局():
             T(_n46, _c46)
         _主46 = open(os.path.abspath(__file__), encoding='utf-8').read().split("\nif __name__ == '__main__':")[1]
         _沙46 = _主46.split("if '--巡' in a:")[1].split('sys.exit(_rc)')[0]
         _源码46 = open(os.path.abspath(__file__), encoding='utf-8').read().split('def _源():')[1].split('\n\n\n')[0]
-        T('X146 接棒守._源 ＝ _仓.正址（⛔取 origin）；--巡（沙盒）首段调 _仓.正址之验 印 stderr、在第一律之印之後与存底守之前',
+        T('X146 接棒守._源 ＝ _仓.正址（⛔取 origin）；--巡（沙盒）首段调 _仓.正址之验 印 stderr、在存底守之前',
           源 == _仓.正址 and "'remote', 'get-url', 'origin'" not in _源码46
-          and _沙46.index('第一律之印()') < _沙46.index('正址之验(ROOT)') < _沙46.index('_守先在 = True')
+          and _沙46.index('GITHUB_ACTIONS') < _沙46.index('正址之验(ROOT)') < _沙46.index('_守先在 = True')
           and 'sys.stderr.write(_址' in _沙46)
     except Exception as e:
         T('X146 之测崩：%s %s' % (type(e).__name__, e), False)
@@ -3641,8 +3028,6 @@ if __name__ == '__main__':
     if '--巡' in a:
         if os.environ.get('GITHUB_ACTIONS') == 'true':
             sys.exit(巡())
-        sys.stderr.write(第一律之印() + '\n')   # 〔W908 环12①〕印之首行：00_总章.md 第一律之首句（唯一之源）；读不得即「⚠ 第一律读不得」（stderr·stdout 仍只「止」或旧印）
-        sys.stderr.flush()
         try:                         # 〔W919·X146〕origin 之址被环境改回旧仓即正之（工具/_仓.py）——印 stderr（stdout 仍只「止」）；存底守之前
             import _仓 as _仓_
             _址 = _仓_.正址之验(ROOT)
@@ -3661,21 +3046,18 @@ if __name__ == '__main__':
         except Exception as _e:
             sys.stderr.write('⚠ 存底守之验起不成：%s\n' % _e)
         _态 = None
-        try:                         # 〔1119 执行之审·治1〕活守：钩活、存底刻、钩死之自决与补印、每日首巡——印俱 stderr（stdout 仍只「止」或旧印）
+        try:                         # 〔1119 执行之审·治1〕活守：钩活、存底刻、钩死之补印——印俱 stderr（stdout 仍只「止」或旧印）
             with _cl.redirect_stdout(sys.stderr):
                 _态 = 活守(守先在=_守先在)
         except Exception as _e:
             sys.stderr.write('⚠ 活守之验不成：%s——巡应⛔带三键（云巡作旧论）\n' % _e)
-        if '--代' not in a:          # 〔W921 环6〕执行之查（stderr）：版之鲜、段序之守之报、云巡之期——云巡（GitHub）与 --代 之路⛔印
-            try:                     # 唯异方印（⚠／🟡）；⛔／🔴 每巡必印
-                import 心跳 as _心          # 〔W921 环7〕心跳、巡印之读带时限（_读枝档 限·⛔心跳._远 之无限 fetch）
-                sys.stderr.write('\n'.join(执行之查(_读枝档(_心.枝, _心.档, 限=读枝之限), _读枝档(巡印枝, 巡印档, 限=读枝之限))) + '\n')
-            except Exception as _e:
-                sys.stderr.write('⚠ 执行之查崩：%s\n' % _e)
-            sys.stderr.flush()
+        try:                         # 〔W921 环6④〕云巡之期（stderr）：巡印逾期 1.5 倍即印补起之令
+            _期 = 巡印逾期(_读枝档(巡印枝, 巡印档, 限=读枝之限))
+            if _期:
+                sys.stderr.write(_期 + '\n'); sys.stderr.flush()
+        except Exception as _e:
+            sys.stderr.write('⚠ 云巡之期之查崩：%s\n' % _e)
         _rc = 巡(查印=True)          # 沙盒（总编辑之坐）：验巡印、常对拍；每跑俱落巡应（云巡验其应）
-        上下文之印(_rc)               # 〔W911 重造 环1②〕「止」之次行：本坐上下文逾 巡压之界（〔W919〕二十万）即请作者 /compact（首行恒「止」、rc ⛔改；静则⛔印）
-        冷唤之印(_rc)                 # 〔W911 重造 环1④〕「止」之次行：本唤冷（隔逾一时·缓存读≈0）即请对兜底之令之实（⛔虚书之声明）
         if not 落巡应(_rc, 态=_态, 前=_前巡应):    # 〔W911 重造 环1①〕降之粘：承前巡应之降
             sys.stderr.write('⚠ 巡应落不成（备份/巡应·先 git remote set-url origin 正址）——云巡将以「唤而未应」红\n')
         sys.exit(_rc)

@@ -25,8 +25,8 @@
   ⑧ （1117·法用#停钩空转）交成即本地泊於「治-<sha12>」（推报.泊：平台 Stop 钩以 origin/<当前枝> 量未推，泊後 0、⛔每回合空转）；
      `--候` 之快进、枝正 俱先归主枝；泊不成即照旧（其钩照报）。
   ⑨ 〔1203 作者令「写书不允许有任何的限制……只留护书的（存盘推送）」〕纸证之闸（纸证之数只降之棘轮拦推）删。
-  ⑩ 〔1203 作者令〕图之闸、费账之检、新号之撞 随其器（体系总图、费审、账限哨）删；速检去 方法坑账（三档同步之账）。
-     所留之拦唯护推送：枝正、锁、工作流账之已成之核、复盘之形、法用册之形、覆写之检、手排之检。
+  ⑩ 〔1203 作者令〕图之闸、费账之检、新号之撞 随其器删；速检去 方法坑账（三档同步之账）；〔1204〕外器之速检（文书之查）尽删。
+     所留之拦唯护推送：枝正、锁、覆写之检、手排之检。
   ⑪ （窗界之棘轮）1203 器之大汰随窗界哨删。
 
 用法：
@@ -130,10 +130,6 @@ def _记(root, s):
         f.write(time.strftime('%m-%d %H:%M:%S ') + s + '\n')
 
 
-速检之器 = [('工作流账', ['工作流账.py', '--查']), ('复盘', ['复盘.py', '--验']),
-          ('法用之废', ['法用之守.py', '--废']),   # ★1027 治-a5d6c101 实踩：新废之去证空验（废前之树亦不红）唯 GitHub 之闸逮（十余分）——四秒先跑
-          ('法用之守', ['法用之守.py', '--报'])]   # ★1103 治-51874fd04c4a 实踩：常令新行缺「法用#」（完备 ⛔·令无证）速检不跑 --报，唯 GitHub 之闸逮——七秒先跑
-# 〔1203 器之二汰〕一稿正文之随改诸器（坑74 之四器）与其管档之单俱删——一稿正文、圣经係参考之档，⛔再改，故其速检随去
 
 
 覆写之界 = 0.8          # 坑⑱：已入 git 之档一推删其八成以上之行而换新者
@@ -196,20 +192,9 @@ def 手排之检(root=ROOT, 基=None):
 
 def 速检(root=ROOT):
     """→ [红之行]。全测之中最常拦推而只须数秒者——先跑；全测仍是终审（⛔以此代之）。
-    ★1027：并验 覆写之检（坑⑱）、手排之检。"""
+    ★1027：覆写之检（坑⑱）、手排之检；〔1204〕外器之速检尽删。"""
     红 = []
-    for 名, a in 速检之器:
-        f = os.path.join(root, '工具', a[0])
-        if not os.path.exists(f):
-            continue
-        try:
-            r = subprocess.run([sys.executable, f] + a[1:], cwd=root, capture_output=True, text=True, timeout=120)
-        except subprocess.TimeoutExpired:
-            continue
-        if r.returncode != 0:
-            末 = [l for l in ((r.stdout or '') + (r.stderr or '')).split('\n') if l.strip()][-1:] or ['']
-            红.append('  ✗ %s：%s' % (名, 末[0].strip()[:200]))
-    for 检 in (覆写之检, 手排之检):     # 〔1203 作者令〕费账之检（费审之器删）、新号之撞（账限哨之器删）随去
+    for 检 in (覆写之检, 手排之检):     # 〔1203 作者令〕费账之检、新号之撞随其器去
         try:
             出 = 检(root)
         except Exception as e:
@@ -277,7 +262,7 @@ def 直推(root=ROOT, 推法=None, 最多=5):
                 _歪 = 枝正(root)
                 if _歪:
                     print('⛔ ' + _歪.strip()); _记(root, _歪.strip()); return 1
-            if 推法 is None:   # ★1016 先行之速检（392 後二回推被拦於全测第六分钟——改单之缺、工作流账逾时）：数秒之闸先跑，红即止
+            if 推法 is None:   # ★1016 先行之速检：数秒之闸先跑，红即止
                 速红 = 速检(root)
                 if 速红:
                     print('⛔ 速检红（未起全测）——先治：\n%s' % '\n'.join(速红))
@@ -530,13 +515,8 @@ def 自测():
     os.remove(os.path.join(t, '_心跳.json'))
     共 += 1; ok += (心跳章(t) == 0)        # ★1013：撤锁之後读不到 → 0（⛔回 379 凭空造席）
     _u = tempfile.mkdtemp(); os.makedirs(os.path.join(_u, '工具'))
-    open(os.path.join(_u, '工具', '工作流账.py'), 'w').write("print('甲 件已成而缺产出'); raise SystemExit(1)")
-    open(os.path.join(_u, '工具', '复盘.py'), 'w').write("print('ok')")
-    _r = 速检(_u)
-    共 += 1; ok += (len(_r) == 1 and '工作流账' in _r[0] and '而缺产出' in _r[0])
-    共 += 1; ok += ('法用之守', ['法用之守.py', '--报']) in 速检之器   # ★1103：完备（令无证）推前即逮
-    共 += 1; ok += all(os.path.isfile(os.path.join(ROOT, '工具', x[1][0])) for x in 速检之器)   # 〔1203 器之二汰〕速检之器俱在盘（已删之器⛔留其口：速检缺器即略、⛔报）
-    共 += 1; ok += ('法用之废', ['法用之守.py', '--废']) in 速检之器   # ★1027：去证空验推前即逮（⛔候 GitHub 之闸）   # ★1016 速检：红者印其末行，绿者⛔报，缺器⛔跑
+    共 += 1; ok += (速检(_u) == [])        # 〔1204〕外器之速检尽删：无基之树 → 无红（覆写、手排俱⛔判）
+    共 += 1; ok += ('速检之器' not in open(os.path.abspath(__file__), encoding='utf-8').read().split('def 自测')[0])
     _g = tempfile.mkdtemp()                                                  # ★1022 枝正：游离之 HEAD、枝在其祖 → 挪枝检出
     for _c in (['git', 'init', '-q', '-b', 枝], ['git', 'commit', '-q', '--allow-empty', '-m', 'a'], ['git', 'checkout', '-q', '--detach'],
                ['git', 'commit', '-q', '--allow-empty', '-m', 'b']):
@@ -681,7 +661,7 @@ def 自测():
     _sh.rmtree(_w, ignore_errors=True)
     共 += 1; ok += (_放 == [] and len(_冻) == 1 and '剧情链.md' in _冻[0] and len(_红) == 1 and '工具/甲器.py' in _红[0] and '覆写：' in _红[0] and _有由 == [] and 覆写之检(_u) == [])
     # ㉑（1027 复核·坑⑤ #4「其格入读者可见之闸」）推之诸守·链之检（等推⛔pgrep／ps|grep、⛔绕 pre-push、写者唯一之 Bash 直推主枝）：
-    #   其自测旧只在「费审」之格（今「链之检」·器红级·红不拦推）——⑤之守（推.py、链之检.py）之格係 负测·推，故於此并验之
+    #   其自测旧只在他格（今「链之检」·器红级·红不拦推）——⑤之守（推.py、链之检.py）之格係 负测·推，故於此并验之
     try:
         import io as _io, contextlib as _cl, 链之检 as _链
         with _cl.redirect_stdout(_io.StringIO()):
@@ -698,10 +678,10 @@ def 自测():
     _wl = 取锁(_w); _wl在 = _wl is not None and os.path.exists(os.path.join(_wg, '推.lock')); _wl.close()
     共 += 1; ok += (_git目录(_w) == _wg and _wl在 and _git目录(t) == os.path.join(t, '.git')
                     and 枝正(_w, 交=True) is None and (枝正(_w) or '').startswith('  ✗ 枝正：git worktree'))
-    # ㉒〔1203〕纸证之闸删（纸证之数只降之棘轮⛔拦推）；速检去 方法坑账；费账之检、新号之撞、图之闸 随其器（费审、账限哨、体系总图）删
+    # ㉒〔1203〕纸证之闸删（纸证之数只降之棘轮⛔拦推）；速检去 方法坑账；费账之检、新号之撞、图之闸 随其器删
     _交体 = open(os.path.abspath(__file__), encoding='utf-8').read().split('\ndef 交(')[1].split('\ndef ')[0]
     _源22 = open(os.path.abspath(__file__), encoding='utf-8').read().split('def 自测')[0]
-    共 += 1; ok += ('def 纸证之闸' not in _源22 and '纸证之闸(root' not in _交体 and not any(x[0] == '方法坑账' for x in 速检之器)
+    共 += 1; ok += ('def 纸证之闸' not in _源22 and '纸证之闸(root' not in _交体
                     and 'def 费账之检' not in _源22 and 'def 新号之撞' not in _源22 and 'def 图之闸' not in _源22 and '图之闸(root' not in _交体)
     # ㉘（窗界之棘轮）1203 随窗界哨删
     # 〔W919 落地之查·病十〕手排之检 崩 → 只 ⚠、返 []（⛔落 速检 之「判不出」之红而拦治枝之推）

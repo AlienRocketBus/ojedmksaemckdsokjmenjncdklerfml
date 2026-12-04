@@ -18,12 +18,12 @@
 用法：
   python3 工具/全测并.py [--快] [--片 N]      # 默 N＝核数−1（至少 1）
   python3 工具/全测并.py --自测
-上线之律（设定/方案/W51.md）：同一 HEAD 串并逐项过否全同、墙时 ≤ 串行 2/5、主仓库 sha256 跑前跑後同；不胜即退（钩照旧串行）。
+上线之律：同一 HEAD 串并逐项过否全同、墙时 ≤ 串行 2/5、主仓库 sha256 跑前跑後同；不胜即退（钩照旧串行）。
 """
 import os as _o, sys as _s
 _s.path.insert(0, _o.path.dirname(_o.path.abspath(__file__)))
 try:
-    import _账  # 跑账·自记
+    import _账  # 自记
 except Exception:
     pass
 import json
@@ -47,7 +47,7 @@ for _k in tuple(_钩境) + ('GIT_PREFIX',):
 片目 = os.path.join(ROOT, '.git', '全测片')
 # 活态之项：读主仓库之现场（忽略之状态档、.git 内之日志、心跳、存底枝、钩之挂载），副本里读不着或读到旧的——留主仓库跑。
 #   ★其名单由一处试定（W51 环3：串并逐项对表，凡不同者归此），⛔凭猜添。
-活态 = {'钩子挂载'}   # 〔1203 器之大汰〕接力、负测·自进化环、跑账 删
+活态 = {'钩子挂载'}   # 〔1203 器之大汰〕接力、负测·自进化环 等删
 
 
 def _git(args, cwd=ROOT, check=True):
@@ -220,7 +220,7 @@ def 判果(名们, 果, 留字红, quick, 账=None, 章=None, 器账=False, 印=
     if 留字红:
         印('  ✗ %-14s %s' % ('负测留字', 留字红))
         fails.append('负测留字')
-    if len(果) < (全测.最少件数 if not quick else 8):
+    if len(果) < (全测.最少件数 if not quick else 全测.快测最少件数):
         印('\n  ⛔空跑闸：本次只跑了 %d 件——并行之驱或项表有病。' % len(果))
         return 1, fails or ['空跑闸'], '', 账
     if not fails:

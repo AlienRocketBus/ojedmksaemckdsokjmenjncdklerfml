@@ -50,7 +50,7 @@
 import os as _o, sys as _s
 _s.path.insert(0, _o.path.dirname(_o.path.abspath(__file__)))
 try:
-    import _账  # 跑账·自记
+    import _账  # 自记
 except Exception:
     pass
 import os, sys, json, io, re, time, subprocess
@@ -316,8 +316,8 @@ def 自测():
         报('⑲之三 开头之钩：{ 守书之判 ; } || { …cat 总章… ; }、坐号⛔入 settings',
            (len(_c) == 1 and _c[0].startswith('{ python3 "${CLAUDE_PROJECT_DIR:-/home/user/the-novel}"/工具/席在跑吗.py --守书之坐') and ' ; } || { ' in _c[0]
             and _c[0].rstrip().endswith('; }'), any(x in _st for x in 守书之号)), (True, False))
-        报('⑲之四 开头之钩只印总章首段（awk 至「## 一、」）；〔1203〕⛔灌费哨之章检（每章之的、配额）',
-           (len(_c) == 1 and "awk '/^## 一、/{exit}1' 00_总章.md" in _c[0] and 'cat 00_总章.md' not in _c[0], '费哨' not in _c[0]), (True, True))
+        报('⑲之四 开头之钩只印总章首段（awk 至「## 一、」）；〔1204〕⛔印他器之报',
+           (len(_c) == 1 and "awk '/^## 一、/{exit}1' 00_总章.md" in _c[0] and 'cat 00_总章.md' not in _c[0], '--报' not in _c[0]), (True, True))
         # 坑57（护·非限写）：钩之输出逾限即被截、醒来只见前二千字——首段须含痛之录且 ≤五千字（总章首段之「≤五千字·席在跑吗 守」即此）
         _h = re.split(r'(?m)^## 一、', open(os.path.join(ROOT, '00_总章.md'), encoding='utf-8').read(), maxsplit=1)[0]
         报('⑲之五 总章首段含痛之录且 ≤5000 字（今 %d）——钩⛔被截' % len(_h), ('**痛之录' in _h, len(_h) <= 5000), (True, True))

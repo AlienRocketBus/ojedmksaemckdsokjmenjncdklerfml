@@ -15,9 +15,9 @@ GitHub 之并（gate.yml 备候 `git merge`）一冲突即「败·因 merge」�
            list 之元两侧俱改者入元内以字为键再并（dict 以其键）；两侧改同键（同字）而异、一删一改、两侧同增一键而异 → 不可自并；
            同一 list（或 dict）中有键两侧俱删而两侧又各增他键（即键字两改而异：两版俱留之漏）→ 不可。
            先取 `git merge-file --union` 之果：须 json 可析、无重键、且与 M 语义同（键集与值同）方成；
-           不合则以其档之写器出 M：dump1＝json.dump(indent=1, ensure_ascii=False)（费账〔旧写器已删〕、工作流账、方法坑账.写，与一稿之二冻账
+           不合则以其档之写器出 M：dump1＝json.dump(indent=1, ensure_ascii=False)（方法坑账.写，与一稿之二冻账、旧之费账
            之写式；O／A／B 三份俱逐字为此式方用）；拼＝原文键拼（每一元之文逐字取自 A 或 B、元间之隔取 A 之原隔——⛔生一值；
-           法用册係手书之册，法用之守亦以原文拼写其纸证）。写毕再析，须与 M 逐值同（序亦同）。
+           手书之册以原文拼）。写毕再析，须与 M 逐值同（序亦同）。
     md表 ：冲突之块内以行为元（表行以首格为键、他行以全行为键；块内键重即不可），键级三方并同上（键两侧俱删而两侧各增 → 不可：
            非表行两改、表行首格两改、题行两改俱属此）；毕验「行集」：果之行集＝（A∪B）−（任一侧所删之行），且无一行多於其在 A、B 之数。
   ③余俱败（档不在册、输入非 UTF-8 或不可析、验不合）：退回旧行为——留冲突之标（git merge-file 之果）、rc 1。
@@ -26,14 +26,12 @@ GitHub 之并（gate.yml 备候 `git merge`）一冲突即「败·因 merge」�
   每自并一回印一行於 stderr（GitHub 之 log 可见）。⛔静默改值、⛔丢一行：凡验不合即败。
 
 键之认（逐档定之）：
-  设定/费账.json          json  行←键（元内以字并只许「名」：美元、全量、时等量之字须整元同改）   写 dump1（旧写器已删）→ 拼
-  设定/法用册.json        json  法←id 待←id 废←id 缓←id 机证不能←据（并後 id 於 法／待／废／缓 间唯一）   写 拼（手书之册）
-  设定/工作流账.json      json  件←id                                   写 dump1（工作流账.py）→ 拼
+  〔1204〕费账、法用册 等随其器删（其规只留於自测之 史册，回放旧冲突之用）
   设定/方法坑账.json      json  坑←号                                   写 dump1（方法坑账.写）→ 拼
   设定/改单账.json        json  单←号                                   写 dump1（其器 1203 器之二汰删·账冻）→ 拼
   设定/总编辑复核账.json  json  裁←规＋时                               写 dump1（其器 1203 器之二汰删·账冻）→ 拼
   设定/方法账.md          md表  （两写者俱有改旧行之提交：8521b402f 封版#458、575371a19 封版#467、d45ae4107 等——⛔内建 union）
-  设定/成章之法.md        md表  （〔W920 环4〕§二 之行以首格〔章号〕为键：章-N 之封版插 N 行（复盘.py 器出）与总编辑改 N-1 行相邻·坑63；写者唯一另书其册§五）
+  设定/成章之法.md        md表  （〔W920 环4〕§二 之行以首格〔章号〕为键：章-N 之封版插 N 行与总编辑改 N-1 行相邻·坑63）
                                  序：并毕（净并或自并）§二 相邻之章行按首格之数稳排（〔W920 治〕主插 485、治插 484 → 483、485、484 之乱⛔留）
   设定/瑕疵总账.md        md表  （〔W922 环4·X153〕表行以首格〔号〕为键：A 移 X158/X159 出未治、B 延其上邻 X162/X156 → 内建冲突而键级自并）
                                  唯号：并毕（净并或键级自并之写後）以 _自号撞 算果之号撞，新生於并者（⊄ 号撞(A)∪号撞(B)）只 ⚠——
@@ -71,10 +69,6 @@ DRIVER = ('command -v python3 >/dev/null 2>&1 && [ -f 工具/账并.py ] && exec
 # 键：顶层 list 之元键；白：顶层 list 之元两侧俱改时许以字并之字（余字两侧俱改即须整元同改·⛔拼出不相应之量）；
 # 唯一：并後之不变式（诸 list 间某字唯一——两侧各移一元於异处即两处俱在）
 册 = {
-    '设定/费账.json': {'类': 'json', '键': {'行': ('键',)}, '白': {'行': {'名'}}, '写': ('dump1', '拼')},
-    '设定/法用册.json': {'类': 'json', '键': {'法': ('id',), '待': ('id',), '废': ('id',), '缓': ('id',), '机证不能': ('据',)},
-                     '唯一': ((('法', 'id'), ('待', 'id'), ('废', 'id'), ('缓', 'id')),), '写': ('拼',)},
-    '设定/工作流账.json': {'类': 'json', '键': {'件': ('id',)}, '写': ('dump1', '拼')},
     '设定/方法坑账.json': {'类': 'json', '键': {'坑': ('号',)}, '写': ('dump1', '拼')},
     '设定/改单账.json': {'类': 'json', '键': {'单': ('号',)}, '写': ('dump1', '拼')},
     '设定/总编辑复核账.json': {'类': 'json', '键': {'裁': ('规', '时')}, '写': ('dump1', '拼')},
@@ -684,7 +678,7 @@ _数行式 = re.compile(r'^\|\s*(\d+)\s*\|')
 
 def 首格稳排(s, 节头):
     """〔W920 治·甲之轻〕md表 并毕：「节头」（如「## 二、」）所领之节内，相邻之「| <数> |」行按其数稳排 → (文, 动否)。
-    主插 485、治插 484（同在 483 之後）→ 键级之并取 A 之序再插 B 者 → 483、485、484；复盘.成章之法之插 取 max(前) 定位即愈乱。
+    主插 485、治插 484（同在 483 之後）→ 键级之并取 A 之序再插 B 者 → 483、485、484；插行取 max(前) 定位即愈乱。
     只换序、⛔增删一行（并md 之行集与行数之验俱不变）；无其节即原样。"""
     ls = s.split('\n')
     i0 = next((i for i, l in enumerate(ls) if l.startswith(节头)), None)
@@ -709,7 +703,7 @@ def 首格稳排(s, 节头):
 # ───────────── 唯号之守（〔W922 环4·X153〕瑕疵总账：一号一行） ─────────────
 # 二坐各移同号入已治之异处、或各立同号於异处 → 内建或键级俱「净」并而一号二行。并毕即印（只 ⚠·⛔改值·⛔改 rc·⛔拦）：
 #   新生於并者（⊄ 号撞(A)∪号撞(B)）——诸行之条之首同 → 同条重出（删其一·⛔改号：改号即一条挂二号）；异 → 号撞（改其一之号）。
-_号行式 = re.compile(r'^\|\s*(X\d+)\s*\|')        # 瑕疵总账之号行（〔1203〕账限哨删：唯此一式）
+_号行式 = re.compile(r'^\|\s*(X\d+)\s*\|')        # 瑕疵总账之号行（唯此一式）
 
 
 def _自号撞(文):
@@ -731,7 +725,7 @@ def _自条之首(l):
 
 
 def _号撞之器(自=False):
-    """→ (号撞, 条之首, 源)：〔1203 作者令〕账限哨删——恒自算（自 之参留作旧调之容）。"""
+    """→ (号撞, 条之首, 源)：恒自算（自 之参留作旧调之容）。"""
     return _自号撞, _自条之首, '自算'
 
 
@@ -787,7 +781,7 @@ def _写(p, s):
 
 def 驱(O, A, B, P, L=7, 册们=None):
     """git 之 driver：结果写 %A；0 净或自并｜1 留冲突。git merge-file 坏即抛（驱安 复 %A、留冲突之标）。
-    〔1203 作者令〕体系总图删，生成之图之支（取一侧原样）随去。"""
+    〔1203 作者令〕生成之图之支（取一侧原样）随其器去。"""
     册们 = 册 if 册们 is None else 册们
     try:
         oT, aT, bT = (open(p, 'rb').read().decode('utf-8') for p in (O, A, B))
@@ -997,6 +991,11 @@ def 自测():
 
     t = tempfile.mkdtemp(prefix='账并测_')
     err = []
+    # 〔1204〕费账、法用册 随其器删、出册；其规留於此（合成之例与章-472／473 真冲突之回放仍以之验键级之并）
+    史册 = dict(册, **{
+        '设定/费账.json': {'类': 'json', '键': {'行': ('键',)}, '白': {'行': {'名'}}, '写': ('dump1', '拼')},
+        '设定/法用册.json': {'类': 'json', '键': {'法': ('id',), '待': ('id',), '废': ('id',), '缓': ('id',), '机证不能': ('据',)},
+                         '唯一': ((('法', 'id'), ('待', 'id'), ('废', 'id'), ('缓', 'id')),), '写': ('拼',)}})
     try:
         def 跑(oT, aT, bT, P, 册们=None):
             d = tempfile.mkdtemp(dir=t)
@@ -1008,7 +1007,7 @@ def 自测():
             import io
             旧, sys.stderr = sys.stderr, io.StringIO()
             try:
-                rc = 驱安(ps[0], ps[1], ps[2], P, 7, 册们)
+                rc = 驱安(ps[0], ps[1], ps[2], P, 7, 史册 if 册们 is None else 册们)
                 e = sys.stderr.getvalue()
             finally:
                 sys.stderr = 旧
@@ -1097,7 +1096,7 @@ def 自测():
         O = '{\n "法": [\n  {"id": "甲", "名": "一"},\n  {\n   "id": "乙",\n   "名": "二"\n  },\n  {"id": "丙", "名": "三"}\n ]\n}\n'
         A = O.replace('{"id": "丙", "名": "三"}', '{"id": "丙", "名": "三改"},\n  {"id": "丁", "名": "四"}')
         B = O.replace('{"id": "丙", "名": "三"}', '{"id": "丙", "名": "三"},\n  {"id": "戊", "名": "五"}').replace('"名": "二"', '"名": "二改"')
-        法规 = {'设定/法用册.json': 册['设定/法用册.json']}
+        法规 = {'设定/法用册.json': 史册['设定/法用册.json']}
         rc, s, e = 跑(O, A, B, '设定/法用册.json', 法规)
         期 = '{\n "法": [\n  {"id": "甲", "名": "一"},\n  {\n   "id": "乙",\n   "名": "二改"\n  },\n  {"id": "丙", "名": "三改"},\n  {"id": "丁", "名": "四"},\n  {"id": "戊", "名": "五"}\n ]\n}\n'
         T('⑩ 拼：未动之元逐字、所改所增取其侧之原文（union 同 id 两见即⛔取）', rc == 0 and s == 期 and '（拼）' in e, e.strip()[:80])
@@ -1193,7 +1192,7 @@ def 自测():
             真冲 = 0 < 并文(A, O, B)[1] < 128
             rc, s, e = 跑(O, A, B, P)
             if 后 == '.json':
-                规 = 册[P]['键']
+                规 = 史册[P]['键']
                 if Mn is not None:
                     合 = rc == 0 and 语义同(析值(s), 析值(Mn), 规)
                 else:
@@ -1232,20 +1231,25 @@ def 自测():
             return subprocess.run(['git', '-c', 'core.hooksPath=/dev/null', '-c', 'init.defaultBranch=主'] + list(a),
                                   cwd=d, capture_output=True, text=True, env=env)
 
+        FK = '设定/方法坑账.json'      # 〔1204〕真 git merge 之例取册中之账（费账随其器出册）
+
+        def 坑账(诸行):
+            return _dump1({'说明': '坑', '坑': [dict(x, 号=x['键']) for x in 诸行]})
+
         def 仓(附, 装否, 前=None):
             d = tempfile.mkdtemp(dir=t)
             g(d, 'init', '-q')
             os.makedirs(os.path.join(d, '设定')); os.makedirs(os.path.join(d, '工具'))
-            open(os.path.join(d, F), 'w', encoding='utf-8').write(账(基))
+            open(os.path.join(d, FK), 'w', encoding='utf-8').write(坑账(基))
             if 附:
-                open(os.path.join(d, '.gitattributes'), 'w', encoding='utf-8').write('设定/费账.json merge=账并\n')
+                open(os.path.join(d, '.gitattributes'), 'w', encoding='utf-8').write(FK + ' merge=账并\n')
                 shutil.copy(os.path.abspath(__file__), os.path.join(d, '工具', '账并.py'))
             g(d, 'add', '-A'); g(d, 'commit', '-qm', '基')
             g(d, 'checkout', '-qb', '章')
-            open(os.path.join(d, F), 'w', encoding='utf-8').write(账(基 + [行('b1')]))
+            open(os.path.join(d, FK), 'w', encoding='utf-8').write(坑账(基 + [行('b1')]))
             g(d, 'commit', '-qam', '章')
             g(d, 'checkout', '-q', '主')
-            open(os.path.join(d, F), 'w', encoding='utf-8').write(账(基 + [行('a1'), 行('a2')]))
+            open(os.path.join(d, FK), 'w', encoding='utf-8').write(坑账(基 + [行('a1'), 行('a2')]))
             g(d, 'commit', '-qam', '治')
             if 装否:
                 装(d, 印=False)
@@ -1254,17 +1258,17 @@ def 自测():
             m = g(d, 'merge', '--no-edit', '-m', '并', '章')
             return d, m
         d1, m1 = 仓(True, True)
-        k1 = [x['键'] for x in json.loads(open(os.path.join(d1, F), encoding='utf-8').read())['行']] if m1.returncode == 0 else []
+        k1 = [x['号'] for x in json.loads(open(os.path.join(d1, FK), encoding='utf-8').read())['坑']] if m1.returncode == 0 else []
         drv = g(d1, 'config', '--get', 'merge.账并.driver').stdout.strip()
         装(d1, 印=False)
         二 = g(d1, 'config', '--get-all', 'merge.账并.driver').stdout.strip().split('\n')
         段 = g(d1, 'config', '--get-regexp', r'^merge\.').stdout.strip().split('\n')
         T('⑱ 真 git merge：装 driver 与 attributes → 自并（印见於 git 之 stderr）、--装 幂等、只此一键（⛔name·半装之由）',
-          m1.returncode == 0 and k1 == ['w1', 'w2', 'w3', 'w4', 'w5', 'a1', 'a2', 'b1'] and '账并：设定/费账.json 自并' in m1.stderr
+          m1.returncode == 0 and k1 == ['w1', 'w2', 'w3', 'w4', 'w5', 'a1', 'a2', 'b1'] and '账并：设定/方法坑账.json 自并' in m1.stderr
           and drv == DRIVER and 二 == [DRIVER] and 段 == ['merge.账并.driver ' + DRIVER], (m1.stderr.strip().split('\n') or [''])[-1][:80])
         d2, m2 = 仓(True, False)
         d3, m3 = 仓(False, False)
-        f2, f3 = (open(os.path.join(d, F), encoding='utf-8').read() for d in (d2, d3))
+        f2, f3 = (open(os.path.join(d, FK), encoding='utf-8').read() for d in (d2, d3))
         s2, s3 = (g(d, 'status', '--porcelain').stdout for d in (d2, d3))
         T('⑲ 退路：attributes 在而 driver 未设 → 与无 attributes 同（同冲突、同文、同状）',
           m2.returncode != 0 and m3.returncode != 0 and f2 == f3 and '<<<<<<<' in f2 and s2 == s3
@@ -1406,10 +1410,10 @@ def 自测():
               (e153 + '｜' + e153x).strip()[:200])
         # ㊴之二〜之六 之合成之账（未治五栏、已治四栏）
         def 瑕未(n, 缺=None, 限='500 前'):
-            return '| X%d | %s | 复盘 甲 | 总编辑 | %s |' % (n, 缺 or 'X%d之病' % n, 限)
+            return '| X%d | %s | 审 甲 | 总编辑 | %s |' % (n, 缺 or 'X%d之病' % n, 限)
 
         def 瑕治(n, 缺=None, 治文='已治'):
-            return '| X%d | %s | 复盘 甲 | %s |' % (n, 缺 or 'X%d之病' % n, 治文)
+            return '| X%d | %s | 审 甲 | %s |' % (n, 缺 or 'X%d之病' % n, 治文)
 
         def 瑕账(未们, 治们):
             return ('# 瑕疵总账\n\n> 说明\n\n## 未治\n\n| 号 | 缺 | 源 | 主 | 限 |\n|---|---|---|---|---|\n' + ''.join(x + '\n' for x in 未们)
@@ -1481,12 +1485,12 @@ def 自测():
         T('㊴之五 同条二行（A、B 各移 X57 入已治之异处）→ rc 0、印「X57 同条重出·删其一（⛔改号）」、⛔「--撞号」',
           rc5x == 0 and s5x.count('| X57 ') == 2 and 'X57 同条重出' in e5x and '删其一' in e5x and '--撞号' not in e5x and e5x.count('账并：') == 1,
           e5x.strip()[:120])
-        # ㊴之六〔1203 作者令·账限哨删〕号撞恒自算：源「自算」；号撞、条之首（引块「>」⛔计、行首〔原号〕之注去之）合期；_号撞新生 自与默同
+        # ㊴之六〔1203 作者令〕号撞恒自算：源「自算」；号撞、条之首（引块「>」⛔计、行首〔原号〕之注去之）合期；_号撞新生 自与默同
         样6 = '| X5 | 甲 |\n> | X5 | 引块之行 |\n| X7 | 丙之病 | s |\n| X7 | 〔原号 X5·号撞（二坐同取）·W919 改号〕丙之病 | s |\n|X9|丁 之 病|\n| X9 | 丁之病 |\n'
         同6 = (_号撞之器()[2] == '自算' and _自号撞(样6) == {'X7': [3, 4], 'X9': [5, 6]}
                and len({_自条之首(l) for l in 样6.split('\n') if l.startswith('| X7') or l.startswith('|X7')}) == 1
                and all(_号撞新生(c_, a_, b_) == _号撞新生(c_, a_, b_, 自=True) for c_, a_, b_ in ((s3, A3, B3), (s3b, A3b, B3b), (s5x, A5x, B5x), (样6, '', ''))))
-        T('㊴之六 号撞恒自算（1203·账限哨删）：源「自算」、号撞与条之首合期、_号撞新生 自与默同', 同6, '源 %s' % _号撞之器()[2])
+        T('㊴之六 号撞恒自算（1203）：源「自算」、号撞与条之首合期、_号撞新生 自与默同', 同6, '源 %s' % _号撞之器()[2])
         # ㊴之六b 唯号之守崩（_号撞新生 抛）→ 只印 ⚠、rc 与果照键级自并（⛔入 驱安 之退路而留冲突）
         _旧新 = globals()['_号撞新生']
         globals()['_号撞新生'] = lambda *a, **k: 1 / 0

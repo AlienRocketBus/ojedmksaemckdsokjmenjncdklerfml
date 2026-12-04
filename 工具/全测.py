@@ -20,7 +20,7 @@ import time
 import os as _o, sys as _s
 _s.path.insert(0, _o.path.dirname(_o.path.abspath(__file__)))
 try:
-    import _账  # 跑账·自记
+    import _账  # 自记
 except Exception:
     pass
 import os
@@ -272,30 +272,6 @@ def 判末行(out, 项名):
     return False, 末[:90]
 
 
-def _查先自测後(a, r):
-    """〔W908 环7〕七格之语：查之末行先、自测只取其 n/n——旧以「自测之印 ＋ 查之全印」[:300]，自测之语占其前，查之果（红之由）被截。"""
-    查末 = ([l.strip() for l in (r.stdout or '').split('\n') if l.strip()] or ['（查无印）'])[-1]
-    m = re.findall(r'自测\s*(\d+)/(\d+)', a.stdout or '')
-    测 = ('自测 %s/%s' % m[-1]) if m else ('自测：' + ([l.strip() for l in (a.stdout or '').split('\n') if l.strip()] or ['（无印）'])[-1][:60])
-    return (查末 + ' ｜' + 测 + ('' if a.returncode == 0 else '（rc=%d）' % a.returncode))[:300]
-
-
-def chk_gongzuoliu():
-    """工作流账（0930 作者令「GitHub 为唯一之记忆，已做者绝不重做、不覆盖，中断可无缝续」）：凡标已成之件，产出须在且档尾收束俱全。见 工具/工作流账.py。"""
-    import subprocess as _sp
-    a = _sp.run([sys.executable, '工具/工作流账.py', '--自测'], cwd=ROOT, capture_output=True, text=True)
-    r = _sp.run([sys.executable, '工具/工作流账.py', '--查'], cwd=ROOT, capture_output=True, text=True)
-    return a.returncode == 0 and r.returncode == 0, _查先自测後(a, r)
-
-
-def chk_fupan():
-    """复盘（1009 立）：起草器自测须过；诸复盘四节俱在、坑节点坑账之号（--验）。〔1203〕逾估、机器之活之占、每章一进之验删；无复盘只 ⚠（⛔拒结案）。见 工具/复盘.py。"""
-    import subprocess as _sp
-    a = _sp.run([sys.executable, '工具/复盘.py', '--自测'], cwd=ROOT, capture_output=True, text=True)
-    b = _sp.run([sys.executable, '工具/复盘.py', '--验'], cwd=ROOT, capture_output=True, text=True)
-    return a.returncode == 0 and b.returncode == 0, (a.stdout.strip() + '｜' + b.stdout.strip())[-160:]
-
-
 def chk_kengzhang():
     """坑账（1009 立·作者令「每一次都把坑修掉，让虫洞方法成为最好的方法」）：每坑有根有治；已守者守之档与格在；未守者有计带限；三入口档同步；法典不漏坑。见 工具/方法坑账.py。"""
     import subprocess as _sp
@@ -341,14 +317,6 @@ def _自测之rc(名, 档):
     return rc == 0, (('rc=%d｜' % rc) if rc else '') + 末[:170]
 
 
-def chk_fangan():
-    """方案（1009 立·作者令「每一环都要先精准确定它能做成，再去实施」）：方案器自测须过；设定/方案/ 下诸份逐环俱有确证、时、费、败则，无未确证。见 工具/方案.py。"""
-    import subprocess as _sp
-    a = _sp.run([sys.executable, '工具/方案.py', '--自测'], cwd=ROOT, capture_output=True, text=True)
-    b = _sp.run([sys.executable, '工具/方案.py', '--验全'], cwd=ROOT, capture_output=True, text=True)
-    return a.returncode == 0 and b.returncode == 0, (a.stdout.strip() + '｜' + b.stdout.strip().split('\n')[-1])[:160]
-
-
 def chk_lianzhijian():
     """链之检（坑⑰之 PreToolUse 钩；主环之链之守）、拒即止（X161 之 PreToolUse 钩；工作流之席遭拒即止）——二钩之器之自测须过。"""
     import subprocess as _sp
@@ -356,11 +324,6 @@ def chk_lianzhijian():
     e = _sp.run([sys.executable, '工具/拒即止.py', '--自测'], cwd=ROOT, capture_output=True, text=True)
     return c.returncode == 0 and e.returncode == 0, (c.stdout.strip()[-20:] + '｜' + e.stdout.strip()[-14:])
 
-
-def chk_feishao_neg():
-    """负测·费哨：`工具/费哨.py --自测`——写书／非写书之分（二稿之设计、读者验、圣经、新纲俱认写书）、主会话⛔重加、末 N 件。
-    〔1203〕七三之律之拦、配额、立停俱废：费哨只报花费，⛔红、⛔拦开件、⛔停跑。"""
-    return _自测之项('负测·费哨', '工具/费哨.py')
 
 def chk_cundibao():
     """存底包·自测（1129·X195 屯灰之裁 #9）：`工具/存底包.py --自测`——罕路之兜底（接棒守 候主 rc 2/3 印其令·GitHub 停摆时唯一不经闸之路），
@@ -470,9 +433,7 @@ def _末章():
     '限写复立',   # 1203 坑78：限写书之规复立即拦推（作者令「永远不再弄」）
     '负测·重取',   # 1024·盘坏：容器之盘坏块即稿与库读不出、存底亦死——红即拦
     '负测·autopush',   # 1027 坑51：主枝之进係读者读得到与否——守闸之闸，红即拦
-    '负测·法用之守',   # 1027 坑52：守已取之法之守被悄悄改坏，则诸法复归闲置——红即拦
     '负测·全测并',   # 1027 坑54：GitHub 分片之闸——守闸之闸，红即拦
-    '负测·自决之守',   # 1027 坑55：总编辑⛔问作者——红即拦
     '负测·账并',   # 1119 坑63（治6）：两写者之账之并器——红即拦
 }
 
@@ -598,7 +559,8 @@ def 推闸(fails, 跑过=None):
 # ★★★故立此闸：全测自己数它到底跑了几件；**跑不满 %d 件即判红**，
 #   且此下限是**当场由 items 之长算的**（不许钉成常数——§二十八：活数钉成常数，闸即死）。
 # ★★★★而更要紧的一条写在这儿备忘：**退出码不是印。器印了什么，才是它说的话（令§一②）。**
-最少件数 = 30          # 〔1203 作者令〕十一器尽删：全表 41 → 30 项（全表之长即其下限·诸项(False) 增删须同改）
+最少件数 = 23          # 〔1204 作者令〕再删六器：全表 30 → 23 项、快测 9 → 6 项（全表之长即其下限·诸项增删须同改）
+快测最少件数 = 6
 
 
 def _自测之项(名, 档):
@@ -691,31 +653,6 @@ def chk_chongqu_neg():
     return _自测之项('负测·重取', '工具/重取.py')
 
 
-def chk_zijue_neg():
-    """负测·自决之守（1027 作者令「为什么你现在还是又问我呢……以后不要问我」·坑55）：`工具/自决之守.py --自测`——
-    问式之拦（1027 真句「需要你决定」「任选其一」与诸式）、作者原话与「等你下令」之放、只判本回、⛔环、接线（Stop 与 AskUserQuestion）。"""
-    return _自测之项('负测·自决之守', '工具/自决之守.py')
-
-
-def chk_fayong_neg():
-    """负测·法用之守（1027 作者令「一定要有一个专门的机制确保这一切发生」·坑52）：`工具/法用之守.py --自测`——
-    证之诸式真伪两局（假仓：档、跑、git、报、钩、或若限轻起阶）、完备之律（法立无证）、待之逾限、缓之界、接线；
-    并以 406—410 之真料回放：autopush 之证五章俱红（真败），而「主枝含章-N」俱绿（只验主枝即空跑）。守之守——红即拦。
-    ★1027 执行之守·丝滑之守（坑53）：所废除尽（每废之去证於其废前之笔须红·⛔空验）、写者唯一（540c1c91 之树回灌须红：
-    推.py 默直推、自进化环裸推主枝）、同功两处、流程之法之演练之证、自走之首之报之读——各带真伪两局。"""
-    return _自测之项('负测·法用之守', '工具/法用之守.py')
-
-
-def chk_fayong():
-    """法用之守（1027）：今之状——完备之律（总章§八与方法账 1027 起之行俱有册之据）、册之形、逾限之待（只报·入器红账）。"""
-    out = run('法用之守', ['工具/法用之守.py', '--报'], timeout=120)
-    if out is None:
-        return False, '运行失败（崩或逾时）'
-    末 = [x.strip() for x in out.strip().split('\n') if x.strip()]
-    语 = 末[-1] if 末 else '（无印）'
-    return 语.startswith('✓'), 语[:170]
-
-
 def _记器账(录, quick):
     """★1015 W35·作者令「工具也要有升级和进化之机制，发现其 bug 与瑕疵」——虹吸：每推本就跑全测，顺手记每检之果、之秒、之红，
     器之健康之数自流（零 token）。
@@ -745,19 +682,15 @@ def 诸项(quick):
     items = [('重名定义扫描', chk_dup_defs), ('钩子挂载', chk_hookspath)]
     # 1008 总编辑：快测须含设定层诸闸——否则改设定後快测全绿而推时被拦（1008 D3 之教）；〔1203 器之二汰〕一稿正文、圣经之诸闸俱删（其管档冻为参考）
     if quick:
-        items += [('工作流账', chk_gongzuoliu), ('链之检', chk_lianzhijian), ('方案', chk_fangan), ('复盘', chk_fupan),
-                  ('坑账', chk_kengzhang), ('限写复立', chk_xianxie), ('暂停令', chk_zanting)]
+        items += [('链之检', chk_lianzhijian), ('坑账', chk_kengzhang), ('限写复立', chk_xianxie), ('暂停令', chk_zanting)]
 
 
     if not quick:
         # ★1027 A2：跑轮负测出快测（A1 汰十三轮诸段後约二秒，仍⛔入封版 --後 之快——其闸唯读者之快）；全闸（GitHub autopush）照跑
-        items.append(('工作流账', chk_gongzuoliu))
         items.append(('链之检', chk_lianzhijian))
-        items.append(('复盘', chk_fupan))
         items.append(('坑账', chk_kengzhang))
         items.append(('限写复立', chk_xianxie))   # 〔1203·坑78〕读者可见·红即拦
         items.append(('手排之检', chk_shoupai))       # 〔W919·坑66〕器红
-        items.append(('方案', chk_fangan))
         items.append(('暂停令', chk_zanting))
         items.append(('卷後·自测', chk_juanhou))         # 〔1203〕十章单元写毕之後之口
         items.append(('档肿哨', chk_dangzhong))
@@ -769,15 +702,11 @@ def 诸项(quick):
         items.append(('负测·席在跑吗', chk_xizaipao_neg))    # ★1022·书停：己持锁而闲即拦
         items.append(('负测·推闸中', chk_tuizhazhong_neg))  # ★1022·推闸之中⛔写管目
         items.append(('负测·重取', chk_chongqu_neg))       # ★1024 省 token·C：盘坏之哨
-        items.append(('负测·法用之守', chk_fayong_neg))    # ★1027 作者令·坑52：已取之法每章有证（守之守）
-        items.append(('负测·自决之守', chk_zijue_neg))     # ★1027 作者令·坑55：总编辑⛔问作者
-        items.append(('法用之守', chk_fayong))             # ★1027：完备与逾限之待（只报）
         items.append(('负测·推', chk_tui_neg))              # ★1022·坑㊺ 枝正
         items.append(('负测·autopush', chk_autopush_neg))   # ★1027·坑51 GitHub 推闸真并、备份/报
         items.append(('负测·账并', chk_zhangbing_neg))      # ★1119·坑63 两写者之账之并器（GitHub 备候之并）
         items.append(('负测·全测并', chk_quance_bing_neg))  # ★1027·坑54 GitHub 分片之闸、器红账逾限即拦
         items.append(('负测·接棒守', chk_jiebang_neg))       # ★1022·书停：交棒後候接
-        items.append(('负测·费哨', chk_feishao_neg))       # ★1021 省律：费哨之器
         items.append(('存底包·自测', chk_cundibao))       # ★1129·X195 #9：罕路兜底之真跑（⛔只测单档）
     # ★0911 立：三本账问的都是「上一件事办完没有」，本项只问「**下一件事起来没有**」
     return items
@@ -972,9 +901,9 @@ def main():
             fails.append('负测留字')
     else:
         print('  ✓ %-14s 设定／版本／正文 %d 档，跑前跑後 sha256 逐档同' % ('负测留字', len(_快照)))
-    if 跑过件数[0] < (最少件数 if not quick else 8):
+    if 跑过件数[0] < (最少件数 if not quick else 快测最少件数):
         print('\n  ⛔空跑闸：本次只跑了 %d 件（至少 %d）——多半是 main() 被截断或 items 没接上。'
-              % (跑过件数[0], 最少件数 if not quick else 8))
+              % (跑过件数[0], 最少件数 if not quick else 快测最少件数))
         print('     ★此病长得跟全绿一模一样：rc=0、一行不印。**退出码不是印**（令§一②）。')
         return 1
     if fails:
