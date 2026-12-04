@@ -20,7 +20,7 @@ import time
 import os as _o, sys as _s
 _s.path.insert(0, _o.path.dirname(_o.path.abspath(__file__)))
 try:
-    import _账  # 跑账·自记（工具/跑账.py）
+    import _账  # 跑账·自记
 except Exception:
     pass
 import os
@@ -61,7 +61,7 @@ def run(desc, args, timeout=900, 带码=False):
     ★2026-09-05·机制总审·八路之陪跑闸审所逮（其红在哪一行）：旧式把 stdout＋stderr 原样返回，
       而 chk_big_questions／chk_person_ledger／chk_two_ledger／chk_grand_audit／chk_huixiu／chk_duiwei（後二 1027 随回修、对位汰）／
       chk_object_roll_all 七项皆只在印里找「⛔」或某个数——**器一崩（traceback／超时），印里既无⛔亦无数，七项齐绿**。
-      ★★实测（负测_全测崩绿.py ①）：以一段 traceback 灌此七项，旧式下 7/7 返 True。
+      ★★实测：以一段 traceback 灌此七项，旧式下 7/7 返 True。
       ★★★而这七项里有二项是全书唯二守「读者挂着的旧问」与「不出场之人」者——**它们崩了，81 项里照旧一个 ✓。**
     ★★★★故改二样：①stderr 里见 Traceback 即返 None（凡 hook 皆以 `out is None` 为「运行失败」）；
       ②超时先送 SIGINT 再 kill——**旧式 SIGKILL 令子进程之 finally 不跑，负测在真仓库上改的档就留在盘上**
@@ -184,22 +184,6 @@ def _器印之头(out, 头, 名):
     if 头 not in (out or ''):
         return False, '器未出声（无其自印之头「%s」）——%s' % (头, (out or '').strip().split('\n')[-1][:60] or '空印')
     return None
-
-
-def chk_crash_green_neg():
-    """★全测崩绿负测（2026-09-05·机制总审·八路之陪跑闸审第1、2、11条·见 工具/负测_全测崩绿.py）：
-    ★★其形：**器一崩即绿**——七项 hook 只在印里找「⛔」或某数，traceback 里二者皆无，遂 True。
-    ★取二组数（令§六①）：**组一·以 traceback 灌七项，旧式 7/7 绿（①）**；**组二·新式 run() 遇 traceback 返 None，七项 7/7 红（③）**。
-    ★★★其回灌（令§六③）：①即旧式回灌；④另验超时先 SIGINT——子进程之 finally 得跑（旧式 SIGKILL 下不跑）。"""
-    out = run('负测·全测崩绿', ['工具/负测_全测崩绿.py'])
-    if out is None:
-        return False, '运行失败'
-    import re as _r
-    _诸 = _r.findall(r'(\d+)/(\d+) (全通|⛔未通)', out)   # ★1103 W78 驳：取末一（总行）——格名嵌假器之印「3/3 全通」者⛔先中
-    if not _诸:
-        return False, '未见其数'
-    m = _诸[-1]
-    return m[2] == '全通', '全测崩绿负测 %s/%s' % (m[0], m[1])
 
 
 大问判行之式 = '「第N章判〔其样〕：还（第M章拍K）」｜「…：展期：<由≥4字>（新限第M章）」｜「…：判废：<由≥4字>」（N≥其限）'   # 〔1119·gates17·复核〕
@@ -357,14 +341,6 @@ def _自测之rc(名, 档):
     return rc == 0, (('rc=%d｜' % rc) if rc else '') + 末[:170]
 
 
-def chk_yunying_self():
-    """运营卡·自测（〔W908 环7〕GitHub 运营之卡·环5 立器：以样回放须得「今之分」）：见 工具/运营卡.py。
-    器未立（环5 未并）即只报 ⚠、⛔红（⛔拦未施之环）；器在即真跑其 --自测，rc≠0 即红。"""
-    if not os.path.exists(os.path.join(ROOT, '工具', '运营卡.py')):
-        return True, '⚠ 工具/运营卡.py 未立（W908 环5 施之；并後本格即真跑其 --自测）'
-    return _自测之rc('运营卡·自测', '工具/运营卡.py')
-
-
 def chk_fangan():
     """方案（1009 立·作者令「每一环都要先精准确定它能做成，再去实施」）：方案器自测须过；设定/方案/ 下诸份逐环俱有确证、时、费、败则，无未确证。见 工具/方案.py。"""
     import subprocess as _sp
@@ -373,41 +349,18 @@ def chk_fangan():
     return a.returncode == 0 and b.returncode == 0, (a.stdout.strip() + '｜' + b.stdout.strip().split('\n')[-1])[:160]
 
 
-def chk_duipai():
-    """费审对拍（1009 立·作者令「token 之算须绝对精准，再三确定」）：金题自测须过；有转录则全会话对拍（逐单位 token 个位、美元到分以下），并核记录之义。见 工具/费审对拍.py。"""
+def chk_lianzhijian():
+    """链之检（坑⑰之 PreToolUse 钩；主环之链之守）、拒即止（X161 之 PreToolUse 钩；工作流之席遭拒即止）——二钩之器之自测须过。"""
     import subprocess as _sp
-    a = _sp.run([sys.executable, '工具/费审对拍.py', '--自测'], cwd=ROOT, capture_output=True, text=True)
-    b = _sp.run([sys.executable, '工具/费审对拍.py'], cwd=ROOT, capture_output=True, text=True, timeout=600)
-    末 = [l for l in b.stdout.strip().split('\n') if '对拍' in l or '真异' in l][-1:] or ['']
-    # 〔W908 环7·坑62〕0 单位（GitHub 之机无转录）即空对：⛔印「✓ 对拍」，印「未对」（只报·金题自测照判）
-    m = re.search(r'对拍：(\d+) 个单位', 末[0])
-    if m and m.group(1) == '0':
-        末 = ['⚠ 未对：0 个单位（此机无转录——全会话之对拍唯有转录之机可行；本跑只验金题）']
-    return a.returncode == 0 and b.returncode == 0, (a.stdout.strip() + '｜' + 末[0].strip())[:200]
-
-
-def chk_feishen():
-    """费审（1009 立·作者令「每次都找到问题所在，虫洞之法不断进化」）：零 token 审一回工作流每席之来回与缓存之费——自测须过。见 工具/费审.py。"""
-    import subprocess as _sp
-    a = _sp.run([sys.executable, '工具/费审.py', '--自测'], cwd=ROOT, capture_output=True, text=True)
-    # ★1013 并验 机械账（同一把尺之按类分账·坑㉔之守）——路径字面写死（囤灰闸认得）
-    b = _sp.run([sys.executable, '工具/机械账.py', '--自测'], cwd=ROOT, capture_output=True, text=True)
-    # ★1013 并验 链之检（坑⑰之 PreToolUse 钩；主环之链之守）
     c = _sp.run([sys.executable, '工具/链之检.py', '--自测'], cwd=ROOT, capture_output=True, text=True)
-    # ★1126 并验 拒即止（X161 之 PreToolUse 钩；工作流之席遭拒即止）
     e = _sp.run([sys.executable, '工具/拒即止.py', '--自测'], cwd=ROOT, capture_output=True, text=True)
-    return a.returncode == 0 and b.returncode == 0 and c.returncode == 0 and e.returncode == 0, (a.stdout.strip()[-90:] + '｜' + b.stdout.strip()[-20:] + '｜' + c.stdout.strip()[-20:] + '｜' + e.stdout.strip()[-14:])
+    return c.returncode == 0 and e.returncode == 0, (c.stdout.strip()[-20:] + '｜' + e.stdout.strip()[-14:])
 
 
 def chk_feishao_neg():
     """负测·费哨：`工具/费哨.py --自测`——写书／非写书之分（二稿之设计、读者验、圣经、新纲俱认写书）、主会话⛔重加、末 N 件。
     〔1203〕七三之律之拦、配额、立停俱废：费哨只报花费，⛔红、⛔拦开件、⛔停跑。"""
     return _自测之项('负测·费哨', '工具/费哨.py')
-
-def chk_zhangxian_neg():
-    """负测·账限哨（1021）：`工具/账限哨.py --自测`——瑕疵总账之限（段前／开镜前／封版前／记席前）与下一章之比、延之例外、已治之节不读。
-    ⛔此只验其器；限到之欠係 自走 之拦，不入全测之红。"""
-    return _自测之项('负测·账限哨', '工具/账限哨.py')
 
 def chk_cundibao():
     """存底包·自测（1129·X195 屯灰之裁 #9）：`工具/存底包.py --自测`——罕路之兜底（接棒守 候主 rc 2/3 印其令·GitHub 停摆时唯一不经闸之路），
@@ -417,59 +370,6 @@ def chk_cundibao():
 def chk_juanhou():
     """卷後（1203 器之大汰立·替旧 封版 --後 之同步之口）：`工具/卷後.py --自测`——诸步之器俱在、参为其器所认、演只印、同步之红只 ⚠、验之红 rc 1。"""
     return _自测之rc('卷後·自测', '工具/卷後.py')
-
-
-def chk_tixi_zongtu():
-    """体系总图（1119 作者令「体系……分工……最完美地呈现」「做出来的都执行和用起来」·法用#体系总图·W909）：`工具/体系总图.py --自测` 全通、
-    `--验`：档旧只 ⚠（封版 --後 与总编辑之治 --随治 重写·两写之并由 账并 之生成之图一支〔W912〕；下一封版或 --随治 即随）；③用之红（器之机判未用、W908 名单之死而无治、逾 W908 之限）
-    与析崩（rc 1：「⛔ 析崩」之行）即红。器红·⛔读者可见。"""
-    r = run('体系总图·自测', ['工具/体系总图.py', '--自测'], timeout=300, 带码=True)
-    if r is None:
-        return False, '自测运行失败（崩或逾时）'
-    out, rc = r
-    m = re.search(r'体系总图·自测 (\d+)/(\d+)', out)
-    if rc != 0 or not m or m.group(1) != m.group(2):
-        return False, '自测 %s' % (('%s/%s' % m.groups()) if m else '未见其数')
-    r2 = run('体系总图', ['工具/体系总图.py', '--验'], timeout=120, 带码=True)
-    if r2 is None:
-        return False, '验运行失败（崩或逾时）'
-    out2, rc2 = r2
-    if '体系总图·验' not in out2:
-        return False, '器未出声（无「体系总图·验」之头）'
-    红 = [x.strip() for x in out2.split('\n') if x.strip().startswith('⛔ ③')]
-    崩 = [x.strip() for x in out2.split('\n') if x.strip().startswith('⛔ 析崩')]   # 析崩即红（器之码坏、囤灰闸载不得、末章不得、名单之块与上文异）
-    if 红 or 崩 or rc2 != 0:
-        return False, '用之红 %d、析崩 %d：%s' % (len(红), len(崩), (崩 + 红 or ['验红 rc=%d' % rc2])[0][:150])
-    旧 = any(x.strip().startswith('⚠ 档旧') for x in out2.split('\n'))
-    警 = sum(1 for x in out2.split('\n') if x.strip().startswith('⚠'))
-    return True, '自测 %s/%s｜验%s' % (m.group(1), m.group(2), ('：图待下一封版或总编辑之 --随治 随（⚠ %d）' % 警) if 旧 else ('绿' + ('｜⚠ %d' % 警 if 警 else '')))
-
-
-def chk_jinhuashu():
-    """进化树（1119 作者令「进化路线·进化树……认认真真保存在 GitHub 的主线」·法用#进化树）：`工具/进化树.py --自测` 全通、`--验`：
-    ①档在、④「截至」为 HEAD 之祖且 git 之部以其史再生逐字同——红（谱被篡、截至悬空）；②缺节、③账之部未随三账——只 ⚠（谱唯封版 --後 --随
-    重写：写者唯一，⛔总编辑之坐另写而并冲突；下一封版即随）。器红·⛔读者可见。"""
-    r = run('进化树·自测', ['工具/进化树.py', '--自测'], timeout=300, 带码=True)
-    if r is None:
-        return False, '自测运行失败（崩或逾时）'
-    out, rc = r
-    m = re.search(r'进化树·自测 (\d+)/(\d+)', out)
-    if rc != 0 or not m or m.group(1) != m.group(2):
-        return False, '自测 %s' % (('%s/%s' % m.groups()) if m else '未见其数')
-    r2 = run('进化树', ['工具/进化树.py', '--验'], timeout=120, 带码=True)
-    if r2 is None:
-        return False, '验运行失败（崩或逾时）'
-    out2, rc2 = r2
-    if '进化树·验' not in out2:
-        return False, '器未出声（无「进化树·验」之头）'
-    红 = [x.strip() for x in out2.split('\n') if x.strip().startswith('⛔')]
-    旧 = [x for x in 红 if re.match(r'⛔\s*[②③]', x)]
-    真红 = [x for x in 红 if x not in 旧 and not x.startswith('⛔ 进化树·验')]
-    if 真红 or (rc2 != 0 and not 旧):
-        return False, ((真红 or ['验红 rc=%d' % rc2])[0])[:170]
-    警 = sum(1 for x in out2.split('\n') if x.strip().startswith('⚠'))
-    return True, '自测 %s/%s｜验%s%s' % (m.group(1), m.group(2), '：谱待下一封版随（⚠ %d）' % len(旧) if 旧 else '绿',
-                                     ('｜⚠ %d' % 警) if 警 else '')
 
 
 def chk_dup_defs():
@@ -498,42 +398,16 @@ def chk_dup_defs():
     return not bad, ('；'.join(bad) if bad else '工具目录内无重名定义')
 
 
-def chk_gou_lu():
-    """负测·钩路（2026-09-23·限361 立）——**守那道守着所有闸的闸**。
-
-    ⛔**其所以要立**：`对位.py` 印「赤手无负测者 67（38%）」，`chk_hookspath` 在其列；
-      ★**而它不是寻常一项**：`core.hooksPath` 指不对，`pre-push` 就不跑；
-      **`pre-push` 不跑，全测不跑，於是本仓所有的闸一齐失效而无人知道。**
-    ★★**并当面报其一弱**：`chk_hookspath` 在路不对之时自己挂回去而後 `return True`——
-      ⛔**即它永远红不了**。**自愈是对的**（容器每次重建后 .git 皆新），
-      ⛔**而「自愈过」与「本来就挂着」在报文里须分得开**；本测⑥格守这一句。
-    ⛔**本测不改它**（0923 本坐之界：此处非「读错」，係「治法之择」），
-      **只把它做得到与做不到的事逐格钉死**，**并在⑬格把其限写进码里**：
-      **一份全绿的全测，⛔证不了「这一跑之前钩子一直挂着」，只证得了「跑完之後它挂着」。**
-    """
-    out = run('负测·钩路', ['工具/负测_钩路.py'])
-    if out is None:
-        return False, '运行失败'
-    import re as _r
-    m = _r.search(r'负测·钩路：(\d+)/(\d+)', out)
-    if not m:
-        return False, '未见其数'
-    if m.group(1) != m.group(2):
-        return False, '%s/%s ⛔有坏' % (m.group(1), m.group(2))
-    return True, '%s/%s 全通' % (m.group(1), m.group(2))
-
-
 def chk_hookspath():
     """钩子须挂上：容器每次重建后 .git 皆新，故 hooksPath 须指向受版本管理之目录。
 
-    ★**其负测在 `工具/负测_钩路.py`（2026-09-23·限361 立·13 格）**——
-      ⛔**此项不是寻常一项**：`core.hooksPath` 指不对，`pre-push` 就不跑；
+    ⛔**此项不是寻常一项**：`core.hooksPath` 指不对，`pre-push` 就不跑；
       **`pre-push` 不跑，全测不跑，於是本仓所有的闸一齐失效而无人知道。**
     ⛔**并把本项之限写在这儿，⛔叫读它的人先看见**：
       **本项在路不对之时自己挂回去而後 `return True`——即它永远红不了**（自愈之故）。
       ★**自愈是对的治法**，⛔**而其价是**：**一份全绿的全测，证不了「这一跑之前钩子一直挂着」**，
-      **它只证得了「这一跑跑完之後钩子是挂着的」**（`负测_钩路.py` ⑬格把这一句钉在码里）。
-    ★★**唯一红得起来的一路**：**`工具/githooks/pre-push` 不在盘上**（其负测①②格）。
+      **它只证得了「这一跑跑完之後钩子是挂着的」**。
+    ★★**唯一红得起来的一路**：**`工具/githooks/pre-push` 不在盘上**。
     """
     want = '工具/githooks'
     try:
@@ -584,14 +458,14 @@ def _末章():
 
 
 # 【X55·1021 作者亲授】推闸分二等：读者可见之闸（稿之存亡、书停、守闸之闸）红即拦；〔1203 器之二汰〕一稿正文、圣经之诸检删；
-#   器之负测、跑账、囤灰诸器之红只报不拦，入器红账限三章治（⛔删一检；1027 坑54：首见逾三章仍红即拦）。
+#   器之负测诸器之红只报不拦，入器红账限三章治（⛔删一检；1027 坑54：首见逾三章仍红即拦）。
 读者可见之闸 = {
     # 〔1203 器之大汰〕作者令「伤书的……全都给我废掉」：检察官、质量三闸、分量闸、外声闸、FS闸、亮点诸器、净重对表、正文硬守，
     #   与旧流水线之 自走、接力、封版、续跑之守、承、段序之守、大审 俱删，其格随去。
     # 〔1203 器之二汰〕一稿正文、圣经之诸检（书级之检、管档之单、抄袭、引号、字数、含拍、数、约之到期）俱删——其所读係旧正文、旧圣经
     '钩子挂载', '负测留字',
     '负测·存底', '负测·会话之守', '负测·存底守',   # 1021·402 之失：稿之存亡係读者读得到与否——红即拦
-    '负测·席在跑吗', '负测·接棒守', '负测·心跳', '暂停令', '负测·推闸中', '负测·跑账', '负测·推',   # 1022：书停即读者无书可读
+    '负测·席在跑吗', '负测·接棒守', '负测·心跳', '暂停令', '负测·推闸中', '负测·推',   # 1022：书停即读者无书可读
     # 〔1203〕「坑账」（三入口档同步之账）出读者可见之闸：记账之事⛔拦推（只器红·只报）
     '限写复立',   # 1203 坑78：限写书之规复立即拦推（作者令「永远不再弄」）
     '负测·重取',   # 1024·盘坏：容器之盘坏块即稿与库读不出、存底亦死——红即拦
@@ -717,40 +591,6 @@ def 推闸(fails, 跑过=None):
     return _器红之语(器红, 逾)
 
 
-def chk_dust():
-    """囤灰闸（2026-09-08立·作者令「做出来放那儿囤灰是最可怕的」）：
-    ★其立之由：全测查的是「跑过的器绿不绿」，从不查「该跑的器跑没跑」——
-      **造出来搁着的，全测从前一声不吭。** 见 工具/囤灰闸.py 之头注（它认哪几样、本书同类共几样）。"""
-    out = run('囤灰闸', ['工具/囤灰闸.py'])
-    if out is None:
-        return False, '囤灰闸崩'
-    # ★1015 器之进化之律：健康之数之源（_记器账）须有自测——同档之函，於此验（⛔令囤灰闸 import 全测：其闭包即全器，1015 自测逮）
-    try:
-        import tempfile as _tf, json as _j
-        _d = _tf.mkdtemp(); _r0 = globals()['ROOT']; globals()['ROOT'] = _d
-        try:
-            _记器账([('甲', True, 1.0, 'ok'), ('乙', False, 2.0, '坏')], False)
-            _记器账([('甲', False, 9.0, '快红')], True)
-            _a = _j.load(open(os.path.join(_d, '_器之账.json'), encoding='utf-8'))
-        finally:
-            globals()['ROOT'] = _r0
-        if not (_a['甲']['跑'] == 2 and _a['甲']['秒末'] == 1.0 and _a['甲']['红'] == 1 and _a['乙']['红史'][0][1] == '坏'):
-            return False, '器之账之记不对：%s' % _a
-    except Exception as e:
-        return False, '器之账之测崩：%s' % e
-    if '⛔' in out:
-        return False, '囤灰：' + '；'.join(x.strip(' ⛔') for x in out.split('\n') if '⛔' in x)[:300]
-    m = re.search(r'甲·器 (\d+) 样，跑得着 (\d+)', out)
-    return True, ('器 %s 样逐样跑得着' % m.group(1)) if m else '无囤灰'
-
-
-def chk_dust_neg():
-    out = run('负测·囤灰闸', ['工具/囤灰闸.py', '--自测'])
-    if out is None:
-        return False, '负测崩'
-    return ('全通' in out), _测数(out, '10') + ' 全通（旧式回灌：跑口砍成叶器·拒即止，闭包须当场塌下其半；两头皆活数）'
-
-
 # ═══ 空跑闸（2026-09-08·本坐亲犯而立）═══
 # ★病灶：本坐把三个新检的 def 插进了 main() 中间，**main() 被截成两半**——
 #   `items = [...]` 之後即函数末，全测遂 **rc=0、一行不印**，而本坐先看的是退出码。
@@ -758,7 +598,7 @@ def chk_dust_neg():
 # ★★★故立此闸：全测自己数它到底跑了几件；**跑不满 %d 件即判红**，
 #   且此下限是**当场由 items 之长算的**（不许钉成常数——§二十八：活数钉成常数，闸即死）。
 # ★★★★而更要紧的一条写在这儿备忘：**退出码不是印。器印了什么，才是它说的话（令§一②）。**
-最少件数 = 40
+最少件数 = 30          # 〔1203 作者令〕十一器尽删：全表 41 → 30 项（全表之长即其下限·诸项(False) 增删须同改）
 
 
 def _自测之项(名, 档):
@@ -824,11 +664,6 @@ def chk_quance_bing_neg():
     return _自测之项('负测·全测并', '工具/全测并.py')
 
 
-def chk_paozhang_neg():
-    """负测·跑账（1022·新机之账空、封版被拦）：`工具/跑账.py --自测`——合账（头回取早、末跑取晚、次取大）、承自云端诸存底、判红先承再判；暨旧之诸格。"""
-    return _自测之项('负测·跑账', '工具/跑账.py')
-
-
 def chk_tuizhazhong_neg():
     """负测·推闸中（1022·推闸之全测中写 设定／版本／正文 而留字红、推被拦）：`工具/推闸中.py --自测`——
     推闸在跑时 Edit／Write／Bash 之写管目即拦、读照放、pid 死即⛔拦；pre-push 记 pid、settings 挂钩。"""
@@ -881,27 +716,9 @@ def chk_fayong():
     return 语.startswith('✓'), 语[:170]
 
 
-def chk_paozhang():
-    """★囤灰闸问「接没接上」，本项问「**跑没跑过**」——两问不同，缺一样都不够。
-    ★★其红黄之别由 工具/跑账.py 自己判（立账之日以前无凭者只报黄）；本项只把它的话搬过来。
-    """
-    try:
-        import subprocess
-        r = subprocess.run(['python3', os.path.join(ROOT, '工具', '跑账.py')],
-                           capture_output=True, text=True, timeout=120)
-        末 = [x.strip() for x in (r.stdout or '').strip().split('\n') if x.strip()]
-        语 = 末[1] if len(末) > 1 else (末[0] if 末 else '（跑账无话）')
-        # 〔W908 环7〕GitHub 之机无跑迹（_器之迹 唯沙盒有）：甲路恒「无凭」只 ⚠——其判归 封版 --後 之活态（封版.活态之格）；乙路之红（rc≠0）照报
-        if r.returncode == 0 and 在GitHub():
-            语 = '沙盒专·封版活态判（GitHub 之机无跑迹：甲路之「无凭」⛔判；乙路无红）'
-        return (r.returncode == 0), 语[:160]
-    except Exception as e:
-        return False, '跑账跑不起来：%s' % e
-
-
 def _记器账(录, quick):
     """★1015 W35·作者令「工具也要有升级和进化之机制，发现其 bug 与瑕疵」——虹吸：每推本就跑全测，顺手记每检之果、之秒、之红，
-    器之健康之数自流（零 token）；工具/囤灰闸.py --普查 读之，列候修（假红多、慢）、候退（久无红、唯自测）。
+    器之健康之数自流（零 token）。
     档 `_器之账.json` 係跑起来的痕（.gitignore；存底.py 强塞入存底枝），⛔入主枝。记坏⛔碍全测。"""
     try:
         import json as _j
@@ -928,32 +745,23 @@ def 诸项(quick):
     items = [('重名定义扫描', chk_dup_defs), ('钩子挂载', chk_hookspath)]
     # 1008 总编辑：快测须含设定层诸闸——否则改设定後快测全绿而推时被拦（1008 D3 之教）；〔1203 器之二汰〕一稿正文、圣经之诸闸俱删（其管档冻为参考）
     if quick:
-        items += [('工作流账', chk_gongzuoliu), ('费审', chk_feishen), ('费审对拍', chk_duipai), ('方案', chk_fangan), ('复盘', chk_fupan),
+        items += [('工作流账', chk_gongzuoliu), ('链之检', chk_lianzhijian), ('方案', chk_fangan), ('复盘', chk_fupan),
                   ('坑账', chk_kengzhang), ('限写复立', chk_xianxie), ('暂停令', chk_zanting)]
 
 
     if not quick:
         # ★1027 A2：跑轮负测出快测（A1 汰十三轮诸段後约二秒，仍⛔入封版 --後 之快——其闸唯读者之快）；全闸（GitHub autopush）照跑
-        items.append(('囤灰闸', chk_dust))
-        items.append(('负测·囤灰闸', chk_dust_neg))
-        items.append(('负测·钩路', chk_gou_lu))
         items.append(('工作流账', chk_gongzuoliu))
-        items.append(('费审', chk_feishen))
+        items.append(('链之检', chk_lianzhijian))
         items.append(('复盘', chk_fupan))
         items.append(('坑账', chk_kengzhang))
         items.append(('限写复立', chk_xianxie))   # 〔1203·坑78〕读者可见·红即拦
         items.append(('手排之检', chk_shoupai))       # 〔W919·坑66〕器红
-        items.append(('费审对拍', chk_duipai))
         items.append(('方案', chk_fangan))
-        items.append(('运营卡·自测', chk_yunying_self))  # 〔W908 环7〕环5 之器（未立只 ⚠）
         items.append(('暂停令', chk_zanting))
         items.append(('卷後·自测', chk_juanhou))         # 〔1203〕十章单元写毕之後之口
-        items.append(('体系总图', chk_tixi_zongtu))    # ★1119 作者令·体系总图（法用#体系总图·W909）：一件一行、用之审之红（器红级）；图旧只 ⚠·封版与 --随治 重写（W912）
-        items.append(('进化树', chk_jinhuashu))         # ★1119 作者令·进化树（法用#进化树）：谱随三账、截至为 HEAD 之祖（谱旧只 ⚠·唯封版重写）
         items.append(('档肿哨', chk_dangzhong))
         items.append(('负测·推闸', chk_push_gate))
-        # ★0918·本日新立之四样负测，一并接进跑口（囤灰闸当日报「造了没人跑」，逮得对）
-        items.append(('负测·全测崩绿', chk_crash_green_neg))
         items.append(('负测·心跳', chk_xintiao_neg))
         items.append(('负测·存底', chk_cundi_neg))           # ★1021·402 之失：存底防覆
         items.append(('负测·会话之守', chk_huihuashou_neg))  # ★1021·402 之失：禁归档会话
@@ -964,17 +772,13 @@ def 诸项(quick):
         items.append(('负测·法用之守', chk_fayong_neg))    # ★1027 作者令·坑52：已取之法每章有证（守之守）
         items.append(('负测·自决之守', chk_zijue_neg))     # ★1027 作者令·坑55：总编辑⛔问作者
         items.append(('法用之守', chk_fayong))             # ★1027：完备与逾限之待（只报）
-        items.append(('负测·跑账', chk_paozhang_neg))       # ★1022·新机承账
         items.append(('负测·推', chk_tui_neg))              # ★1022·坑㊺ 枝正
         items.append(('负测·autopush', chk_autopush_neg))   # ★1027·坑51 GitHub 推闸真并、备份/报
         items.append(('负测·账并', chk_zhangbing_neg))      # ★1119·坑63 两写者之账之并器（GitHub 备候之并）
         items.append(('负测·全测并', chk_quance_bing_neg))  # ★1027·坑54 GitHub 分片之闸、器红账逾限即拦
         items.append(('负测·接棒守', chk_jiebang_neg))       # ★1022·书停：交棒後候接
         items.append(('负测·费哨', chk_feishao_neg))       # ★1021 省律：费哨之器
-        items.append(('负测·账限哨', chk_zhangxian_neg))   # ★1021：瑕疵总账之限由器催
         items.append(('存底包·自测', chk_cundibao))       # ★1129·X195 #9：罕路兜底之真跑（⛔只测单档）
-    # ★0910·作者令「一定要跑起来」：全测须问一句「席里点名的器，这一章跑没跑过」
-    items.append(('跑账', chk_paozhang))
     # ★0911 立：三本账问的都是「上一件事办完没有」，本项只问「**下一件事起来没有**」
     return items
 
@@ -986,7 +790,7 @@ def 诸项(quick):
 #     （二档俱无之局，_十一轮.json 不在即十一轮哨已红）；报/推 之迹（备份/报·1027—1117）121 跑俱 ✓ 而其语恒一（不停之律⑤之印行：⛔一跑见断流之行）。
 #   ★★而「崩」红得起（1117 H 审之变异所逮·旧注「GitHub 上红不起」误）：接力.py 之真跑之路／印之块随树、随码而崩（变异 print('  ✓ 接上了。' % 下)），
 #     旧唯此真跑逮之（器红·只报·限三章）——今其守归 负测·接力（接力.py --自测 ⑰—⑳：印=True 诸支、心跳() 之读、真树之读、入口 主()·读者可见·红即拦）。
-#   ⛔余活态（全测并.活态＝接力、跑账、负测·自进化环、钩子挂载）不免：跑账之乙路（注没注上）、钩子挂载之「pre-push 在盘」、负测·自进化环之自测——俱判树，GitHub 上红得起。
+#   ⛔余活态（全测并.活态＝钩子挂载）不免：钩子挂载之「pre-push 在盘」——判树，GitHub 上红得起。
 #   沙盒：每章之流唯 封版 --後 之活态之报（封版.活态之格）跑接力——只报⚠、⛔拦、红入器红账；全测（串／并）唯 pre-push 之非暂存之推与手跑。
 #   降级：活态免GitHub = False 即复旧（一处之开关·⛔改 workflow：治推即生效）；名单之名有不在表者（改名、删格）即⛔免而全跑（旧式）；
 #     并判之表纹：诸片所跑为全表（旧式）亦认（全测并.并判）。
@@ -1091,7 +895,7 @@ def _参(a, k, 缺=None):
 
 
 def 补浅克隆():
-    """★1022 W64（403 推闸逮）：云端会话係浅克隆，负测之钉於旧笔者（负测·全测崩绿之 a73c8836）git show 得空而诬红——先补全史一回（零 token；已全者不动）。"""
+    """★1022 W64（403 推闸逮）：云端会话係浅克隆，负测之钉於旧笔者 git show 得空而诬红——先补全史一回（零 token；已全者不动）。"""
     try:
         if subprocess.run(['git', 'rev-parse', '--is-shallow-repository'], cwd=ROOT, capture_output=True, text=True).stdout.strip() == 'true':
             subprocess.run(['git', 'fetch', '-q', '--unshallow', 'origin'], cwd=ROOT, capture_output=True, timeout=600)

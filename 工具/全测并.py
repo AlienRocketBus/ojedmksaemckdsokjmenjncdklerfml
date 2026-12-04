@@ -23,7 +23,7 @@
 import os as _o, sys as _s
 _s.path.insert(0, _o.path.dirname(_o.path.abspath(__file__)))
 try:
-    import _账  # 跑账·自记（工具/跑账.py）
+    import _账  # 跑账·自记
 except Exception:
     pass
 import json
@@ -47,7 +47,7 @@ for _k in tuple(_钩境) + ('GIT_PREFIX',):
 片目 = os.path.join(ROOT, '.git', '全测片')
 # 活态之项：读主仓库之现场（忽略之状态档、.git 内之日志、心跳、存底枝、钩之挂载），副本里读不着或读到旧的——留主仓库跑。
 #   ★其名单由一处试定（W51 环3：串并逐项对表，凡不同者归此），⛔凭猜添。
-活态 = {'跑账', '钩子挂载'}   # 〔1203 器之大汰〕接力、负测·自进化环 删
+活态 = {'钩子挂载'}   # 〔1203 器之大汰〕接力、负测·自进化环、跑账 删
 
 
 def _git(args, cwd=ROOT, check=True):
@@ -58,7 +58,7 @@ def _git(args, cwd=ROOT, check=True):
 
 
 def 忽略之状态档(root=ROOT):
-    """主仓库里被 .gitignore 而诸器要读之小档（_心跳.json、_跑账.json、_器之账.json……）——拷进副本，副本方同主仓库之现场。"""
+    """主仓库里被 .gitignore 而诸器要读之小档（_心跳.json、_器之账.json……）——拷进副本，副本方同主仓库之现场。"""
     out = _git(['ls-files', '-o', '-i', '--exclude-standard'], cwd=root, check=False)
     诸 = []
     for p in out.split('\n'):
@@ -566,8 +566,8 @@ def 片去活态之自测(名们):
     快 = [n for n, _ in 全测.诸项(True)]
     R.append(('⑬片去活态·名单：活态之格 ⊆ 全测并.活态（W51 串并对表所定·⛔凭猜添）；沙盒照跑——俱在全测之全表与快表',
               bool(格) and set(格) <= set(活态) and set(格) <= set(名们) and set(格) <= set(快)))
-    R.append(('⑬之二 ⛔免判树之活态：跑账（乙路·注没注上）、钩子挂载（pre-push 在盘·读者可见）、负测·自进化环（自测）——GitHub 上红得起',
-              not ({'跑账', '钩子挂载', '负测·自进化环'} & set(格)) and not (set(格) & 全测.读者可见之闸)))
+    R.append(('⑬之二 ⛔免判树之活态：钩子挂载（pre-push 在盘·读者可见）——GitHub 上红得起',
+              not ({'钩子挂载'} & set(格)) and not (set(格) & 全测.读者可见之闸)))
     # ⛔诸格不随开关之位：开之诸验当场置开（finally 复原）——开关关（降级）时本测照绿，⛔令降级反红闸
     原境, 原关, 原格 = os.environ.get('GITHUB_ACTIONS'), 全测.活态免GitHub, 全测.活态之格
 

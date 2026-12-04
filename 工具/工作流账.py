@@ -213,7 +213,7 @@ def 估之验(i, 名, 预估, 有效之据='', root=ROOT):
         return True, ''
     m = re.search(r'\$\s*(\d+(?:\.\d+)?)', 预估 or '')
     if not m:
-        return False, '预估须带 $ 之数（费账同类「%s」末 %d 件 %s 实费均值 $%.2f·坑⑧ 估照费审之实）' % (类之(名), len(诸), '、'.join(诸), 均)
+        return False, '预估须带 $ 之数（费账同类「%s」末 %d 件 %s 实费均值 $%.2f·坑⑧ 估照费账之实）' % (类之(名), len(诸), '、'.join(诸), 均)
     估 = float(m.group(1))
     if 估 >= 均:
         return True, ''
@@ -495,7 +495,7 @@ def 自测():
             r6 = 开('A', 6, '停', '换', '据；零token之检：须模型', '估', t, H(0))
             open(os.path.join(t, '设定', '方案', 'A.md'), 'w', encoding='utf-8').write(
                 '## 逐环\n| 环 | 做什么 | 谁办 | 确证 | 时 | 费 | 败则 |\n|---|---|---|---|---|---|---|\n'
-                '| 1 | 对拍 | 脚本：工具/费审对拍.py | 自测 5/5 | 1 分 | $0 | 停 |\n## 未确证\n- 无\n## 合计\n- 时：1 分；费：$0；据：自测\n')
+                '| 1 | 对拍 | 脚本：工具/工作流账.py | 自测 5/5 | 1 分 | $0 | 停 |\n## 未确证\n- 无\n## 合计\n- 时：1 分；费：$0；据：自测\n')
             r7 = 开('A', 6, '停', '换', '据；零token之检：须模型', '估', t, H(0))
         共 += 1; ok += (r6 is True and r7 is True)                           # 〔1203〕方案缺／未过只 ⚠、⛔拒开
         共 += 1; ok += (r0 is True and r1 is True and r2 is True and r3 is False and r4 is True and r5 is False)   # 坑之检、零token之检只 ⚠；作者暂停令照拦

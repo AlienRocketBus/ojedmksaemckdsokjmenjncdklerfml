@@ -21,7 +21,7 @@
 import os as _o, sys as _s
 _s.path.insert(0, _o.path.dirname(_o.path.abspath(__file__)))
 try:
-    import _账  # 跑账·自记（工具/跑账.py）
+    import _账  # 跑账·自记
 except Exception:
     pass
 import os, sys, re, io, glob, subprocess, tempfile

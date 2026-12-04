@@ -2,7 +2,8 @@
 """复盘（1009 立·作者令「每一次任务都要复盘：踩的坑、哪里做了无用功、哪里花了大量 token 与时却无实果、
 具体之改进方案；每回都要有详细之任务记录与具体耗费——越来越有效、越来越科学之 token 用法」）。
 
-本器零 token 起草一份复盘：任务之记录（取自 `设定/工作流账.json`）＋每个 Run 之费审（`工具/费审.py`）自动填入；
+本器零 token 起草一份复盘：任务之记录（取自 `设定/工作流账.json`）＋每个 Run 之席（取其 journal 之 label）自动填入；
+〔1203 作者令〕费审、机械账二器删：席之费、主环之费、资源分配⛔再器算（照平台之数手填），⛔再写费账；
 「无用功」一节先列机器之疑点（来回最多之席、机器之活之占、超估之倍），**总编辑须亲写其判与改进方案**。
 无复盘不许结案（`工具/工作流账.py --裁 W 取／重造` 先验 `设定/复盘/*W*.md` 三节俱在）。
 
@@ -32,8 +33,7 @@
   python3 工具/复盘.py --自测
 
 1009 作者令「每次总结方法：具体流程、具体制作过程、所踩之坑——一次又一次之经验让虫洞方法越来越好」：
-  自动填：流程（各 Run 之席按时序）｜制作过程（任务起後之提交，git 自动）｜耗费（费审：逐回照官方价目精算美元）｜主环之费（费审 --主）｜资源分配（美元之占）
-  并自动入 `设定/费账.json`（随时记）
+  自动填：流程（各 Run 之席按时序）｜制作过程（任务起後之提交，git 自动）｜（〔1203〕耗费、主环之费、资源分配之器算随费审删）
   总编辑亲填：产出、与上回比之判、无用功之判、刀刃、改进方案、坑（新坑先 `工具/方法坑账.py --立`，旧坑复踩 `--复踩`；坑必入法典）
 """
 import os as _o, sys as _s
@@ -45,29 +45,23 @@ except Exception:
 import os, sys, io, json, glob, time, contextlib, tempfile, shutil
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-import 费审
 
 
-配额 = [('造', 75, '≥'), ('验', 20, '≤'), ('机器之活', 0, '≤')]
-
-
-def 分配表(行):
-    """资源分配之表：实占（美元之占，费审精算）——〔1203〕只报其占，⛔对配额判。"""
-    import re as _re
-    总 = sum(x['金'] for x in 行) or 0
-    if not 总:
-        return '（无 Run 可审——非工作流之席，照回执手填分配）'
-    出 = ['| 类 | 配额 | 实占 | 判 |', '|---|---|---|---|']
-    已 = set()
-    for 名, 额, 向 in 配额:
-        pat = dict(费审.类)[名]
-        s = [x for x in 行 if _re.search(pat, x['名']) and id(x) not in 已]
-        for x in s:
-            已.add(id(x))
-        占 = 100.0 * sum(x['金'] for x in s) / 总
-        出.append('| %s | — | %.0f%% | 只报 |' % (名, 占))          # 〔1203〕配额之判删（⛔失配）
-    出.append('| 找料 | 0（章料） | 见「无用功」：执笔／魂之工具回数 | — |')
-    return '\n'.join(出)
+def _席之行(d):
+    """〔1203 作者令·费审删〕Run 目录之 journal → 诸席之行 [{名, 起, 终因, 拒, 错, 截, 金, 回, 具}]（名取 started 之 label；费⛔算＝0）。读不得即 []。"""
+    出, 见 = [], set()
+    try:
+        for l in open(os.path.join(d, 'journal.jsonl'), encoding='utf-8', errors='replace'):
+            try:
+                e = json.loads(l)
+            except Exception:
+                continue
+            if e.get('type') == 'started' and e.get('label') and e.get('key') not in 见:
+                见.add(e.get('key'))
+                出.append(dict(名=str(e['label']), 起=str(e.get('ts') or e.get('time') or '')[:16], 终因='—', 拒=0, 错=[], 截=0, 金=0.0, 回=0, 具=0))
+    except OSError:
+        pass
+    return 出
 
 
 import re, subprocess
@@ -352,15 +346,15 @@ def 方法账之草(W, 题, 平台, 总金, root=ROOT):
     if 前 and 总金:
         k, v = 前[-1][0], float(前[-1][1])
         较 = 'Run %+.1f%%（%s $%.2f）' % ((总金 - v) / max(v, 0.01) * 100, k, v)
-    费 = ('$%.2f（平台）' % 平台 if isinstance(平台, (int, float)) else '%s（平台）' % 平台) + '；Run $%.2f' % 总金
+    费 = ('$%.2f（平台）' % 平台 if isinstance(平台, (int, float)) else '%s（平台）' % 平台) + ('；Run $%.2f' % 总金 if 总金 else '')
     行 = '| %s·%s | 所废：无（常章一件）；进化（总编辑填：入账 X 号／已行带凭／无：由） | %s | 较旧：效——（总编辑填）；费——%s |' % (W, 名, 费, 较 or '（无前行可比）')
     open(p, 'a', encoding='utf-8').write(('' if t.endswith('\n') else '\n') + 行 + '\n')
     return 行
 
 
 def 执笔之终(诸, root=ROOT):
-    """★X126（W906 环2）：诸 (Run 目录, 费审之行) → 「## 执笔之终」表之行（⛔手书败因：400—473 手书之误五）。
-    终因、拒、API 错、撞顶取费审；稿在盘取其 Run 之 journal（执笔之 label → result 之 file），照 承.查 之尺：≥200 字节、有【本章亮点】。"""
+    """★X126（W906 环2）：诸 (Run 目录, 席之行) → 「## 执笔之终」表之行（⛔手书败因：400—473 手书之误五）。
+    终因、拒、API 错、撞顶取席之行（〔1203〕费审删：_席之行 只得其名，余俱「—」／0）；稿在盘取其 Run 之 journal（执笔之 label → result 之 file），照 承.查 之尺：≥200 字节、有【本章亮点】。"""
     表 = ['| %s | %s | %d | %s | %d | %s |' % (x['名'], x['终因'], x['拒'], '/'.join(x['错']) or '—', x['截'],
                                            ('%s（%s）' % (x['盘'], x['稿'])) if x['稿'] else x['盘']) for x in _执笔之诸(诸, root)]
     if not 表:
@@ -478,7 +472,7 @@ def 同令再请之行(诸目, n, root=ROOT, 缺Run=()):
 
 
 def _执笔之诸(诸, root=ROOT):
-    """〔W920 环1〕执笔之终之源（执笔之终 与 成章之法之草 共用·⛔另读）：诸 (Run 目录, 费审之行) →
+    """〔W920 环1〕执笔之终之源（执笔之终 与 成章之法之草 共用·⛔另读）：诸 (Run 目录, 席之行) →
     [{名, 终因, 拒, 错[], 截, 盘（在｜无交｜缺／不足200字节｜稿半…）, 稿（档名｜''）, 金}]。"""
     出 = []
     for d, 行 in 诸:
@@ -550,7 +544,7 @@ def _干之序(g):
 
 
 def _复盘表之诸(t):
-    """复盘档之「## 执笔之终」表（器录）→ 同 _执笔之诸 之形；金取其耗费节之费审之行（「执笔·…」起：名、七整数、美元）——Run 不在之退路。"""
+    """复盘档之「## 执笔之终」表（器录）→ 同 _执笔之诸 之形；金取其耗费节之旧费审之行（「执笔·…」起：名、七整数、美元）——Run 不在之退路。"""
     节 = re.search(r'^## 执笔之终[^\n]*\n(.*?)(?=^## |\Z)', t, re.M | re.S)
     if not 节:
         return []
@@ -1026,26 +1020,8 @@ def 成章(n, runs, root=ROOT):
         if not os.path.isdir(d):
             缺.append(r)
             continue
-        try:
-            行 = 费审.审(d)
-        except Exception as e:
-            print('⚠ Run %s 费审不得：%s' % (r, str(e)[:80]))
-            缺.append(r)
-            continue
-        诸终.append((d, 行))
-        总金 += sum(x['金'] for x in 行)
-    主金 = None
-    if 诸终 and 件.get('起'):
-        try:
-            至 = None
-            import 法用之守
-            t = 法用之守.封时(n, root)
-            if t:
-                至 = time.strftime('%Y-%m-%dT%H:%M:%S', time.gmtime(t))
-            主 = 费审.主环(str(件['起']).replace('Z', ''), 至=至)
-            主金 = 主['金'] if 主 and 主.get('金') else None
-        except Exception:
-            主金 = None
+        诸终.append((d, _席之行(d)))              # 〔1203〕费审删：席取 journal 之 label、费⛔算
+    主金 = None                                   # 〔1203〕主环之费⛔器算（费审删）
     态 = 成章之法之钩(n, 诸终, 总金, 主金, 件, root, 缺Run=缺)
     return 态 in ('添', '换', '升', '在')
 
@@ -1137,7 +1113,7 @@ def 费势之行(n, root=ROOT):
     if v is not None and v <= 费势之界:
         return ['- 费势：%.3f（%s·≤%.2f）' % (v, 窗, 费势之界)], False
     return ['- 费势：%s（%s·%s）' % ('%.3f' % v if v is not None else '算不得', 窗, ('逾 %.2f' % 费势之界) if v is not None else 由),
-            数之退之格 + '（⚠ 只报⛔拦：总编辑填数退之判与治之之号·带限、由账限哨管——⛔只写字）'], True
+            数之退之格 + '（⚠ 只报⛔拦：总编辑填数退之判与治之之号·带限——⛔只写字）'], True
 
 
 def 起草(W, 题, runs, root=ROOT, 日=None, 自=None, 至=None, 简=False, 平台=None, 取报=True):
@@ -1154,67 +1130,27 @@ def 起草(W, 题, runs, root=ROOT, 日=None, 自=None, 至=None, 简=False, 平
         pass
     自 = 自 or 件.get('起')
     费段, 疑 = [], []
-    费审之行 = []
     诸终 = []
     流程 = []
-    总金 = 0.0
-    机总 = 0.0          # ★1027 复核所逮：诸 Run 之机器之活之席（费审.类）——简式之「机器能办而花token」照填（旧恒填 $0，#5 #58 之验遂空）
+    总金 = 0.0          # 〔1203〕费审删：诸席之费⛔器算（照平台之数手填）
     缺Run = []          # 〔W920 环1〕Run 之目录不在者（成章之法之行退取复盘档之表与盘上之稿）
     for r in runs:
         d = r if os.path.isdir(r) else (glob.glob(os.path.expanduser('~/.claude/projects/*/*/subagents/workflows/%s' % r)) or [r])[0]
         if not os.path.isdir(d):
             缺Run.append(r)
             费段.append('- Run %s：找不到其目录（非工作流之席，耗费照其回执手填）' % r); continue
-        行 = 费审.审(d)
-        费审之行 += 行
+        行 = _席之行(d)
         诸终.append((d, 行))
-        rid = os.path.basename(d.rstrip('/'))
-        buf = io.StringIO()
-        with contextlib.redirect_stdout(buf):
-            费审.印(行, rid=rid)
-            费审.记(rid, '%s·%s' % (W, 题), 行, 费审.通知之数(rid), root, 保名=True)   # ★随时记：复盘起草即补记其 Run（⛔漏记）；〔W919·坑67〕已有之名⛔覆
-        费段.append('### Run %s\n\n```\n%s```' % (r, buf.getvalue()))
-        流程.append('- Run %s：%s' % (r, ' → '.join('%s(%s)' % (x['名'], x['起']) for x in 行)))
-        金 = sum(x['金'] for x in 行) or 1e-9
-        总金 += 金
-        for x in sorted(行, key=lambda x: -x['金'])[:3]:
-            疑.append('- 花费最多：%s（$%.2f；%d 回、工具 %d）——是在造，还是在翻料／办机器之活？' % (x['名'], x['金'], x['回'], x['具']))
-        import re as _re
-        机 = sum(x['金'] for x in 行 if _re.search(dict(费审.类)['机器之活'], x['名']))
-        机总 += 机
-        if 机:
-            疑.append('- 机器之活（定位／机闸／案席／封版）占美元 %d%%——凡机器能办者，下回归脚本' % (100 * 机 / 金))
-    主 = None
-    if 自:
-        try:
-            主 = 费审.主环(自.replace('Z', ''), 至=至.replace('Z', '') if 至 else None)
-        except Exception:
-            主 = None
-    载 = 费审.主环之重载(自.replace('Z', '') if 自 else None, 至.replace('Z', '') if 至 else None) if 自 else (0, 0.0)
-    等 = 费审.主环之等(自.replace('Z', '') if 自 else None, 至.replace('Z', '') if 至 else None) if 自 else (0, 0.0)
-    机段 = '- 主环非写作之活：（无起时）'
-    if 自:
-        try:
-            import 机械账
-            m = 机械账.账(自=自.replace('Z', ''), 至=至.replace('Z', '') if 至 else None)
-            写 = {名 for 名, 是, _ in 机械账.类 if 是} | {'答话'}
-            非 = sorted([(k, v) for k, v in m.items() if not k.startswith('（') and k not in 写], key=lambda kv: -kv[1][1])
-            总 = sum(v[1] for k, v in m.items() if not k.startswith('（'))
-            机段 = '- 主环非写作之活：机器自认 $%.2f（占主环 %d%%）——前三：%s（坑㉔：一件机械之活一条命令；候即止）' % (
-                sum(v[1] for _, v in 非), 100 * sum(v[1] for _, v in 非) / 总 if 总 else 0,
-                '；'.join('%s %.0f 回 $%.2f' % (k, v[0], v[1]) for k, v in 非[:3]))
-        except Exception as e:
-            机段 = '- 主环非写作之活：（机械账读不出：%s）' % e
-    # 〔1124·执行之制 批二·乙〕W9xx（总编辑之件）其坐之日费已以「总编辑之坐·<日>」整记——⛔再记主环切片（重计）
-    if 主 and not 总编辑之件(W):
-        with contextlib.redirect_stdout(io.StringIO()):
-            费审.记('主环:%s' % 自.replace('Z', ''), '%s·%s' % (W, 题), [主], None, root, 时=自, 保名=True)   # ★随时记；〔W919·坑67〕
+        费段.append('### Run %s\n\n- 席 %d（〔1203〕费审之器删：席之费⛔器算——照平台之数手填）' % (r, len(行)))
+        流程.append('- Run %s：%s' % (r, ' → '.join('%s(%s)' % (x['名'], x['起']) for x in 行) or '（journal 无席）'))
+    主 = None                                     # 〔1203〕主环之费⛔器算（费审删）
+    机段 = '- 主环非写作之活：（〔1203〕机械账之器删——总编辑照平台之数手判）'
     # 〔执行之制·治19、治12 之报（W918 环6）〕章之复盘添二行（零 token·只印⛔拦）：封後之红（报/推/章-(N-1)）、费势（诸 Run 已记入费账之後算）
     章 = 题之章(题)
     章报, 势逾 = [], False
     if 章:                                        # 〔1203〕费势与「数之退」之空格删（每章一进之棘轮）：只留封後之红
         章报 = ['- ' + 封後之红(章, root, 取=取报)]
-    主段 = ['- 主环（总编辑）自 %s 至 %s：美元 $%.2f｜来回 %d｜全量 %d｜缓存读 %d｜产出 %d（主环每回工具都重发整个上下文——坑⑮）' % (自, 至 or '今', 主['金'], 主['回'], 主['全'], 主['读'], 主['出'])] if 主 else ['- 主环之费：（无起时或读不出主会话之记）']
+    主段 = ['- 主环之费：（〔1203〕费审之器删——照平台之数手填）']
     文 = ['# 复盘·%s·%s（%s 立）' % (W, 题, 日), '',
          '## 任务', '',
          '- 名：%s' % 件.get('名', ''), '- 目的：%s' % str(件.get('目的', ''))[:400],
@@ -1223,24 +1159,23 @@ def 起草(W, 题, runs, root=ROOT, 日=None, 自=None, 至=None, 简=False, 平
          '## 流程（实走·自动）', ''] + (流程 or ['- （无 Run——总编辑亲手之任务，照「制作过程」）']) + ['',
          '## 制作过程（任务起後之提交·git 自动）', ''] + 制作(自, root, 至) + ['',
          '## 产出', '', '（总编辑填：成了什么、质之实据——致命数、行家对拍库之分、盲读）', '',
-         '## 耗费', '', '- 合计美元（诸席）：$%.2f（各 Run 详下；逐回照 设定/价目.json 精算，已入 设定/费账.json）' % 总金] + 主段 + [''] + 费段 + ['',
+         '## 耗费', '', '- 合计美元（诸席）：（〔1203〕费审之器删——照平台之数手填；各 Run 之席详下）'] + 主段 + [''] + 费段 + ['',
          '## 执笔之终（X126·器录⛔手书）', ''] + 执笔之终(诸终, root) + ([同令再请之行([d for d, _ in 诸终], 题之章(题), root, 缺Run)] + 少稿之行(诸终, root) if 题之章(题) else []) + ['',
-         '## 资源分配（资源分配官·1009）', '', 分配表(费审之行), '',
+         '## 资源分配（资源分配官·1009）', '', '（〔1203〕费审之器删——美元之占照平台之数手填）', '',
          '## 效（每任务必记·1009 作者令「token 有没有浪费、有没有服务於最该服务之目标」）', '',
          '- 类：（填：一章／造剧情／核验／治器设计……——效账按类比上回）',
          '- 目标：（填：此件最该服务之目标一句）',
-         '- 总费：$%.2f（自动：诸席 $%.2f＋主环 $%.2f）' % (总金 + (主['金'] if 主 else 0), 总金, 主['金'] if 主 else 0),
-         ] + (['- 平台之实：$%.2f（本会话 get_session 之 cost_usd·X56：以此为准；器计 $%.2f，差 %.1f 倍）' % (平台, 总金 + (主['金'] if 主 else 0), 平台 / max(总金 + (主['金'] if 主 else 0), 0.01))]
-              if isinstance(平台, (int, float)) else ['- 平台之实：%s（以器计之总费为准）' % 平台] if 平台 else []) + [
-         '- 服务目标之费：$（填：直接产出目标之席与来回之费，引费审之类或费账）',
+         ('- 总费：$%.2f（平台之实）' % 平台) if isinstance(平台, (int, float)) else '- 总费：$（填：照平台之数）',
+         ] + (['- 平台之实：$%.2f（本会话 get_session 之 cost_usd·X56：以此为准）' % 平台]
+              if isinstance(平台, (int, float)) else ['- 平台之实：%s' % 平台] if 平台 else []) + [
+         '- 服务目标之费：$（填：直接产出目标之席与来回之费）',
          '- 浪费：$（填：无用功逐条之 $ 合计）',
-         '- 机器能办而花token：$（填：须 $0；非零即入坑账。主环等待／轮询之回，机器自认：%d 回 $%.2f）' % 等,
-         '- 闲置重载：机器自认 %d 回 $%.2f（会话闲逾一时、缓存过期而整份上下文重写——坑㉓；长停宜开新会话接交接档）' % 载,
+         '- 机器能办而花token：$（填：须 $0；非零即入坑账）',
          机段] + 章报 + ['',
-         '## 与上回比（一次比一次好·1009）', '', '| 项 | 上回同类（填其复盘档名与数） | 本回 | 判 |', '|---|---|---|---|', '| 造之占 | | | 须↑ |', '| 总费（美元，费审精算） | | | 须↓ |', '| 质（致命数、拍库之分、盲读） | | | 须不劣 |', '', '（三样俱合方算进化；不合即写其因、其改）', '',
+         '## 与上回比（一次比一次好·1009）', '', '| 项 | 上回同类（填其复盘档名与数） | 本回 | 判 |', '|---|---|---|---|', '| 造之占 | | | 须↑ |', '| 总费（美元，平台之实） | | | 须↓ |', '| 质（致命数、拍库之分、盲读） | | | 须不劣 |', '', '（三样俱合方算进化；不合即写其因、其改）', '',
          '## 无用功', '', '机器之疑（总编辑逐条判：真费、或该花）：'] + (疑 or ['- （无 Run 可审）']) + ['', '（总编辑填：哪里花了大量 token 与时而无实果，其根）', '',
          '## 刀刃', '', '（总编辑填：钱花在哪儿真出了果）', '',
-         '## 改进方案', '', '（总编辑填：具体到改哪档哪条；下回照办之验——下回之费审拿什么数比）', '',
+         '## 改进方案', '', '（总编辑填：具体到改哪档哪条；下回照办之验——下回拿什么数比）', '',
          '## 虹吸之问（1015 作者令「方法照虹吸、虫洞不停进化，服务於中国最好看之小说」·法典一「虹吸之律」）', '',
          '- 重付：$（填：本件所付而早已付过之料——章记、病册、诸席之交、费账；须 $0，非零即入坑账）',
          '- 可流：（填：本件之活有无会重复者；已做成流水线之一环否——封版／记席／全测；未做者写其计）',
@@ -1260,9 +1195,7 @@ def 起草(W, 题, runs, root=ROOT, 日=None, 自=None, 至=None, 简=False, 平
               else '核验' if re.search(r'审', _名) else '治器设计')
         文 = [('- 类：%s' % _类 if x.startswith('- 类：（填') else
               ('- 目标：写%s，以最少之钱写到最好' % 题 if _类 == '一章' else '- 目标：办%s，以最少之钱办到最好' % 题) if x.startswith('- 目标：（填') else
-              '- 服务目标之费：$%.2f（自动：诸席）' % 总金 if x.startswith('- 服务目标之费：') else
-              '- 机器能办而花token：$%.2f（自动：机器之活之席 $%.2f＋主环等待 %d 回 $%.2f）' % (机总 + 等[1], 机总, 等[0], 等[1])
-              if x.startswith('- 机器能办而花token：') else x) for x in 文]
+              x) for x in 文]
         文 += ['## 三问（1021 作者令：每章之始与末一想即得，⛔长文）', '',
               '- 法行否：（填一句：原法还靠谱否——费比上章、致命、盲读）',
               '- 最贵之席值否：（填一句：最贵之席值不值，可省之数）',
@@ -1294,7 +1227,8 @@ def 自测():
             f = 起草('W9', '测', [rd], t, '1009')
             g = 起草('W9', '测', [rd], t, '1009')
         s = open(f, encoding='utf-8').read() if f else ''
-        ok = bool(f) and g is None and all(k in s for k in ('## 耗费', '## 无用功', '## 改进方案', '## 坑', '## 流程', '## 制作过程')) and '机器之活' in s and '主环非写作之活' in s and '## 虹吸之问' in s and '## 完美之问' in s
+        ok = bool(f) and g is None and all(k in s for k in ('## 耗费', '## 无用功', '## 改进方案', '## 坑', '## 流程', '## 制作过程')) and '主环非写作之活' in s and '## 虹吸之问' in s and '## 完美之问' in s
+        ok = ok and '费审' not in s.replace('〔1203〕费审之器删', '')     # 〔1203〕费审删：复盘⛔再引其器
         ok = ok and 验(t)[0] is False                                   # 草稿之坑节、效节未填 → 闸红
         ok = ok and '## 执笔之终' in s
         # ★X126：执笔之终——journal 之执笔 label 认其稿；拒、API 错、稿在盘照录
@@ -1309,6 +1243,7 @@ def 自测():
         s2 = re.sub(r'- 类：.*', '- 类：核验', s2); s2 = re.sub(r'- 目标：.*', '- 目标：测', s2)
         s2 = re.sub(r'- 服务目标之费：.*', '- 服务目标之费：$0', s2); s2 = re.sub(r'- 浪费：.*', '- 浪费：$0', s2)
         s2 = re.sub(r'- 机器能办而花token：.*', '- 机器能办而花token：$0', s2)
+        s2 = re.sub(r'- 总费：.*', '- 总费：$1', s2)                      # 〔1203〕费审删：总费⛔器填（无平台之数即待手填）
         open(f, 'w', encoding='utf-8').write(s2 + '无新坑\n')
         ok = ok and 验(t)[0] is True
         open(f, 'w', encoding='utf-8').write(re.sub(r'- 浪费：.*', '- 浪费：约 $1（估）', s2) + '无新坑\n')
@@ -1363,29 +1298,8 @@ def 自测():
         with contextlib.redirect_stdout(io.StringIO()):
             f2 = 起草('W9', '测二', [rd], t, '1027', 简=True, 平台='不可分：一会话跨三件')
         ok = ok and bool(f2) and '- 平台之实：不可分：一会话跨三件' in open(f2, encoding='utf-8').read()
-        # ★1027 复核所逮（#5 #58 之验旧为空验）：简式之「机器能办而花token」旧恒填 $0——机器之活之席（封版）占满亦过；今照费审之类自填，
-        #   1027 起之档其占逾 5% 而「进化」未引账即红；引在账之 X 号即过（放行之反例）
-        rd2 = os.path.join(t, 'run2'); os.makedirs(rd2)
-        json.dump({'description': '封版'}, open(os.path.join(rd2, 'agent-1.meta.json'), 'w'), ensure_ascii=False)
-        open(os.path.join(rd2, 'agent-1.jsonl'), 'w').write(json.dumps({'type': 'assistant', 'timestamp': '2026-10-27T01:00:00Z', 'message': {
-            'id': 'm1', 'model': 'claude-opus-5-5', 'usage': {'input_tokens': 10, 'cache_read_input_tokens': 4000000, 'output_tokens': 20000}, 'content': []}}) + '\n')
-        for x in glob.glob(os.path.join(t, '设定', '复盘', '*.md')):
-            os.remove(x)
-        with contextlib.redirect_stdout(io.StringIO()):
-            f3 = 起草('W9', '测三', [rd2], t, '1027', 简=True, 平台='不可分：一会话跨三件')
-        s3 = open(f3, encoding='utf-8').read() if f3 else ''
-        m3 = re.search(r'^- 机器能办而花token：\$(\d+\.\d+)（自动：机器之活之席 \$(\d+\.\d+)', s3, re.M)
-        s3 = re.sub(r'- 法行否：.*', '- 法行否：行', s3); s3 = re.sub(r'- 最贵之席值否：.*', '- 最贵之席值否：值', s3)
-        s3 = re.sub(r'- 浪费：.*', '- 浪费：$0', s3)
-        s3 = re.sub(r'- 进化：.*', '- 进化：无：测', s3) + '\n无新坑\n'
-        open(f3, 'w', encoding='utf-8').write(s3)
-        r9 = 验(t)
-        open(f3, 'w', encoding='utf-8').write(s3.replace('- 进化：无：测', '- 进化：入账 X7（限 420 段前）'))
-        r10 = 验(t)
-        ok = ok and bool(m3) and float(m3.group(1)) > 0 and m3.group(1) == m3.group(2) \
-            and r9[0] is True and r10[0] is True                        # 〔1203〕机器之活之占⛔红
-        # 〔W919·坑67〕起草前後费账之名、败裁、行序俱同（旧之起草以「W·题」覆其名、整行重建移末·W921 四名俱失）
-        _账p = os.path.join(t, 费审.账档)
+        # 〔W919·坑67〕起草前後费账之名、败裁、行序俱同（〔1203〕费审删：起草⛔再写费账）
+        _账p = os.path.join(t, '设定', '费账.json')
         json.dump({'行': [{'键': 'run', '名': 'W1·察', '败裁': '断·已重跑', '估': '无'}, {'键': 'wf_y', '名': 'W2·施'}]},
                   open(_账p, 'w', encoding='utf-8'), ensure_ascii=False)
         with contextlib.redirect_stdout(io.StringIO()):
@@ -1816,7 +1730,6 @@ def 自测_成章():
             json.dump({'description': 名}, open(os.path.join(rd3, 'agent-%d.meta.json' % i), 'w'), ensure_ascii=False)
             open(os.path.join(rd3, 'agent-%d.jsonl' % i), 'w').write(json.dumps({'type': 'assistant', 'timestamp': '2026-11-25T0%d:00:00Z' % i, 'message': {
                 'id': 'm%d' % i, 'model': 'claude-opus-5-5', 'usage': {'input_tokens': 10, 'output_tokens': 2000}, 'content': []}}) + '\n')
-        期金 = '$%.2f（主环缺·缺 Run 之费）' % sum(x['金'] for x in 费审.审(rd3))     # 〔W920 治·甲〕当场以费审算（⛔写死活档 价目.json 之价）
         with contextlib.redirect_stdout(io.StringIO()) as 印:
             f = 起草('W160', '第484章', [rd3, 'wf_缺'], t, '1125', 简=True, 平台=60.0, 取报=False)
         s14 = open(p, encoding='utf-8').read()
@@ -1826,7 +1739,7 @@ def 自测_成章():
             成章(484, [rd3, 'wf_缺'], t)                     # 手跑 --成章：照草其行
         s14 = open(p, encoding='utf-8').read()
         with contextlib.redirect_stdout(io.StringIO()) as 印:
-            成章之法之钩(484, [(rd3, None)], 0, None, None, t)  # 费审之行 None 而非列：崩於内 → 只 ⚠
+            成章之法之钩(484, [(rd3, None)], 0, None, None, t)  # 席之行 None 而非列：崩於内 → 只 ⚠
             ok15 = 成章(484, [], t)                          # --成章：已全 → 在（⛔动）；源係复盘档之表（非 Run）→ ⛔升
         T('钩崩只 ⚠；--成章 已全即⛔动（无 Run 之草⛔升 Run 之行）', '⚠ 成章之法 §二 第484章之行器出不成' in 印.getvalue() and ok15
           and open(p, encoding='utf-8').read() == s14 and 章之件(484, t).get('id') == 'W160')
