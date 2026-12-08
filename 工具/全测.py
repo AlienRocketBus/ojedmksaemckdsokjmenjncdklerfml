@@ -295,7 +295,7 @@ def chk_xiezhang():
     if not os.path.exists(p):
         return False, '九鼎镇气/写章之法.js 不在'
     s = open(p, encoding='utf-8').read()
-    need = ['写前之图', '熟读之验', '写手之格', "['fable', 'opus', 'sonnet']", '采菁', 'ZHUBI', '文风统一', '不退之闸', '更新书脑', '声口定本', 'n % 10 === 0', '通卷文风', 'BASE_FULL']
+    need = ['写前之图', '熟读之验', '写手之格', "['fable', 'opus', 'sonnet']", '采菁', 'ZHUBI', '文风统一', '不退之闸', '更新书脑', '声口定本', 'n % 10 === 0', '通卷文风', 'BASE_FULL', '前文之呼应', '录·单元', '录·卷', '第二道保险']
     miss = [k for k in need if k not in s]
     z = open(os.path.join(ROOT, '00_总章.md'), encoding='utf-8').read()
     if '写章之法.js' not in z:
