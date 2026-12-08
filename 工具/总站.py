@@ -1,11 +1,11 @@
 # -*- coding: utf-8 -*-
-"""总站（书脑之面·零 token）：直读唯一圣经 九鼎镇气/圣经.md（Markdown 唯一真本）＋正文之进度 → 四页（出于仓根）：
+"""总站（书脑之面·零 token）：直读唯一书脑 九鼎镇气/书脑.md（Markdown 唯一真本）＋正文之进度 → 四页（出于仓根）：
   九鼎镇气_总站.html   总览与进度、全书十卷、各卷逐章（可展开）、伏笔埋兑账（点伏笔见埋于何章、兑于何章；未兑标出）、章录
   九鼎镇气_人物册.html 每人一卡：一览、动机（逐卷）、逐卷所知、关系、全档
   九鼎镇气_动机图.html 人 × 卷：所欲、所为、所瞒、凭什么
-  九鼎镇气_圣经.html   圣经全文（每节带锚）
-四页互链：凡「〔类·名〕」之标，点之即到其节。四页⛔手改：改 九鼎镇气/圣经.md 再跑本器；卷後.py 每单元随跑。
-用：python3 工具/总站.py [--源 <圣经.md>]｜--自测"""
+  九鼎镇气_书脑.html   书脑全文（每节带锚）
+四页互链：凡「〔类·名〕」之标，点之即到其节。四页⛔手改：改 九鼎镇气/书脑.md 再跑本器；卷後.py 每单元随跑。
+用：python3 工具/总站.py [--源 <书脑.md>]｜--自测"""
 import os as _o, sys as _s
 _s.path.insert(0, _o.path.dirname(_o.path.abspath(__file__)))
 try:
@@ -15,13 +15,13 @@ except Exception:
 import html, os, re, sys, glob, tempfile, shutil
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-源默 = os.path.join(ROOT, '九鼎镇气', '圣经.md')
+源默 = os.path.join(ROOT, '九鼎镇气', '书脑.md')
 总章数 = 288
 汉数 = '〇一二三四五六七八九十'
 标类 = '总|部|世|鼎|律|人册|人|知|动|时|地|物|史|纲|卷|单|章|录|伏|兑|联|改|待'
 标式 = re.compile(r'〔((?:%s)·[^〔〕\n]{1,60})〕' % 标类)
 题式 = re.compile(r'^(#{1,6})\s+(.*?)(?:\s*〔((?:%s)·[^〔〕]+)〕)?\s*$' % 标类)
-页们 = (('总站', '九鼎镇气_总站.html'), ('人物册', '九鼎镇气_人物册.html'), ('动机图', '九鼎镇气_动机图.html'), ('圣经', '九鼎镇气_圣经.html'))
+页们 = (('总站', '九鼎镇气_总站.html'), ('人物册', '九鼎镇气_人物册.html'), ('动机图', '九鼎镇气_动机图.html'), ('书脑', '九鼎镇气_书脑.html'))
 档 = dict(页们)
 
 CSS = r''':root{color-scheme:light dark;--bg:light-dark(#f6f1e6,#14130f);--ink:light-dark(#1c1a16,#ece5d6);--mute:light-dark(#6b6354,#a59d8c);--line:light-dark(#d9cfbb,#3a362d);--br:light-dark(#2f5d50,#6fb09c);--brs:light-dark(#dfe9e3,#1d2a26);--cin:light-dark(#b3261e,#ef6a5f);--card:light-dark(#fbf8f1,#1b1a15);--hl:light-dark(#fff1b8,#4a3f12)}
@@ -75,7 +75,7 @@ tr.un td:last-child{color:var(--cin);font-weight:700}
 e = lambda s: html.escape(str(s if s is not None else ''))
 
 
-# ———————————— 解析圣经 ————————————
+# ———————————— 解析书脑 ————————————
 class 节:
     def __init__(s, 级, 题, 标, 父=None):
         s.级, s.题, s.标, s.父, s.体, s.子 = 级, 题, 标, 父, [], []
@@ -94,7 +94,7 @@ class 节:
             yield from c.诸()
 
 
-def 读圣经(path):
+def 读书脑(path):
     根 = 节(0, '', None)
     栈 = [根]
     for l in open(path, encoding='utf-8').read().split('\n'):
@@ -134,10 +134,10 @@ def 切行(l):
 class 链:
     """标之归处：tag → 页；当前页内有之即本页锚。"""
     def __init__(s, 全标, 归):
-        s.全, s.归, s.当 = 全标, 归, '圣经'
+        s.全, s.归, s.当 = 全标, 归, '书脑'
 
     def href(s, t):
-        p = s.当 if s.当 == '圣经' else s.归.get(t, '圣经')
+        p = s.当 if s.当 == '书脑' else s.归.get(t, '书脑')
         return ('' if p == s.当 else 档[p]) + '#' + 锚(t)
 
     def 行内(s, txt):
@@ -328,7 +328,7 @@ def 伏账(根):
 
 # ———————————— 生 ————————————
 def 生(源, root, 出):
-    根 = 读圣经(源)
+    根 = 读书脑(源)
     全 = [n for n in 根.诸() if n.标]
     重 = sorted({n.标 for n in 全 if sum(1 for m in 全 if m.标 == n.标) > 1})
     全标 = {n.标 for n in 全}
@@ -415,8 +415,8 @@ def 生(源, root, 出):
           'document.querySelectorAll("#fb tr").forEach(function(r){r.style.display=(f==="all"||(f==="un"&&r.classList.contains("un"))||(f==="in"&&!r.classList.contains("un")))?"":"none"})}});'
           'if(location.hash){var t=document.getElementById(decodeURIComponent(location.hash.slice(1)));if(t){var d=t.closest("details");while(d){d.open=true;d=d.parentElement.closest("details")}if(t.tagName==="DETAILS")t.open=true;t.scrollIntoView()}}'
           'window.addEventListener("hashchange",function(){var t=document.getElementById(decodeURIComponent(location.hash.slice(1)));if(t){var d=t.closest("details");while(d){d.open=true;d=d.parentElement.closest("details")}if(t.tagName==="DETAILS")t.open=true}});</script>')
-    体 = ('<header class="band"><div class="in"><div class="seal">书脑 · 自圣经生成</div><h1>《九鼎镇气》总站</h1><p class="lede">%s</p>'
-          '<div class="prog" aria-label="写作进度"><i style="width:%.2f%%"></i></div><p class="note">正文已写 %d / %d 章%s；剧情已定 %d / 10 卷。源：九鼎镇气/圣经.md（唯一真本）。%s</p><!--导-->'
+    体 = ('<header class="band"><div class="in"><div class="seal">书脑 · 自书脑生成</div><h1>《九鼎镇气》总站</h1><p class="lede">%s</p>'
+          '<div class="prog" aria-label="写作进度"><i style="width:%.2f%%"></i></div><p class="note">正文已写 %d / %d 章%s；剧情已定 %d / 10 卷。源：九鼎镇气/书脑.md（唯一真本）。%s</p><!--导-->'
           '<nav class="road" aria-label="十卷之路">%s</nav></div></header>'
           '<main class="band"><div class="in main"><nav class="toc"><a href="#overview">总览</a><a href="#vols">全书十卷</a><a href="#chs">各卷逐章</a><a href="#fu">伏笔埋兑账</a><a href="#dui">卷内兑之账</a><a href="#lu">章录</a></nav><div class="read wide">'
           '<h2 id="overview">总览</h2><div id="%s">%s</div>'
@@ -427,7 +427,7 @@ def 生(源, root, 出):
           '<h2 id="dui">卷内兑之账</h2><div class="scroll"><table><thead><tr><th>标</th><th>所兑</th><th>兑于</th><th>埋于</th></tr></thead><tbody>%s</tbody></table></div>'
           '<h2 id="lu">章录</h2><details><summary>章录之式与总表（%d/%d 已写）</summary>%s</details>'
           '</div></div></main>%s') % (
-        L.行内(书一句) or '全书一张图，自圣经自动生成。', n写 / 总章数 * 100, n写, 总章数, ('（第%d—%d章）' % (min(写), max(写))) if 写 else '', sum(已定.values()),
+        L.行内(书一句) or '全书一张图，自书脑自动生成。', n写 / 总章数 * 100, n写, 总章数, ('（第%d—%d章）' % (min(写), max(写))) if 写 else '', sum(已定.values()),
         ('⚠ 重标 %d、悬标 %d' % (len(重), len(悬))) if (重 or 悬) else '诸标俱通。', 路,
         e(锚('总·览')), md(览.体, L) if 览 else '', ''.join(卷块), ''.join(逐章), len(伏), n未, 伏行,
         ('<div id="%s">%s</div>' % (e(锚('联·未兑之列')), md(未节.体, L))) if 未节 else '', 兑行, n写, 总章数,
@@ -464,7 +464,7 @@ def 生(源, root, 出):
     有节 = {名 for 名, _, _ in 人们}
     诸人 = ''.join('<div class="card"><h3>%s</h3><dl>%s</dl></div>' % (e(k), ''.join('<dt>%s</dt><dd>%s</dd>' % (e(h), L.行内(v)) for h, v in r.items() if h != '人' and v not in ('—', '无', '')))
                  for k, r in 一览.items() if not any(k.startswith(x) for x in 有节))
-    体 = ('<header class="band"><div class="in"><div class="seal">书脑 · 人物册</div><h1>《九鼎镇气》人物册</h1><p class="lede">每人一卡：所欲所惧所瞒、逐卷动机、逐卷所知、关系、全档。自圣经〔部·二〕自动生成。</p><!--导--></div></header>'
+    体 = ('<header class="band"><div class="in"><div class="seal">书脑 · 人物册</div><h1>《九鼎镇气》人物册</h1><p class="lede">每人一卡：所欲所惧所瞒、逐卷动机、逐卷所知、关系、全档。自书脑〔部·二〕自动生成。</p><!--导--></div></header>'
           '<main class="band"><div class="in"><h2 id="%s">要角</h2><div class="cards">%s</div><h2>余角</h2><div class="cards">%s</div>%s</div></main>%s') % (
         e(锚('人册·一览')), ''.join(卡(a, b, True) for a, b, c in 人们 if c), ''.join(卡(a, b, False) for a, b, c in 人们 if not c),
         ('<h2>诸人</h2><div class="mini">%s</div>' % 诸人) if 诸人 else '', JS)
@@ -480,27 +480,27 @@ def 生(源, root, 出):
         ('<td><b>欲</b> %s<br><b>为</b> %s<br><b>瞒</b> %s%s</td>' % (L.行内(动[w][k]['欲']), L.行内(动[w][k]['为']), L.行内(动[w][k]['瞒']),
                                                                    ('<br><b>凭</b> ' + L.行内(动[w][k]['凭'])) if 动[w][k]['凭'] else '')) if k in 动[w] else '<td class="note">—</td>'
         for k, _, _, _, _ in 卷们)) for w in 谁序)
-    体 = ('<header class="band"><div class="in"><div class="seal">书脑 · 动机图</div><h1>《九鼎镇气》动机图</h1><p class="lede">人 × 卷：每人每卷所欲、所为、所瞒、凭什么。自圣经诸「动机之图」自动生成。</p><!--导--></div></header>'
+    体 = ('<header class="band"><div class="in"><div class="seal">书脑 · 动机图</div><h1>《九鼎镇气》动机图</h1><p class="lede">人 × 卷：每人每卷所欲、所为、所瞒、凭什么。自书脑诸「动机之图」自动生成。</p><!--导--></div></header>'
           '<main class="band"><div class="in"><div class="scroll"><table class="mx"><thead>%s</thead><tbody>%s</tbody></table></div></div></main>') % (头, 行)
     open(os.path.join(出, 档['动机图']), 'w', encoding='utf-8').write(页('九鼎镇气动机图', '动机图', 体, '《九鼎镇气》动机图'))
 
-    # —— 圣经全文 ——
-    L.当 = '圣经'
+    # —— 书脑全文 ——
+    L.当 = '书脑'
     toc = []
     for p in 根.子:
         for c in [p] + (p.子 if p.级 <= 1 else []):
             for cc in ([c] + c.子 if c.级 == 2 else [c]):
                 if cc.标 and cc.级 in (2, 3):
                     toc.append('<a class="%s" href="#%s">%s</a>' % ('s' if cc.级 == 3 else '', e(锚(cc.标)), e(cc.题)))
-    体 = ('<header class="band"><div class="in"><div class="seal">书脑 · 圣经全文</div><h1>《九鼎镇气》圣经</h1><p class="lede">唯一真本 九鼎镇气/圣经.md 之全文；每节带锚，诸标互链。</p><!--导--></div></header>'
+    体 = ('<header class="band"><div class="in"><div class="seal">书脑 · 全文</div><h1>《九鼎镇气》书脑</h1><p class="lede">唯一真本 九鼎镇气/书脑.md 之全文；每节带锚，诸标互链。</p><!--导--></div></header>'
           '<main class="band"><div class="in main"><nav class="toc">%s</nav><div class="read">%s</div></div></main>') % (
         ''.join(toc), md(根.全行(), L))
-    open(os.path.join(出, 档['圣经']), 'w', encoding='utf-8').write(页('九鼎镇气圣经', '圣经', 体, '《九鼎镇气》圣经全文'))
+    open(os.path.join(出, 档['书脑']), 'w', encoding='utf-8').write(页('九鼎镇气书脑', '书脑', 体, '《九鼎镇气》书脑全文'))
     return {'写': n写, '重': 重, '悬': 悬, '人': len(人们), '伏': len(伏), '未兑': n未, '已定': sum(已定.values()), '标': len(全标)}
 
 
 # ———————————— 自测 ————————————
-样 = '''# 《测》圣经
+样 = '''# 《测》书脑
 
 ## 总览 〔总·览〕
 
@@ -630,12 +630,12 @@ def 自测():
     t = tempfile.mkdtemp()
     try:
         os.makedirs(os.path.join(t, '九鼎镇气', '正文'))
-        源 = os.path.join(t, '九鼎镇气', '圣经.md')
+        源 = os.path.join(t, '九鼎镇气', '书脑.md')
         open(源, 'w', encoding='utf-8').write(样)
         open(os.path.join(t, '九鼎镇气', '正文', '第001章_守灵.md'), 'w', encoding='utf-8').write('x')
         r = 生(源, t, t)
         rd = lambda k: open(os.path.join(t, 档[k]), encoding='utf-8').read()
-        总, 人, 动, 经 = rd('总站'), rd('人物册'), rd('动机图'), rd('圣经')
+        总, 人, 动, 经 = rd('总站'), rd('人物册'), rd('动机图'), rd('书脑')
         R.append(('进度认 九鼎镇气/正文/第001章：已写 1 / 288', r['写'] == 1 and '正文已写 1 / 288' in 总))
         R.append(('总览与一句话之书入总站', '秦始皇找了一辈子不死药' in 总 and 'id="t-总·览"' in 总))
         R.append(('十卷：卷名、章区、剧情已定／待设计之标', '守灵' in 总 and '第31—58章' in 总 and '剧情已定' in 总 and '待设计' in 总 and r['已定'] == 1))
@@ -647,12 +647,12 @@ def 自测():
         R.append(('人物卡：老头（樗里闩）名正而配余角之动机', '垫线' in 人 and '说出那二十年' in 人))
         R.append(('无节之人入诸人', '村文书' in 人 and '照章办事' in 人))
         R.append(('动机图有格（含余角·汉数之卷）', '独自下窖' in 动 and '垫线' in 动 and '不走先烧死' in 动))
-        R.append(('互链：人物册之标跨页至圣经，圣经页内即本页锚', 'href="九鼎镇气_圣经.html#t-地·老宅"' in 人 and 'href="#t-地·老宅"' in 经))
-        R.append(('互链：总站之〔伏〕本页锚，圣经页之〔人·苏衍〕本页锚', 'href="#t-伏·001·02"' in 总 and 'href="#t-人·苏衍"' in 经))
+        R.append(('互链：人物册之标跨页至书脑，书脑页内即本页锚', 'href="九鼎镇气_书脑.html#t-地·老宅"' in 人 and 'href="#t-地·老宅"' in 经))
+        R.append(('互链：总站之〔伏〕本页锚，书脑页之〔人·苏衍〕本页锚', 'href="#t-伏·001·02"' in 总 and 'href="#t-人·苏衍"' in 经))
         R.append(('悬标不链且报', '〔人·无此人〕' in 经 and 'href="#t-人·无此人"' not in 经 and r['悬'] == ['人·无此人']))
-        R.append(('四页互导、有暗色之令牌', all(档['动机图'] in x and 档['圣经'] in x for x in (总, 人, 动, 经)) and 'prefers-color-scheme' in 总))
+        R.append(('四页互导、有暗色之令牌', all(档['动机图'] in x and 档['书脑'] in x for x in (总, 人, 动, 经)) and 'prefers-color-scheme' in 总))
         src = open(os.path.abspath(__file__), encoding='utf-8').read()
-        R.append(('源只圣经.md（⛔再读 json）', ('import ' + 'json') not in src and ('.' + 'json') not in src))
+        R.append(('源只书脑.md（⛔再读 json）', ('import ' + 'json') not in src and ('.' + 'json') not in src))
     finally:
         shutil.rmtree(t)
     for nm, ok in R: print('  %s %s' % ('✓' if ok else '⛔', nm))
@@ -666,6 +666,6 @@ if __name__ == '__main__':
     r = 生(源, ROOT, ROOT)
     if r['重']: print('⚠ 重标：%s' % '、'.join(r['重'][:20]))
     if r['悬']: print('⚠ 悬标（引而无节）：%s' % '、'.join(r['悬'][:20]))
-    print('✓ %s（自 九鼎镇气/圣经.md：标 %d、人 %d、伏 %d（未兑 %d）、剧情已定 %d/10 卷、正文已写 %d/%d 章）' % (
+    print('✓ %s（自 九鼎镇气/书脑.md：标 %d、人 %d、伏 %d（未兑 %d）、剧情已定 %d/10 卷、正文已写 %d/%d 章）' % (
         '、'.join(f for _, f in 页们), r['标'], r['人'], r['伏'], r['未兑'], r['已定'], r['写'], 总章数))
     sys.exit(1 if r['重'] else 0)

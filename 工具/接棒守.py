@@ -120,18 +120,18 @@ def _源():
 
 
 def 派之参(n, 重=False, 名=None, 治=None):
-    """开第 n 章之会话之 create_session 参（备参·〔1203〕会话之守⛔再逐键比之；二稿之词：书名、新纲、新圣经）。
+    """开第 n 章之会话之 create_session 参（备参·〔1203〕会话之守⛔再逐键比之；二稿之词：书名、新纲、新书脑）。
     治（1027 A2·死锁之治）：前章（n-1）已封而未入主枝、且其报红／拒／败（或缺章标而 备份/存底 有其封版之提交）——
       【重派】之会话自 治（「章-(n-1)」或其治枝、封版之提交之 sha）起（⛔自主枝：主枝无其章），首务治其红；令之首个章号仍係 n（会话之守认之）。"""
     n = int(n)
     if 治:
         令 = ('接《九鼎镇气》第 %d 章之棒（先治第 %d 章：其封版已交而未入主枝——GitHub 之报红／拒／败或缺章标；本会话自「%s」起）：'
-              '先 `python3 工具/心跳.py --跳 %d`（被拒即止——他坐已写）、再读总章、九鼎镇气/圣经.md——照其所判治 治第 %d 章'
+              '先 `python3 工具/心跳.py --跳 %d`（被拒即止——他坐已写）、再读总章、九鼎镇气/书脑.md——照其所判治 治第 %d 章'
               '（红者逐条治、提交、`python3 工具/推.py` 交治枝、`python3 工具/接棒守.py --候主 %d`；⛔绕、⛔弱化），'
               '主枝含第 %d 章後照交接所判续办；末了照总章三之5 接棒；⛔候人' % (n, n - 1, 治, n, n - 1, n - 1, n - 1))
         return {'title': '九鼎镇气·治第%d章（後接第%d章）' % (n - 1, n), 'model': 'claude-opus-5-5', 'source_url': 源,
                 'source_revision': 治, 'outcome_branch': 主枝, 'prompt': '【重派】' + 令}
-    令 = ('接《九鼎镇气》第 %d 章之棒：先 `python3 工具/心跳.py --跳 %d`（被拒即止——他坐已写）、再读总章、九鼎镇气/圣经.md、'
+    令 = ('接《九鼎镇气》第 %d 章之棒：先 `python3 工具/心跳.py --跳 %d`（被拒即止——他坐已写）、再读总章、九鼎镇气/书脑.md、'
           '照其所判办（写此单元、或照暂停令停）；末了照总章三之5 接棒' % (n, n))
     return {'title': '九鼎镇气·' + (名 or '第%d章' % n), 'model': 'claude-opus-5-5', 'source_url': 源,
             'source_revision': 主枝, 'outcome_branch': 主枝, 'prompt': ('【重派】' if 重 else '') + 令}
@@ -1658,7 +1658,7 @@ def _已封():
         return None
 
 
-终章 = 510   # 〔1203·X221〕一稿正文止於第 510 章——终章已封而无锁即「一稿成」，⛔判停写、⛔【重派】写章（二稿依 九鼎镇气/圣经.md 重写·其进度⛔以此常量判）
+终章 = 510   # 〔1203·X221〕一稿正文止於第 510 章——终章已封而无锁即「一稿成」，⛔判停写、⛔【重派】写章（二稿依 九鼎镇气/书脑.md 重写·其进度⛔以此常量判）
 
 
 def 哨判(d, 今, 限, 已封=None):
@@ -1667,7 +1667,7 @@ def 哨判(d, 今, 限, 已封=None):
     if not isinstance(d, dict):
         return 2, '⛔停写：心跳读不出或不在'
     if d.get('章') is None and 已封 is not None and 已封 >= 终章:
-        return 0, '✓一稿成（止於第%d章）——⛔派写一稿之章；二稿照 九鼎镇气/圣经.md 办' % 终章
+        return 0, '✓一稿成（止於第%d章）——⛔派写一稿之章；二稿照 九鼎镇气/书脑.md 办' % 终章
     try:
         时 = int(d.get('时') or 0)
     except (TypeError, ValueError):
@@ -1859,8 +1859,8 @@ def 自测():
       and 派令之治(411, 主=lambda n: 1 / 0) is None and '治 = 派令之治(int(a[i + 1]))' in open(os.path.abspath(__file__), encoding='utf-8').read())
     T('⑥之二 主含真查云端：章-N 之标为主枝之祖', all(k in 段主含 for k in ("'merge-base', '--is-ancestor'", "'refs/heads/章-%d'", 'ls-remote')))
     参 = 派之参(411, 名='第411章')
-    T('⑦派之参：题、模、源、枝、令俱定形（〔1203〕二稿之词：新纲、新圣经，⛔指一稿之交接）', 参['title'] == '九鼎镇气·第411章'
-      and '九鼎镇气/圣经.md' in 参['prompt'] and '交接_续跑' not in 参['prompt'] and 参['model'] == 'claude-opus-5-5'
+    T('⑦派之参：题、模、源、枝、令俱定形（〔1203〕二稿之词：新纲、新书脑，⛔指一稿之交接）', 参['title'] == '九鼎镇气·第411章'
+      and '九鼎镇气/书脑.md' in 参['prompt'] and '交接_续跑' not in 参['prompt'] and 参['model'] == 'claude-opus-5-5'
       and 参['source_revision'] == 参['outcome_branch'] == 主枝 and 参['source_url'] == 源 and __import__('re').match(r'^https://github\.com/[^/]+/[^/]+$', 源)
       and '第 411 章' in 参['prompt'] and '--跳 411' in 参['prompt'] and not 参['prompt'].startswith('【重派】'))
     T('⑦之二 重派：令首带【重派】、余同', 派之参(411, True, '第411章')['prompt'] == '【重派】' + 参['prompt'])
