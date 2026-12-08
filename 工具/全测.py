@@ -289,60 +289,141 @@ def chk_xianxie():
     return not z, ('0 处' if not z else '；'.join('%s:%d「%s」' % (a, b, c) for a, b, c, _ in z[:5]))
 
 
+_XZ_SIM = r"""
+const fs=require('fs');const src=fs.readFileSync(process.argv[1],'utf8').replace(/^export const meta/m,'const meta');const SHA='a'.repeat(64);
+function mk(c){const L=[];const agent=async(p,o={})=>{L.push(o.label||'');if(c.fail&&c.fail(o.label))return null;const s=o.schema;if(!s)return'ok';const q=s.properties;
+if(q.issues)return{issues:c.issues?c.issues(o.label):[]};if(q.read)return{read:['x'],fixed:0,notes:''};if(q.rejected)return{fixed:1,rejected:[],dropped_jing:[]};
+if(q.rank){const E=q.rank.items.enum;return{per:E.map(v=>({ver:v,first_hesitate:'无',drop_at:'无',best:'',worst:'',want_next:true})),rank:[...E],why:''}}
+if(q.pick)return{pick:c.pick?c.pick(o.label):'X',why:'',logic_flaw:'无'};if(q.hesitated)return{hesitated:false,hesitate_where:'无',would_drop:false,best:'',worst:'',want_next:true,score10:8,one_hand:true,one_hand_note:''};
+if(q.changed)return{changed:[],notes:''};if(q.items){if(/前验|定稿之印/.test(o.label))return{items:[],notes:SHA};if(/查候稿/.test(o.label))return{items:c.live||['甲','乙','丙'],notes:''};return{items:[],notes:''}}return{}};
+return{agent,parallel:async t=>Promise.all(t.map(f=>f().catch(()=>null))),L}}
+async function run(a,c={}){const m=mk(c);const f=new Function('args','log','phase','agent','parallel','budget','return (async()=>{'+src+'})()');try{const r=await f(a,()=>{},()=>{},m.agent,m.parallel,{});return{ok:true,r,L:m.L}}catch(e){return{ok:false,e:e.message,L:m.L}}}
+(async()=>{const bad=[];const T=[[1,'守灵'],[2,'独眼'],[3,'出殡']];const P=(a,b)=>Array.from({length:b-a+1},(_,i)=>[a+i,'t'+(a+i)]);
+let x=await run({run:'t',chs:T});if(!x.ok)bad.push('净跑败:'+x.e);else{const k=x.r.report.map(r=>r.status||Object.keys(r)[0]).join(',');if(k!=='过,过,过,opening')bad.push('净跑之果:'+k);
+for(const n of [1,2,3]){const c=x.L.filter(l=>new RegExp('^第'+n+'章·读\\d').test(l)).length;if(c<10)bad.push('第'+n+'章读者'+c);for(const w of ['甲','乙','丙'])if(!x.L.includes('第'+n+'章·写'+w))bad.push('缺写'+w);
+for(const s of ['写前之图','熟读之验1','采菁','主笔','菁之核','更新书脑','录之验','过法录'])if(!x.L.includes('第'+n+'章·'+s))bad.push('第'+n+'章缺'+s)}}
+x=await run({run:'t',chs:[[1,'守灵']]},{fail:l=>/写前之图/.test(l)});if(x.ok)bad.push('图败而过');
+x=await run({run:'t',chs:[[1,'守灵']]},{fail:l=>/·主笔(·重派)?$/.test(l)});if(x.ok)bad.push('主笔败而过');
+x=await run({run:'t',chs:[[1,'守灵']]},{fail:l=>/核0·文风统一/.test(l)});if(x.ok)bad.push('镜败而过');
+x=await run({run:'t',chs:[[1,'守灵']]},{issues:l=>/核\d·逻辑/.test(l)?[{where:'x',problem:'p',severity:'致命',fix:'f'}]:[]});if(x.ok)bad.push('致命而过');
+x=await run({run:'t',chs:[[1,'守灵']]},{pick:()=>'Y'});if(!x.ok||!x.L.some(l=>/原胜修本/.test(l)))bad.push('闸不拦');
+x=await run({run:'t',chs:[[1,'守灵']]},{live:['甲']});if(x.ok)bad.push('一版而过');
+x=await run({run:'t',chs:[[1,'守灵']]},{issues:l=>/^第1章·核\d·逻辑/.test(l)?[{where:'x',problem:'p',severity:'重',fix:'f'}]:[]});
+if(!x.ok)bad.push('重病之跑败');else{x.L.forEach((l,i)=>{if(/·修\d$/.test(l)&&!x.L.slice(i+1).some(z=>/·核\d/.test(z)))bad.push('修而不核')});if(x.r.report[0].status!=='未过')bad.push('余重而不标未过')}
+x=await run({run:'t',chs:[[59,'a'],[60,'b']],prev:[...P(1,3),...P(31,58)]});if(!x.ok||x.r.report.map(r=>Object.keys(r)[0]+(r.vol||'')).join(',')!=='ch,ch,unit,vol2')bad.push('单元与通卷之序错');
+console.log(JSON.stringify(bad))})()
+"""
+
+
 def chk_xiezhang():
     """〔1208〕写章之法之全与其凭据：作者令「这套方法必须严格执行，靠记是记不住的」。
-    一、法之全：九鼎镇气/写章之法.js 剥注释後诸步之标俱在、关键之数未被改小；总章须令用之。
-    二、过法之凭：正文每一定稿章（第NNN章_*.md）须有 写前之图、执笔摘要、采菁单、过法录（含诸步），圣经须有〔录·NNN〕；
-        每一已写满且其後已有章之单元须有 大审录。号最大之章或在跑中，只报不拦。过法录 status 为「未过」者只报（黄），不拦。
-    只查流程之凭据，⛔查文字——护法，⛔限写书。"""
-    import re as _re, json as _js, glob as _g
+    一、法之钉：九鼎镇气/写章之法.js 之 sha256 须录於常令（凡改法须同提交常令一条，改动可见）；剥注释後诸步之标俱在。
+    二、法之行（行为之验）：以 node 载本法、注入假席，断言：净跑诸步俱在、席败即止、镜败即止、致命即止、闸会拦、一版即止、凡修必核、余重标未过、单元与通卷之序。
+    三、过法之凭：每一定稿章须有 写前之图（首行跑号、末有验记）、执笔摘要、采菁单、过法录（其法之 sha 须录於常令）、_候/<跑号>/ 下至少二版、圣经〔录·NNN〕；
+        开卷三章後须有 开卷连读录 与已定之声口定本；每单元末之後须有 大审录 与〔录·单元·N〕；每卷之通卷（於卷末所在单元大审後）须有 通卷录 与〔录·卷·N〕。
+        号最大之章：有「跑中」之过法录者只报黄；全无过法录者红。_脑/作者亲笔.txt 所列章号只报黄。定稿之 sha 与过法录不合者只报黄（作者可亲改）。
+    只查流程与凭据，⛔查文字——护法，⛔限写书。"""
+    import re as _re, json as _js, glob as _g, hashlib as _h, shutil as _sh, subprocess as _sp
     p = os.path.join(ROOT, '九鼎镇气', '写章之法.js')
     if not os.path.exists(p):
         return False, '九鼎镇气/写章之法.js 不在'
     raw = open(p, encoding='utf-8').read()
+    lawsha = _h.sha256(raw.encode('utf-8')).hexdigest()
+    ordp = os.path.join(ROOT, '设定', '00_作者常令_不停之律.md')
+    orders = open(ordp, encoding='utf-8').read() if os.path.exists(ordp) else ''
+    red, yellow = [], []
+    if lawsha not in orders:
+        red.append('本法之 sha256（%s…）未录於常令——改法须同提交常令一条并录新 sha256' % lawsha[:12])
     code = _re.sub(r'/\*.*?\*/', '', raw, flags=_re.S)
     code = '\n'.join(_re.sub(r'(^|\s)//.*$', '', ln) for ln in code.split('\n'))
-    need = ['写前之图', '熟读之验', '写手之格', "['fable', 'opus', 'sonnet']", '采菁', '菁之核', 'ZHUBI', '文风统一', '不退之闸', '原胜修本',
-            '更新书脑', '录之验', '过法录', '声口定本', 'unitEnd(n)', '通卷', 'BASE_FULL', '前文之呼应', '录·单元', '录·卷', '第二道保险',
-            'must(', 'panel(', 'checkLoop(', '开卷', 'n === 3']
+    need = ['前验', '跑锁', '写前之图', '熟读之验', '写手之格', "['fable', 'opus', 'sonnet']", '查候稿', '采菁', '菁之核', '菁之守', 'ZHUBI', '文风统一',
+            '不退之闸', '原胜修本', '更新书脑', '录之验', '过法录', '声口定本', '开卷', '大审', '通卷', 'BASE_FULL', '前文之呼应', '待裁之裁', '录·单元', '录·卷', '第二道保险']
     miss = [k for k in need if k not in code]
-    consts = [r'v <= 4', r'TYPES\[', r'readPanel\(live, 10', r'checkLoop\(P, n, prior, null, 3\)', r'\}, 6, 4\)', r'10, 7\)', r'round <= 3',
-              r'n % 10 === 0 \|\| n === LAST', r'\[10, 257, 288\]']
-    miss += ['数:' + c for c in consts if not _re.search(c, code)]
+    if miss:
+        red.append('法缺：' + '、'.join(miss))
     zp = os.path.join(ROOT, '00_总章.md')
     if not os.path.exists(zp) or '写章之法.js' not in open(zp, encoding='utf-8').read():
-        miss.append('总章未令用 写章之法.js')
-    if miss:
-        return False, '法缺：' + '、'.join(miss)
+        red.append('总章未令用 写章之法.js')
+    node = _sh.which('node')
+    if node:
+        try:
+            out = _sp.run([node, '-e', _XZ_SIM, p], capture_output=True, text=True, timeout=120)
+            bad = _js.loads(out.stdout.strip().splitlines()[-1]) if out.stdout.strip() else ['无输出:' + out.stderr[-200:]]
+        except Exception as e:
+            bad = ['行为之验崩:%s' % e]
+        if bad:
+            red.append('法之行不合：' + '；'.join(bad[:6]))
+    else:
+        yellow.append('无 node·行为之验未跑')
     tx = os.path.join(ROOT, '九鼎镇气', '正文')
     bible = open(os.path.join(ROOT, '九鼎镇气', '圣经.md'), encoding='utf-8').read()
     chs = sorted(int(_re.match(r'第(\d{3})章_', os.path.basename(f)).group(1)) for f in _g.glob(os.path.join(tx, '第[0-9][0-9][0-9]章_*.md')))
     top = max(chs) if chs else 0
-    red, yellow = [], []
+    ap = os.path.join(tx, '_脑', '作者亲笔.txt')
+    author = set(int(x) for x in _re.findall(r'\d+', open(ap, encoding='utf-8').read())) if os.path.exists(ap) else set()
     for n in chs:
         k = '%03d' % n
-        lack = [nm for nm in ('写前之图.md', '执笔摘要.md', '采菁单.md', '过法录.json') if not os.path.exists(os.path.join(tx, '_脑', '第%s章_%s' % (k, nm)))]
-        if '〔录·%s〕' % k not in bible:
-            lack.append('圣经〔录·%s〕' % k)
-        lp = os.path.join(tx, '_脑', '第%s章_过法录.json' % k)
+        lack, soft = [], []
+        brain = lambda nm: os.path.join(tx, '_脑', '第%s章_%s' % (k, nm))
+        lp = brain('过法录.json')
+        rec = None
         if os.path.exists(lp):
             try:
                 rec = _js.load(open(lp, encoding='utf-8'))
-                got = {x.get('step') for x in rec.get('steps', [])}
-                want = {'盲读', '采菁主笔', '复核', '不退之闸', '书脑'} | (set() if rec.get('from') else {'写前之图', '熟读之验', '三版'})
-                if want - got:
-                    lack.append('过法录缺步:' + '、'.join(sorted(want - got)))
-                if rec.get('status') == '未过':
-                    yellow.append('第%d章未过' % n)
             except Exception as e:
                 lack.append('过法录坏:%s' % e)
+        else:
+            lack.append('无过法录')
+        mp = brain('写前之图.md')
+        if not os.path.exists(mp):
+            lack.append('无写前之图')
+        else:
+            mt = open(mp, encoding='utf-8').read()
+            if rec and ('跑号：%s' % rec.get('run', '?')) not in mt.split('\n', 1)[0]:
+                lack.append('写前之图首行无本跑号')
+            if '验记' not in mt:
+                lack.append('写前之图无验记')
+        for nm in ('执笔摘要.md', '采菁单.md'):
+            if not os.path.exists(brain(nm)):
+                lack.append('无' + nm)
+        if rec:
+            if rec.get('law_sha256', '') not in orders or not rec.get('law_sha256'):
+                lack.append('过法录之法版未录於常令')
+            cands = _g.glob(os.path.join(tx, '_候', str(rec.get('run', '?')), '*', '第%s章.md' % k))
+            if len([c for c in cands if os.path.getsize(c) > 1500]) < 2:
+                lack.append('_候/%s/ 下候稿不足二' % rec.get('run'))
+            if rec.get('status') == '未过':
+                soft.append('未过（余重病待大审治）')
+            if rec.get('status') == '跑中':
+                soft.append('跑中')
+            fp = _g.glob(os.path.join(tx, '第%s章_*.md' % k))[0]
+            if rec.get('fin_sha256') and _h.sha256(open(fp, 'rb').read()).hexdigest() != rec['fin_sha256']:
+                soft.append('定稿已在过法之後改动')
+        if '〔录·%s〕' % k not in bible:
+            (soft if rec and rec.get('status') == '跑中' else lack).append('圣经无〔录·%s〕' % k)
         if lack:
-            (yellow if n == top else red).append('第%d章缺 %s' % (n, '、'.join(lack)))
+            inflight = n == top and rec is not None and rec.get('status') == '跑中'
+            (yellow if (inflight or n in author) else red).append('第%d章：%s' % (n, '、'.join(lack)))
+        if soft:
+            yellow.append('第%d章：%s' % (n, '、'.join(soft)))
+    def need_after(end, files, tags, what):
+        if not chs or top < end or not all(m in chs for m in range(max(1, end - 9), end + 1)):
+            return
+        missing = [f for f in files if not os.path.exists(os.path.join(tx, '_脑', f))] + [t for t in tags if t not in bible]
+        if missing:
+            (yellow if top == end else red).append('%s 缺 %s' % (what, '、'.join(missing)))
+    if top >= 3 and all(m in chs for m in (1, 2, 3)):
+        sk = '〔写·声口定本〕' in bible and '草·待开卷连读後定' not in bible
+        miss = ([] if os.path.exists(os.path.join(tx, '_脑', '开卷连读录.json')) else ['开卷连读录']) + ([] if sk else ['已定之声口定本'])
+        if miss:
+            (yellow if top == 3 else red).append('开卷 缺 ' + '、'.join(miss))
     for u in range(1, 30):
         a, b = (281, 288) if u == 29 else (u * 10 - 9, u * 10)
-        if all(m in chs for m in range(a, b + 1)) and top > b and not os.path.exists(os.path.join(tx, '_脑', '单元%02d_大审录.json' % u)):
-            red.append('单元%d（%d—%d）无大审录' % (u, a, b))
-    msg = '法全；定稿 %d 章' % len(chs) + (('；红：' + '；'.join(red[:6])) if red else '') + (('；黄：' + '；'.join(yellow[:6])) if yellow else '')
+        need_after(b, ['单元%02d_大审录.json' % u], ['〔录·单元·%d〕' % u], '单元%d' % u)
+    for v, a, b in [(1, 1, 30), (2, 31, 58), (3, 59, 94), (4, 95, 124), (5, 125, 136), (6, 137, 162), (7, 163, 194), (8, 195, 224), (9, 225, 256), (10, 257, 288)]:
+        ue = 288 if b > 280 else ((b - 1) // 10 + 1) * 10
+        need_after(ue, ['卷%02d_通卷录.json' % v], ['〔录·卷·%d〕' % v], '第%d卷通卷' % v)
+    msg = '法钉%s；定稿 %d 章' % (lawsha[:12], len(chs)) + (('；红：' + '；'.join(red[:6])) if red else '') + (('；黄：' + '；'.join(yellow[:6])) if yellow else '')
     return not red, msg
 
 
