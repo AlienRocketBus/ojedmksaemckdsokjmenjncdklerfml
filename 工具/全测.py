@@ -289,6 +289,20 @@ def chk_xianxie():
     return not z, ('0 处' if not z else '；'.join('%s:%d「%s」' % (a, b, c) for a, b, c, _ in z[:5]))
 
 
+def chk_xiezhang():
+    """〔1208〕写章之法之全：作者令「这套方法必须严格执行，靠记是记不住的」——唯一写章之法 九鼎镇气/写章之法.js 须诸步俱在、总章 §三 须令用之；缺一即红（护法之全，⛔限写书）。"""
+    p = os.path.join(ROOT, '九鼎镇气', '写章之法.js')
+    if not os.path.exists(p):
+        return False, '九鼎镇气/写章之法.js 不在'
+    s = open(p, encoding='utf-8').read()
+    need = ['写前之图', '熟读之验', '写手之格', "['fable', 'opus', 'sonnet']", '采菁', 'ZHUBI', '文风统一', '不退之闸', '更新书脑', '声口定本', 'n % 10 === 0', '通卷文风']
+    miss = [k for k in need if k not in s]
+    z = open(os.path.join(ROOT, '00_总章.md'), encoding='utf-8').read()
+    if '写章之法.js' not in z:
+        miss.append('总章未令用 写章之法.js')
+    return not miss, ('诸步俱在' if not miss else '缺：' + '、'.join(miss))
+
+
 def chk_shoupai():
     """〔W919·坑66〕手排之检：本推（候之 HEAD^1 至 HEAD）把手排之 JSON 账整写即红（器红·只判本推之 diff·⛔延至下推）。见 工具/_手排.py。"""
     import subprocess as _sp
@@ -682,7 +696,7 @@ def 诸项(quick):
     items = [('重名定义扫描', chk_dup_defs), ('钩子挂载', chk_hookspath)]
     # 1008 总编辑：快测须含设定层诸闸——否则改设定後快测全绿而推时被拦（1008 D3 之教）；〔1203 器之二汰〕一稿正文、圣经之诸闸俱删（其管档冻为参考）
     if quick:
-        items += [('链之检', chk_lianzhijian), ('坑账', chk_kengzhang), ('限写复立', chk_xianxie), ('暂停令', chk_zanting)]
+        items += [('链之检', chk_lianzhijian), ('坑账', chk_kengzhang), ('限写复立', chk_xianxie), ('写章之法', chk_xiezhang), ('暂停令', chk_zanting)]
 
 
     if not quick:
@@ -690,6 +704,7 @@ def 诸项(quick):
         items.append(('链之检', chk_lianzhijian))
         items.append(('坑账', chk_kengzhang))
         items.append(('限写复立', chk_xianxie))   # 〔1203·坑78〕读者可见·红即拦
+        items.append(('写章之法', chk_xiezhang))  # 〔1208〕唯一写章之法诸步俱在
         items.append(('手排之检', chk_shoupai))       # 〔W919·坑66〕器红
         items.append(('暂停令', chk_zanting))
         items.append(('卷後·自测', chk_juanhou))         # 〔1203〕十章单元写毕之後之口
