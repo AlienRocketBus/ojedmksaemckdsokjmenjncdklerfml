@@ -290,17 +290,60 @@ def chk_xianxie():
 
 
 def chk_xiezhang():
-    """〔1208〕写章之法之全：作者令「这套方法必须严格执行，靠记是记不住的」——唯一写章之法 九鼎镇气/写章之法.js 须诸步俱在、总章 §三 须令用之；缺一即红（护法之全，⛔限写书）。"""
+    """〔1208〕写章之法之全与其凭据：作者令「这套方法必须严格执行，靠记是记不住的」。
+    一、法之全：九鼎镇气/写章之法.js 剥注释後诸步之标俱在、关键之数未被改小；总章须令用之。
+    二、过法之凭：正文每一定稿章（第NNN章_*.md）须有 写前之图、执笔摘要、采菁单、过法录（含诸步），圣经须有〔录·NNN〕；
+        每一已写满且其後已有章之单元须有 大审录。号最大之章或在跑中，只报不拦。过法录 status 为「未过」者只报（黄），不拦。
+    只查流程之凭据，⛔查文字——护法，⛔限写书。"""
+    import re as _re, json as _js, glob as _g
     p = os.path.join(ROOT, '九鼎镇气', '写章之法.js')
     if not os.path.exists(p):
         return False, '九鼎镇气/写章之法.js 不在'
-    s = open(p, encoding='utf-8').read()
-    need = ['写前之图', '熟读之验', '写手之格', "['fable', 'opus', 'sonnet']", '采菁', 'ZHUBI', '文风统一', '不退之闸', '更新书脑', '声口定本', 'n % 10 === 0', '通卷文风', 'BASE_FULL', '前文之呼应', '录·单元', '录·卷', '第二道保险']
-    miss = [k for k in need if k not in s]
-    z = open(os.path.join(ROOT, '00_总章.md'), encoding='utf-8').read()
-    if '写章之法.js' not in z:
+    raw = open(p, encoding='utf-8').read()
+    code = _re.sub(r'/\*.*?\*/', '', raw, flags=_re.S)
+    code = '\n'.join(_re.sub(r'(^|\s)//.*$', '', ln) for ln in code.split('\n'))
+    need = ['写前之图', '熟读之验', '写手之格', "['fable', 'opus', 'sonnet']", '采菁', '菁之核', 'ZHUBI', '文风统一', '不退之闸', '原胜修本',
+            '更新书脑', '录之验', '过法录', '声口定本', 'unitEnd(n)', '通卷', 'BASE_FULL', '前文之呼应', '录·单元', '录·卷', '第二道保险',
+            'must(', 'panel(', 'checkLoop(', '开卷', 'n === 3']
+    miss = [k for k in need if k not in code]
+    consts = [r'v <= 4', r'TYPES\[', r'readPanel\(live, 10', r'checkLoop\(P, n, prior, null, 3\)', r'\}, 6, 4\)', r'10, 7\)', r'round <= 3',
+              r'n % 10 === 0 \|\| n === LAST', r'\[10, 257, 288\]']
+    miss += ['数:' + c for c in consts if not _re.search(c, code)]
+    zp = os.path.join(ROOT, '00_总章.md')
+    if not os.path.exists(zp) or '写章之法.js' not in open(zp, encoding='utf-8').read():
         miss.append('总章未令用 写章之法.js')
-    return not miss, ('诸步俱在' if not miss else '缺：' + '、'.join(miss))
+    if miss:
+        return False, '法缺：' + '、'.join(miss)
+    tx = os.path.join(ROOT, '九鼎镇气', '正文')
+    bible = open(os.path.join(ROOT, '九鼎镇气', '圣经.md'), encoding='utf-8').read()
+    chs = sorted(int(_re.match(r'第(\d{3})章_', os.path.basename(f)).group(1)) for f in _g.glob(os.path.join(tx, '第[0-9][0-9][0-9]章_*.md')))
+    top = max(chs) if chs else 0
+    red, yellow = [], []
+    for n in chs:
+        k = '%03d' % n
+        lack = [nm for nm in ('写前之图.md', '执笔摘要.md', '采菁单.md', '过法录.json') if not os.path.exists(os.path.join(tx, '_脑', '第%s章_%s' % (k, nm)))]
+        if '〔录·%s〕' % k not in bible:
+            lack.append('圣经〔录·%s〕' % k)
+        lp = os.path.join(tx, '_脑', '第%s章_过法录.json' % k)
+        if os.path.exists(lp):
+            try:
+                rec = _js.load(open(lp, encoding='utf-8'))
+                got = {x.get('step') for x in rec.get('steps', [])}
+                want = {'盲读', '采菁主笔', '复核', '不退之闸', '书脑'} | (set() if rec.get('from') else {'写前之图', '熟读之验', '三版'})
+                if want - got:
+                    lack.append('过法录缺步:' + '、'.join(sorted(want - got)))
+                if rec.get('status') == '未过':
+                    yellow.append('第%d章未过' % n)
+            except Exception as e:
+                lack.append('过法录坏:%s' % e)
+        if lack:
+            (yellow if n == top else red).append('第%d章缺 %s' % (n, '、'.join(lack)))
+    for u in range(1, 30):
+        a, b = (281, 288) if u == 29 else (u * 10 - 9, u * 10)
+        if all(m in chs for m in range(a, b + 1)) and top > b and not os.path.exists(os.path.join(tx, '_脑', '单元%02d_大审录.json' % u)):
+            red.append('单元%d（%d—%d）无大审录' % (u, a, b))
+    msg = '法全；定稿 %d 章' % len(chs) + (('；红：' + '；'.join(red[:6])) if red else '') + (('；黄：' + '；'.join(yellow[:6])) if yellow else '')
+    return not red, msg
 
 
 def chk_shoupai():
@@ -440,7 +483,7 @@ def _末章():
     # 〔1203 器之大汰〕作者令「伤书的……全都给我废掉」：检察官、质量三闸、分量闸、外声闸、FS闸、亮点诸器、净重对表、正文硬守，
     #   与旧流水线之 自走、接力、封版、续跑之守、承、段序之守、大审 俱删，其格随去。
     # 〔1203 器之二汰〕一稿正文、圣经之诸检（书级之检、管档之单、抄袭、引号、字数、含拍、数、约之到期）俱删——其所读係旧正文、旧圣经
-    '钩子挂载', '负测留字',
+    '钩子挂载', '负测留字', '写章之法',   # 〔1208〕唯一写章之法之全与其凭据——红即拦
     '负测·存底', '负测·会话之守', '负测·存底守',   # 1021·402 之失：稿之存亡係读者读得到与否——红即拦
     '负测·席在跑吗', '负测·接棒守', '负测·心跳', '暂停令', '负测·推闸中', '负测·推',   # 1022：书停即读者无书可读
     # 〔1203〕「坑账」（三入口档同步之账）出读者可见之闸：记账之事⛔拦推（只器红·只报）
