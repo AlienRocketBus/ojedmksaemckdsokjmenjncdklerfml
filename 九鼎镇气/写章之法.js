@@ -161,7 +161,8 @@ async function preflight() {
   if (n0 > 3) need.push(1, 2, 3)
   const r = await must('前验', `你是前验（只查不改，但须写锁）。用 Bash 与 Read：①查 ${LOCK}：若在且其 run 不是「${RUN}」而 status 不是「终」，回报 items=["锁:"+其 run]；②逐一查下列已定之章之定稿档在否、且其章名与圣经 ${B} 中〔章·NNN〕之题一致：${[...new Set(need)].map(m => `第${m}章「${TITLE[m]}」→ ${FIN(m)}`).join('；') || '（无）'}；不在或不合者回报 items=["缺:第N章 …"]；③${ONLY ? '' : `本跑诸章：${CHS.map(([n, t]) => `第${n}章「${t}」`).join('、')}，核其章名与〔章·NNN〕一致，不合者 items=["名:…"]；`}④算 sha256：Bash sha256sum ${LAW}，记於 notes（只写 64 位之值）；⑤若无锁之阻，用 Write 写 ${LOCK} 为 {"run":"${RUN}","status":"跑","chs":${JSON.stringify(CHS.map(c => c[0]))}}。回报 items（无阻则空）与 notes。`, {phase: '前验', schema: LIST, ...MH})
   if (r.items.length) throw new Error('前验不过：' + r.items.join('；'))
-  return r.notes.trim()
+  const m = String(r.notes).match(/[0-9a-f]{64}/)   // 席或多书他字：取其 64 位之值
+  return m ? m[0] : ''
 }
 
 // ———— 一章 ————
@@ -283,7 +284,7 @@ async function writeChapter(n, title, lawSha) {
   // 九、终录
   rec.status = rec.steps.some(s => String(s.status || '').startsWith('未过')) ? '未过' : '过'
   const fin = await must(`${P}·定稿之印`, `用 Bash sha256sum ${FIN(n)}，回报 notes＝其 64 位之值；items＝[]。`, {phase: '写', schema: LIST, ...MH})
-  rec.fin_sha256 = fin.notes.trim()
+  rec.fin_sha256 = (String(fin.notes).match(/[0-9a-f]{64}/) || [''])[0]
   await writeRec(rec, `${P}·过法录`)
   return rec
 }
