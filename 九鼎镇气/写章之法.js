@@ -1,6 +1,6 @@
 export const meta = {
   name: 'write-chapters',
-  description: '《九鼎镇气》逐章写定（作者 1208 令·严格执行）：写前之图→熟读之验→Fable 三版→三家读者盲读→合稿→复核至无重→不退之闸→更新书脑；每满十章大审',
+  description: '《九鼎镇气》逐章写定（作者 1208 令·严格执行）：写前之图→熟读之验→Fable 三版→三家读者盲读→采菁→主笔一手成文→复核（含文风）至无重→不退之闸→更新书脑；每满十章大审；卷末通卷文风校',
   whenToUse: '写正文任一段章节。args：{chs:[[章号,"章名"],...], prev:[[已定前章号,"章名"],...]}（章名照圣经〔章·NNN〕），须逐章连号、接在已定之章之後',
   phases: [{ title: '写' }, { title: '大审' }],
 }
@@ -16,6 +16,7 @@ CHS.forEach(([n, t]) => { TITLE[n] = t })
 ;((args && args.prev) || []).forEach(([n, t]) => { TITLE[n] = t })  // 已定前章之名，供引前文
 const p3 = n => String(n).padStart(3, '0')
 const FIN = n => TITLE[n] ? `${R}/九鼎镇气/正文/第${p3(n)}章_${TITLE[n]}.md` : `${R}/九鼎镇气/正文/第${p3(n)}章_*.md（Glob 定之）`
+const HARV = n => `${R}/九鼎镇气/正文/_脑/第${p3(n)}章_采菁单.md`
 const MAP = n => `${R}/九鼎镇气/正文/_脑/第${p3(n)}章_写前之图.md`
 const cand = (n, k) => `${R}/九鼎镇气/正文/_候/${k}/第${p3(n)}章.md`
 const BRAIN = `书脑＝唯一圣经 ${B}（用 Read 分页、Grep 〔标〕定位）。部目：〔总·览〕；〔部·一〕世界与规律；〔部·二〕人物；〔部·三〕时间地点物件；〔部·四〕前史；〔部·五〕全书大纲；〔部·六〕各卷剧情（逐章细案〔章·NNN〕）；〔部·七〕章录；〔部·八〕联系账（伏笔埋兑）；〔部·九〕所改与待定。`
@@ -30,7 +31,7 @@ const TYPES = ['地铁上刷手机、三章不上头就弃的年轻读者', '读
 const RS = {type:'object',properties:{per:{type:'array',items:{type:'object',properties:{ver:{type:'string'},first_hesitate:{type:'string'},drop_at:{type:'string'},best:{type:'string'},worst:{type:'string'},want_next:{type:'boolean'}},required:['ver','first_hesitate','drop_at','best','worst','want_next']}},rank:{type:'array',items:{type:'string'}},why:{type:'string'}},required:['per','rank','why']}
 const CS = {type:'object',properties:{issues:{type:'array',items:{type:'object',properties:{where:{type:'string'},problem:{type:'string'},severity:{type:'string',enum:['致命','重','轻']},fix:{type:'string'}},required:['where','problem','severity','fix']}}},required:['issues']}
 const GS = {type:'object',properties:{pick:{type:'string',enum:['X','Y']},why:{type:'string'}},required:['pick','why']}
-const US = {type:'object',properties:{first_hesitate:{type:'string'},drop_at:{type:'string'},best:{type:'string'},worst:{type:'string'},want_next:{type:'boolean'},score10:{type:'number'}},required:['first_hesitate','drop_at','best','worst','want_next','score10']}
+const US = {type:'object',properties:{first_hesitate:{type:'string'},drop_at:{type:'string'},best:{type:'string'},worst:{type:'string'},want_next:{type:'boolean'},score10:{type:'number'},one_hand:{type:'string'}},required:['first_hesitate','drop_at','best','worst','want_next','score10','one_hand']}
 const SYNC = n => `你是书脑之守。读定稿 ${FIN(n)}（与前文）、本章写前之图 ${MAP(n)}，再读书脑相关部。照〔录·式〕更新书脑 ${B}：①〔录·表〕第${p3(n)}行改「已写」并填各栏；②於〔部·七〕末添（已有则替换）「第${n}章 ${TITLE[n] || ''} 〔录·${p3(n)}〕」一节，七项写到不翻正文即能复述本章；③〔部·八〕本章所埋之伏入总账、所兑者改状；④正文与〔部·六〕细案、〔部·二〕知情之时序、〔部·三〕物件之状若有出入（含修缮），改书脑使全书仍闭环——连带检查之後诸章细案是否因此须改，须改即改，并录入〔部·九〕〔改·所改〕；⑤该卷写法下之「声口定本 〔写·声口定本〕」（无则立）：据已定诸章提炼并更新——「我」之叙述声口与句之节奏、每一人物之口头与说话之法、反复之意象与物件之写法，全书一个声音。只用 Edit 小块改（⛔Write 整档；Edit 报档已变即重读再改）。回报：改了书脑哪几处。`
 const priorOf = n => { const a = []; for (let m = Math.max(1, n - 3); m < n; m++) a.push(FIN(m)); return a.join('、') }
 const report = []
@@ -64,11 +65,14 @@ for (const [n, title] of CHS) {
   log(`${P} 读：${JSON.stringify(score)}；胜 ${win}`)
   const notes = ok.map(r => ({rank: r.rank.map(l => r.map[l]), why: r.why, per: r.per.map(p => ({...p, ver: r.map[p.ver] || p.ver}))}))
   // 五、合稿
-  await agent(`${BASE}\n本章写前之图：${MAP(n)}。${priorTxt}\n十位读者盲读了第${n}章三版（${cand(n, '甲')}，乙、丙同式），得分 ${JSON.stringify(score)}，胜者 ${win}。读者之评（已还原版名）：\n${JSON.stringify(notes)}\n你是定稿之人。以 ${win} 为底，读全三版，把读者点名之最强处嫁接进来，点名之犹豫、想弃与最弱处必治到不犹豫；⛔破写前之图之骨与书脑之实，与前文无缝、给後文留足其依赖。写入定稿 ${FIN(n)}（首行「# 第${n}章 ${title}」、次行页头）。写毕通读、自改到满意。${NOEDIT}回报：嫁接了什么、治了什么、字数。`, {label: `${P}·合稿`, phase: '写', ...M})
+  // 五、合稿＝采菁＋主笔一手成文（作者 1208：好东西一条不丢，全章一人之声）
+  await agent(`${BASE}\n本章写前之图：${MAP(n)}。${priorTxt}\n十位读者盲读了第${n}章三版（甲 ${cand(n, '甲')}、乙 ${cand(n, '乙')}、丙 ${cand(n, '丙')}），得分 ${JSON.stringify(score)}，胜者 ${win}。读者之评（已还原版名）：\n${JSON.stringify(notes)}\n你是采菁之人（只采不写正文）。读全三版与读者之评，写「采菁单」入 ${HARV(n)}：一、骨：以 ${win} 之结构为骨（他版某段结构更强则注明换骨之处与由）；二、菁：逐条列三版中一切好东西——剧情之妙、细节、意象、对白之神、动作、揭示之法、钩——各注出自何版何段、为何好、放进骨之何处；读者点名者必收，未点名而确强者亦收；⛔因文风与胜者不同而弃；三、病：读者犹豫、想弃、最弱之处，各给治法；四、声：本章当用之声口——${n === 1 ? '第一章：取三版中最好之叙述声口为全书之声，写明其要（句长、节奏、用词、土话之度、「我」之语气）' : '照〔写·声口定本〕与前文定稿之声'}。${NOEDIT}回报：采了几条菁、几处病。`, {label: `${P}·采菁`, phase: '写', ...M})
+  await agent(`${BASE}\n本章写前之图：${MAP(n)}；采菁单：${HARV(n)}；三版：甲 ${cand(n, '甲')}、乙 ${cand(n, '乙')}、丙 ${cand(n, '丙')}。${priorTxt}\n你是主笔——全书唯一之手。照采菁单之骨，把单上每一条菁都化进来、每一处病都治掉，用你一个人的声口从头到尾重写整章：⛔把他版之句拼接粘贴；菁之「意」要全，「句」要化成同一口吻（绝妙之原句可留，但须读来与上下文是同一人所写）。声口照采菁单「四」${n > 1 ? '与〔写·声口定本〕、前文定稿——读来须与前几章是同一个作家' : ''}。写入定稿 ${FIN(n)}（首行「# 第${n}章 ${title}」、次行页头）。写毕从头默读一遍，凡有接缝、换了口气之处再化，至通篇一手。⛔破写前之图之骨与书脑之实，与前文无缝、给後文留足其依赖。${NOEDIT}回报：化入几条菁、治几处病、字数。`, {label: `${P}·主笔`, phase: '写', ...M})
   // 六、复核→修→复核至无致命无重
   const LENS = [
     ['逻辑与连贯', `与书脑之实、写前之图（${MAP(n)}）、前文逐条对：日期、页头、谁何时知道什么、物件之状、律、人物声口与年岁；细案之场是否俱在；伏笔是否埋下；有无前後自相矛盾、剧情断层；之後诸章之依赖是否留足`],
     ['留人与钩', '以最挑剔读者之眼：首屏是否抓人、章末之钩是否硬、有无拖、有无说教灌设定、有无读者会犹豫之处、读完是否非读下一章不可；文字是否干净有力；声口是否合〔写·声口定本〕'],
+    ['文风统一', `本章是否通篇一人所写（有无接缝、口气忽变、句式突换、用词与土话之度不一）；与前文定稿${prior ? '（' + prior + '）' : ''}及〔写·声口定本〕是否同一个作家；逐处指出接缝并给化法（化法⛔删好东西，只改其声）`],
   ]
   const issues = (await parallel(LENS.map(([nm, z]) => () => agent(`${BASE}\n你是复核·${nm}。读${prior ? '前文 ' + prior + ' 与' : ''}定稿 ${FIN(n)}。查：${z}。只读不改，逐条报；没有就不硬凑。`, {label: `${P}·核${nm}`, phase: '写', schema: CS, ...M})))).filter(Boolean).flatMap(c => c.issues)
   const fin = await agent(`${BASE}\n二位复核报第${n}章：${JSON.stringify(issues)}\n逐条裁：真病即改入 ${FIN(n)}，伪病驳之书由。改完通读一遍。${NOEDIT}回报：改了几条、驳了几条、最终字数。`, {label: `${P}·修定`, phase: '写', ...M})
@@ -91,7 +95,7 @@ for (const [n, title] of CHS) {
     gate.push(`${finWins}/${gv.length}`)
     log(`${P} 不退之闸${g}：定稿胜 ${finWins}/${gv.length}`)
     if (finWins * 2 > gv.length || g === 2) break
-    await agent(`${BASE}\n本章写前之图：${MAP(n)}。${priorTxt}\n不退之闸未过：盲读者更多选读者原选之稿 ${cand(n, win)}，而不选定稿 ${FIN(n)}。查其根（嫁接破了文气？改得过多？），以 ${cand(n, win)} 为底重定稿，只取确有增益之改，保留诸复核所治之真病之治，写入 ${FIN(n)}。通读自改。${NOEDIT}`, {label: `${P}·重合`, phase: '写', ...M})
+    await agent(`${BASE}\n本章写前之图：${MAP(n)}。${priorTxt}\n不退之闸未过：盲读者更多选读者原选之稿 ${cand(n, win)}，而不选定稿 ${FIN(n)}。查其根：若因接缝、化得不顺、口气不一，⛔弃菁——由主笔照采菁单 ${HARV(n)} 再化一遍，使通篇一手；唯某条菁确伤读感方弃之。保留诸复核所治之真病之治，写入 ${FIN(n)}。通读自改。${NOEDIT}`, {label: `${P}·主笔再化`, phase: '写', ...M})
   }
   // 八、更新书脑
   const sync = await agent(`${BASE}\n${SYNC(n)}`, {label: `${P}·更新书脑`, phase: '写', ...M})
@@ -108,7 +112,8 @@ for (const [n, title] of CHS) {
       ['逻辑闭环', '因果、动机、谁何时知道什么、日期与页头、伏笔之埋与兑（对〔部·八〕）、律之自洽；逐条与书脑相对'],
       ['连贯与断层', '十章之间、与前诸单元、与〔部·五〕全书大纲及後续诸卷之依赖：有无脱节、断层、前後不一'],
       ['人物', '每一人物之动机、声口、成长是否立得住、是否前後一致、是否动人'],
-      ['文字与节奏', '句子干净有力否、有无拖沓与说教、节奏张弛、钩之硬度、声口是否合〔写·声口定本〕'],
+      ['文字与节奏', '句子干净有力否、有无拖沓与说教、节奏张弛、钩之硬度'],
+    ['文风统一', '十章（与前诸单元）读来是否通篇一个作家所写：逐章之声口、句式、用词、土话之度、「我」之语气有无漂移，有无缝合之感；逐处指出并给化法（只改其声，⛔删好东西）'],
     ]
     const audit = []
     for (let ar = 1; ar <= 3; ar++) {
@@ -123,16 +128,30 @@ for (const [n, title] of CHS) {
     }
     const rounds = []
     for (let round = 1; round <= 3; round++) {
-      const rs = (await parallel(TYPES.map((t, i) => () => agent(`你是一位读者：${t}。${n > 10 ? `此书前情见 ${B} 〔部·七〕章录（当作你已读过）。` : ''}把这十章当一本书连读（用 Read）：${all}。给：第一次犹豫之处（章与哪一段，没有填「无」）、会弃书之处（没有填「无」）、最抓你之处、最弱之处、读完想不想读下一章、十分制打分（十分＝与你读过的中国最好的悬疑小说同级或更好）。只读不改。`, {label: `连读${round}·${i + 1}`, phase: '大审', schema: US, ...RM(i)})))).filter(Boolean)
-      const hes = rs.filter(r => (r.first_hesitate && r.first_hesitate.trim() !== '无') || (r.drop_at && r.drop_at.trim() !== '无') || !r.want_next)
+      const rs = (await parallel(TYPES.map((t, i) => () => agent(`你是一位读者：${t}。${n > 10 ? `此书前情见 ${B} 〔部·七〕章录（当作你已读过）。` : ''}把这十章当一本书连读（用 Read）：${all}。给：第一次犹豫之处（章与哪一段，没有填「无」）、会弃书之处（没有填「无」）、最抓你之处、最弱之处、读完想不想读下一章、十分制打分（十分＝与你读过的中国最好的悬疑小说同级或更好）；这十章读来是否像同一个作家写的（是，或指出哪里不像）。只读不改。`, {label: `连读${round}·${i + 1}`, phase: '大审', schema: US, ...RM(i)})))).filter(Boolean)
+      const hes = rs.filter(r => (r.first_hesitate && r.first_hesitate.trim() !== '无') || (r.drop_at && r.drop_at.trim() !== '无') || !r.want_next || !/^是/.test((r.one_hand || '').trim()))
       const avg = rs.reduce((s, r) => s + r.score10, 0) / (rs.length || 1)
       log(`连读${round}：${rs.length}人，犹豫/弃/不追 ${hes.length}，均分 ${avg.toFixed(1)}`)
       rounds.push({round, n: rs.length, hesitators: hes.length, avg})
       if (!hes.length || round === 3) break
-      await agent(`${BASE}\n十位读者连读第${n - 9}—${n}章之报：${JSON.stringify(rs)}\n你是回改之人。凡读者犹豫、想弃、不想追之处，查其根，改到不犹豫；最强处保住；跨章之改保无缝、与书脑一字不差、不伤後文之依赖。改入原文件。${NOEDIT}回报：改了何处、为何。`, {label: `连读${round}·回改`, phase: '大审', ...M})
+      await agent(`${BASE}\n十位读者连读第${n - 9}—${n}章之报：${JSON.stringify(rs)}\n你是回改之人（即主笔，全书唯一之手）。凡读者犹豫、想弃、不想追、读来不像一人所写之处，查其根，改到不犹豫；最强处保住；跨章之改保无缝、与书脑一字不差、不伤後文之依赖。改入原文件。${NOEDIT}回报：改了何处、为何。`, {label: `连读${round}·回改`, phase: '大审', ...M})
     }
     const resync = await agent(`${BASE}\n第${n - 9}—${n}章经大审与连读回改。逐章对照定稿与书脑〔部·七〕已录之章录，凡回改所致之出入，同步书脑（章录表与详节、〔部·八〕伏笔、细案与知情之时序、〔写·声口定本〕，并连查後诸章细案、录〔部·九〕）。只用 Edit 小块改。回报：同步了何处。`, {label: '大审·同步书脑', phase: '大审', ...M})
     report.push({unit: `${n - 9}-${n}`, audit, rounds, resync})
+  }
+  // 十、卷末通卷文风校：整卷读来须是一个作家
+  if (((args && args.volEnds) || [30]).includes(n)) {
+    phase('大审')
+    const vs = (args && args.volStart) || (n - 29)
+    const vol = []
+    for (let m = vs; m <= n; m++) vol.push(FIN(m))
+    for (let vr = 1; vr <= 2; vr++) {
+      const st = (await parallel([0, 1, 2].map(i => () => agent(`${BASE}\n你是通卷文风之校（第${vr}轮·${['前段', '中段', '後段'][i]}为重，但须通读全卷以比）。通读第${vs}—${n}章（${vol.join('、')}）与〔写·声口定本〕。查：全卷读来是否一个作家从头写到尾——声口、句式、用词、土话之度、「我」之语气、意象之写法，逐章有无漂移、有无某章像换了人。逐处指出（章、段）并给化法（只改其声，⛔删好东西）。没有就空。只读不改。`, {label: `通卷文风${vr}·${i + 1}`, phase: '大审', schema: CS, ...RM(i)})))).filter(Boolean).flatMap(c => c.issues)
+      log(`通卷文风${vr}：${st.length} 处`)
+      if (!st.length) break
+      await agent(`${BASE}\n通卷文风之校报（第${vs}—${n}章）：${JSON.stringify(st)}\n你是主笔（全书唯一之手）。逐处化其声使全卷一手，⛔删好东西、⛔改剧情。改入原文件。${NOEDIT}回报：化了何处。`, {label: `通卷文风${vr}·化`, phase: '大审', ...M})
+    }
+    await agent(`${BASE}\n第${vs}—${n}章经通卷文风之化。更新〔写·声口定本〕使之与全卷定稿相合；正文若有剧情之动则同步章录。只用 Edit 小块改。`, {label: '通卷·同步书脑', phase: '大审', ...M})
   }
 }
 return { report }
