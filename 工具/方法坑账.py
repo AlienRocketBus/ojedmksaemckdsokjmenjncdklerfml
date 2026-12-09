@@ -68,8 +68,32 @@ def 读(root=ROOT):
     return json.load(open(os.path.join(root, 源), encoding='utf-8'))
 
 
+def _排(o, lv=0):
+    """〔1209·坑66〕手排之式：一行之元（纯量之列）留一行，余逐层缩一格——与本账手排之文逐字同（⛔json.dump 整写）。"""
+    pad = ' ' * lv
+    if isinstance(o, dict):
+        if not o:
+            return '{}'
+        return '{\n' + ',\n'.join(pad + ' ' + json.dumps(k, ensure_ascii=False) + ': ' + _排(v, lv + 1) for k, v in o.items()) + '\n' + pad + '}'
+    if isinstance(o, list):
+        if not o:
+            return '[]'
+        if all(not isinstance(x, (dict, list)) for x in o):
+            return '[' + ', '.join(json.dumps(x, ensure_ascii=False) for x in o) + ']'
+        return '[\n' + ',\n'.join(pad + ' ' + _排(x, lv + 1) for x in o) + '\n' + pad + ']'
+    return json.dumps(o, ensure_ascii=False)
+
+
 def 写(d, root=ROOT):
-    json.dump(d, open(os.path.join(root, 源), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    open(os.path.join(root, 源), 'w', encoding='utf-8').write(_排(d) + '\n')
+
+
+def _取(d, 号):
+    """〔1209〕按坑号取坑（删号之後坑号不连，⛔以位取）。"""
+    for k in d['坑']:
+        if k.get('号') == 号:
+            return k
+    raise SystemExit(f'⛔ 无坑{号}')
 
 
 def 渲(d):
@@ -160,7 +184,7 @@ def 限之判(计, 章, 今):
 
 def 格(号, 格们, root=ROOT):
     d = 读(root)
-    k = d['坑'][号 - 1]
+    k = _取(d, 号)
     名们, 拦们 = _全测之格(root)
     缺 = [g for g in 格们 if g not in 名们]
     if 缺:
@@ -359,7 +383,7 @@ def 立(名, 根, 治, 计, 踩='', 费='', root=ROOT):
 
 def 守(号, 档们, root=ROOT):
     d = 读(root)
-    k = d['坑'][号 - 1]
+    k = _取(d, 号)
     缺 = [p for p in 档们 if not os.path.exists(os.path.join(root, p))]
     if 缺:
         print('⛔ 守之档不在：%s' % '、'.join(缺)); return False
@@ -373,7 +397,7 @@ def 改计(号, 计, root=ROOT):
     if not 限式.search(计 or ''):
         print('⛔ 计须带「限：NNN章」或「限：MMDD」'); return False
     d = 读(root)
-    d['坑'][号 - 1]['计'] = 计
+    _取(d, 号)['计'] = 计
     写(d, root); 同步(root, d)
     print('✓ %s 之计：%s' % (圈(号), 计[:90]))
     return True
@@ -383,7 +407,7 @@ def 改踩(号, 日, root=ROOT):
     if not re.fullmatch(r'\d{4}(-\d{2}-\d{2})?|\d{4}-\d{2}-\d{2}', 日 or ''):
         print('⛔ 踩之日须作 MMDD 或 YYYY-MM-DD'); return False
     d = 读(root)
-    d['坑'][号 - 1]['踩'] = 日
+    _取(d, 号)['踩'] = 日
     写(d, root); 同步(root, d)
     print('✓ %s 之踩：%s' % (圈(号), 日))
     return True
@@ -393,7 +417,7 @@ def 汰(号, 由, root=ROOT):
     if not 代之式.search(由 or ''):
         print('⛔ 汰须书代之者（坑号如 ㉝，或 法用#id）'); return False
     d = 读(root)
-    k = d['坑'][号 - 1]
+    k = _取(d, 号)
     k['状'] = '已汰'; k['汰'] = 由
     写(d, root); 同步(root, d)
     print('✓ %s 已汰：%s' % (圈(号), 由[:90]))
@@ -402,7 +426,7 @@ def 汰(号, 由, root=ROOT):
 
 def 级(号, 级名, 由='', root=ROOT):
     d = 读(root)
-    k = d['坑'][号 - 1]
+    k = _取(d, 号)
     if 级名 == '器红':
         if len((由 or '').strip()) < 4:
             print('⛔ 器红级须书由（≥四字：何以其坑⛔关稿、书停、推）'); return False
@@ -420,7 +444,7 @@ def 复踩(号, 事, root=ROOT):
     if not (守式.search(事) or 格式.search(事)):
         print('⛔ 复踩须点其治所落之器（「；守：工具/…」或「；格：<全测之格>」）——1027·#46'); return False
     d = 读(root)
-    d['坑'][号 - 1].setdefault('复踩', []).append({'时': time.strftime('%Y-%m-%d', time.gmtime()), '事': 事})
+    _取(d, 号).setdefault('复踩', []).append({'时': time.strftime('%Y-%m-%d', time.gmtime()), '事': 事})
     写(d, root); 同步(root, d)
     print('✓ %s 复踩记毕' % 圈(号))
     return True
