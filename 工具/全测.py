@@ -555,6 +555,48 @@ def chk_mailuo():
     return (not bad), ('；'.join(bad) if bad else '✓ 脉络.md 与书脑同、负测过、无红（须治而不拦者 %d 条，见〔脉·核〕）' % n报)
 
 
+def chk_daiban():
+    """待办之账（1210 作者令「所有做好的东西都要及时存在这个 GitHub 里面，及时跟书脑融合，
+    千万不要丢」）：书脑〔改·待办之账〕须在，且其所引之仓中之路须件件真在仓里。
+    病灶实证：1210 之前，验伤 43 条双证、盲评五题之料、逐章料十二册只躺在沙盒里——
+    容器一回收即全没，两百余万 token 之工白做。此检只钉一件事：账上写的料，仓里找得到。"""
+    import re as _re
+    f = os.path.join(ROOT, '九鼎镇气', '书脑.md')
+    if not os.path.exists(f):
+        return False, '书脑.md 不在'
+    t = open(f, encoding='utf-8').read()
+    # ⛔用 t.find('〔改·待办之账〕')：此标在〔联·闭环三档〕里先被引过一回，
+    # 那样取到的是互引之句、不是本节（1210 实测：只扒出 0 处路而仍绿）。只认节之题行。
+    m0 = _re.search(r'^### [^\n]*〔改·待办之账〕[^\n]*$', t, _re.M)
+    if not m0:
+        return False, '书脑无〔改·待办之账〕一节（1210 作者令：做出来的东西须及时融书脑、料须在仓）'
+    i = m0.start()
+    j = t.find('\n### ', i + 4)
+    体 = t[i: j if j > 0 else len(t)]
+    缺 = []
+    见 = set()
+    for m in _re.finditer(r'`([^`]+)`', 体):
+        c = m.group(1).strip()
+        if '/' not in c:
+            continue
+        if c.startswith('python3 ') or c.startswith('tar ') or c.startswith('git '):
+            continue
+        if any(x in c for x in ('…', '*', '<', '>', ' ')):
+            continue      # 省略号、通配、占位之路不检
+        c = c.rstrip('/')
+        if c in 见:
+            continue
+        见.add(c)
+        if not os.path.exists(os.path.join(ROOT, c)):
+            缺.append(c)
+    if 缺:
+        return False, '待办之账所引之料不在仓里（丢了或未入仓）：' + '、'.join(缺[:6])
+    if len(见) < 5:
+        # 节被掏空、或路不再写成 `仓中之路` 之形——此检即成空转，与红同论
+        return False, '待办之账只扒出 %d 处仓中之路（当有五处以上）：节被掏空，或路之写法改了，此检已成空转' % len(见)
+    return True, '✓ 待办之账在、所引之料 %d 处件件在仓' % len(见)
+
+
 def chk_dup_defs():
     """重名定义扫描。
     病灶实证：批113所加之 s_withlog／s_nolog／s_reopen 落在批114替换区之外而与新写者重名，
@@ -649,6 +691,7 @@ def _末章():
     '钩子挂载', '负测留字', '写章之法',   # 〔1208〕唯一写章之法之全与其凭据——红即拦
     '网页随稿',   # 〔1210〕作者令：小说网页只收定稿、随封版自动更新；书脑网页随书脑——红即拦
     '脉络',       # 〔1210〕作者令：脉络即逻辑闭环，须随书脑重出、反复核查——不同步或有红即拦
+    '待办之账',   # 〔1210〕作者令：做出来的东西须及时入仓、及时融书脑——账上之料不在仓即拦
     '正版与改稿录',   # 〔1210〕作者令53：正文即最新稿、每版俱存俱记——红即拦
     '负测·存底', '负测·会话之守', '负测·存底守',   # 1021·402 之失：稿之存亡係读者读得到与否——红即拦
     '负测·席在跑吗', '负测·接棒守', '负测·心跳', '暂停令', '负测·推闸中', '负测·推',   # 1022：书停即读者无书可读
@@ -909,6 +952,7 @@ def 诸项(quick):
         items.append(('网页随稿', chk_wangye))   # 〔1210〕
         items.append(('正版与改稿录', chk_zhengban))   # 〔1210〕作者令53
         items.append(('脉络', chk_mailuo))   # 〔1210〕作者令：脉络随书脑重出、反复核查
+        items.append(('待办之账', chk_daiban))   # 〔1210〕作者令：料须在仓、结论须融书脑
 
 
     if not quick:
@@ -920,6 +964,7 @@ def 诸项(quick):
         items.append(('网页随稿', chk_wangye))     # 〔1210〕作者令：小说网页只收定稿、随封版自动更新
         items.append(('正版与改稿录', chk_zhengban))   # 〔1210〕作者令53：正文即最新稿、每版俱存俱记
         items.append(('脉络', chk_mailuo))             # 〔1210〕作者令：脉络即逻辑闭环，随书脑重出、反复核查
+        items.append(('待办之账', chk_daiban))         # 〔1210〕作者令：做出来的东西即时入仓、即时融书脑
         items.append(('手排之检', chk_shoupai))       # 〔W919·坑66〕器红
         items.append(('暂停令', chk_zanting))
         items.append(('卷後·自测', chk_juanhou))         # 〔1203〕十章单元写毕之後之口
