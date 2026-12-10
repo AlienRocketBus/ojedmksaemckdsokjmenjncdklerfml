@@ -322,6 +322,7 @@ def chk_xiezhang():
     三、过法之凭：每一定稿章须有 写前之图（首行跑号、末有验记）、执笔摘要、采菁单、过法录（其法之 sha 须录於常令）、_候/<跑号>/ 下至少二版、书脑〔录·NNN〕；
         开卷三章後须有 开卷连读录 与已定之声口定本；每单元末之後须有 大审录 与〔录·单元·N〕；每卷之通卷（於卷末所在单元大审後）须有 通卷录 与〔录·卷·N〕。
         号最大之章：有「跑中」之过法录者只报黄；全无过法录者红。_脑/作者亲笔.txt 所列章号只报黄。定稿之 sha 与过法录不合者只报黄（作者可亲改）。
+    〔1210〕作者令51：每一定稿章须有 _脑/第NNN章_逻辑核查.md（首行「所核之稿：… sha256：…」，录有知之验、硬伤之验）；无录红，核後稿又改只报黄。
     只查流程与凭据，⛔查文字——护法，⛔限写书。"""
     import re as _re, json as _js, glob as _g, hashlib as _h, shutil as _sh, subprocess as _sp
     p = os.path.join(ROOT, '九鼎镇气', '写章之法.js')
@@ -401,6 +402,21 @@ def chk_xiezhang():
                 soft.append('定稿已在过法之後改动')
         if '〔录·%s〕' % k not in bible:
             (soft if rec and rec.get('status') == '跑中' else lack).append('书脑无〔录·%s〕' % k)
+        hp = brain('逻辑核查.md')   # 〔1210〕作者令51：每章写完必做逻辑核查——录须在、须有知之验与硬伤之验（坑79、坑80之守）
+        if not os.path.exists(hp):
+            lack.append('无逻辑核查录')
+        else:
+            ht = open(hp, encoding='utf-8').read()
+            for q in ('知之验', '硬伤之验'):
+                if q not in ht:
+                    lack.append('逻辑核查录缺「%s」' % q)
+            m = _re.search(r'所核之稿：(\S+)\s+sha256：([0-9a-f]{64})', ht.split('\n', 1)[0])
+            if not m:
+                lack.append('逻辑核查录首行无「所核之稿：… sha256：…」')
+            else:
+                tp = os.path.join(ROOT, m.group(1))
+                if not os.path.exists(tp) or _h.sha256(open(tp, 'rb').read()).hexdigest() != m.group(2):
+                    soft.append('逻辑核查之後稿又改（改处补核、更新首行）')
         if lack:
             inflight = n == top and rec is not None and rec.get('status') == '跑中'
             (yellow if (inflight or n in author) else red).append('第%d章：%s' % (n, '、'.join(lack)))
