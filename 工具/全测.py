@@ -491,11 +491,17 @@ def chk_juanhou():
 
 def chk_zhengban():
     """正版与改稿录（1210 作者令53「最新稿一定要作为小说的这个最新稿……旧稿都不能扔，都要保存着，都要有一个修改记录」）：
-    正文/第NNN章 即最新稿、指纹等於改稿录末一版；每一版全文俱在 正文/_旧稿/ 且未被改；_候 不藏「活」稿；正文根下不放旧稿。见 工具/改稿.py。"""
+    正文/第NNN章 即最新稿、指纹等於改稿录末一版；每一版全文俱在 正文/_旧稿/ 且未被改；_候 不藏「活」稿；正文根下不放旧稿；
+    封版/ 之每章最终版（md 与 Word）与正版相合。见 工具/改稿.py。
+    〔1210 作者令「我扔给你的稿……word文档所有的东西都不能扔……都要有一个时间线」〕往来：作者与我来回的每一份文件原样在 往来/原件/、
+    时间线齐、仓里凡 Word 俱已登记、本机之作者上传俱已入。见 工具/往来.py。"""
     import subprocess as _sp
     a = _sp.run([sys.executable, '工具/改稿.py', '--自测'], cwd=ROOT, capture_output=True, text=True)
     b = _sp.run([sys.executable, '工具/改稿.py', '--验'], cwd=ROOT, capture_output=True, text=True)
-    return a.returncode == 0 and b.returncode == 0, (a.stdout.strip().splitlines()[-1] + '｜' + b.stdout.strip())[-300:]
+    c = _sp.run([sys.executable, '工具/往来.py', '--自测'], cwd=ROOT, capture_output=True, text=True)
+    d = _sp.run([sys.executable, '工具/往来.py', '--验'], cwd=ROOT, capture_output=True, text=True)
+    ok = all(x.returncode == 0 for x in (a, b, c, d))
+    return ok, (a.stdout.strip().splitlines()[-1] + '｜' + b.stdout.strip() + '｜' + (c.stdout.strip().splitlines() or [''])[-1] + '｜' + d.stdout.strip())[-400:]
 
 
 def chk_wangye():

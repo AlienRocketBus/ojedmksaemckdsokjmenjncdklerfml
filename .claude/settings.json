@@ -44,6 +44,10 @@
           {
             "type": "command",
             "command": "cd \"${CLAUDE_PROJECT_DIR:-/home/user/the-novel}\" && python3 工具/席在跑吗.py"
+          },
+          {
+            "type": "command",
+            "command": "cd \"${CLAUDE_PROJECT_DIR:-/home/user/the-novel}\" && python3 工具/往来.py --钩扫"
           }
         ]
       }
@@ -77,11 +81,31 @@
         ]
       },
       {
+        "matcher": "SendUserFile",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cd \"${CLAUDE_PROJECT_DIR:-/home/user/the-novel}\" && python3 工具/往来.py --钩发"
+          }
+        ]
+      },
+      {
         "matcher": "mcp__.*(archive|interrupt|create|get)_session|mcp__.*list_sessions",
         "hooks": [
           {
             "type": "command",
             "command": "cd \"${CLAUDE_PROJECT_DIR:-/home/user/the-novel}\" && python3 工具/会话之守.py"
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cd \"${CLAUDE_PROJECT_DIR:-/home/user/the-novel}\" && python3 工具/往来.py --钩收"
           }
         ]
       }
@@ -114,5 +138,6 @@
   "_说明_预授": "1021 作者明令「我明确要求你在 .claude/settings.json 的 permissions.allow 里，加入写书流程常用命令的允许规则」：一章流程之常令（心跳、存底、推诸器与本枝之 git）逐条预授，会话照流程走⛔再候作者确认；流程之外之举仍由平台之检判，⛔绕。",
   "_说明_汰": "1203 器之大汰（作者令「伤书的……全都给我废掉」「工具不要过多」）：去 PostToolUse 之正文硬守、PreToolUse(Workflow) 之续跑之守／段序之守，并去已删诸器之预授；1204 再汰（作者令「只留绝对关键之器」）：去 Stop 与 PreToolUse(AskUserQuestion) 之问作者之拦、开头之钩之法用之报。",
   "_说明_守": "1021 立（402 之失：凭旧状归档正在封版之会话，其机被收、五时半之稿未存底全没）：①permissions.deny 与 PreToolUse 钩（工具/会话之守.py）两锁禁归档会话；打断须五分钟内 get_session 实时之状；他坐持写书之锁⛔新开会话。②会话开头起 工具/存底守.py：後台每五分自存底（零 token）（存底.py 防覆：他坐持锁即推己之旁枝、顶他机之底先挂旧链），写书之中自续本坐之锁。全测之格守之（读者可见之闸·红即拦）。",
+  "_说明_往来": "1210 立（作者令「我扔给你的稿……word文档所有的东西都不能扔，都要保存到我们的GitHub上面……都要有一个时间线」）：三钩俱只存不拦（工具/往来.py，出错只吞、照常放行）——PreToolUse(SendUserFile) 发给作者之前原样存一份进 往来/原件/ 并记进时间线；UserPromptSubmit 作者每回发话即扫本机之上传与贴图、连附言一并入；Stop 每回合末再扫一遍。全测「正版与改稿录」之格验之。",
   "_说明_拒即止": "1126 立（X161：491、492、494 执笔遭平台之检拒後平台自续九至十一来回、俱无稿）：PreToolUse 钩（工具/拒即止.py）——工作流之席之 agent 档一见 refusal，其後之工具之调俱拒（StructuredOutput 放行以交 flaws「拒」），令其席即止（平台之检⛔绕）；〔1203〕主环见拒即另派新席补足本章执笔之数（照常重新请写）；主会话与档不在者放行。"
 }

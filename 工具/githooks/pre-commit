@@ -7,6 +7,11 @@ ROOT="$(git rev-parse --show-toplevel)" || exit 0
 cd "$ROOT" || exit 0
 STAGED="$(git -c core.quotePath=false diff --cached --name-only)"
 [ -n "$STAGED" ] || exit 0
+# 【1210·往来】作者与我来回的每一份文件：先扫本机之作者上传与贴图（未入者入之），再把 往来/ 整个并入本次提交（一件不落）
+if [ -d 往来 ]; then
+  python3 工具/往来.py --扫 >/dev/null 2>&1 || echo "⚠ pre-commit：往来未能扫（python3 工具/往来.py --验 看因）" >&2
+  git add -- 往来
+fi
 # 【1210·作者令53】正版与旧稿：凡改了正版之章，先把这一版存进 正文/_旧稿/、记进改稿录、逐字同步进最上层 封版/（钩子是兜底；正路是改完即 python3 工具/改稿.py --记 N "改了什么"）
 if printf '%s\n' "$STAGED" | grep -Eq '^九鼎镇气/正文/第[0-9]{3}章_[^/]*\.md$|^九鼎镇气/正文/封版录\.json$|^工具/改稿\.py$'; then
   if python3 工具/改稿.py --自记 >/dev/null 2>&1; then
