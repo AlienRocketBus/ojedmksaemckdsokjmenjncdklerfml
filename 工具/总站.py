@@ -469,7 +469,7 @@ def 生(源, root, 出):
         e(锚('人册·一览')), ''.join(卡(a, b, True) for a, b, c in 人们 if c), ''.join(卡(a, b, False) for a, b, c in 人们 if not c),
         ('<h2>诸人</h2><div class="mini">%s</div>' % 诸人) if 诸人 else '', JS)
     # 知·X、动·X 之锚落于卡
-    体 = 体.replace('</main>', ''.join('<span id="%s"></span>' % e(锚(t)) for t in 全标 if t.split('·')[0] in ('知', '动') and 锚(t) not in 体) + '</main>')
+    体 = 体.replace('</main>', ''.join('<span id="%s"></span>' % e(锚(t)) for t in sorted(全标) if t.split('·')[0] in ('知', '动') and 锚(t) not in 体) + '</main>')   # 〔1210〕sorted：集合之序随进程变，网页随稿之验须逐字同
     open(os.path.join(出, 档['人物册']), 'w', encoding='utf-8').write(页('九鼎镇气人物册', '人物册', 体, '《九鼎镇气》人物册'))
 
     # —— 动机图 ——

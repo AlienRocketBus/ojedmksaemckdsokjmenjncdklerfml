@@ -1,0 +1,24 @@
+#!/bin/sh
+# 【1210】网页随稿（作者令「HTML 只收最终定稿版，一旦封版就自动更新，像书脑的 HTML 一样」）：
+#   本次提交若含定稿之章（九鼎镇气/正文/第NNN章_*.md）、封版录或 工具/小说.py → 重生 九鼎镇气_小说.html 并入本次提交；
+#   若含 九鼎镇气/书脑.md、工具/总站.py 或定稿之章（总站记正文之进度）→ 重生书脑四页（总站、人物册、动机图、书脑）并入本次提交。
+#   生不出只告、不拦提交（全测「网页随稿」之格会红，推不上去）。
+ROOT="$(git rev-parse --show-toplevel)" || exit 0
+cd "$ROOT" || exit 0
+STAGED="$(git -c core.quotePath=false diff --cached --name-only)"
+[ -n "$STAGED" ] || exit 0
+if printf '%s\n' "$STAGED" | grep -Eq '^九鼎镇气/正文/第[0-9]{3}章_[^/]*\.md$|^九鼎镇气/正文/封版录\.json$|^工具/小说\.py$'; then
+  if python3 工具/小说.py >/dev/null 2>&1; then
+    git add -- 九鼎镇气_小说.html
+  else
+    echo "⚠ pre-commit：小说网页生不出（python3 工具/小说.py 看因）——本次提交照常，全测会红" >&2
+  fi
+fi
+if printf '%s\n' "$STAGED" | grep -Eq '^九鼎镇气/书脑\.md$|^工具/总站\.py$|^九鼎镇气/正文/第[0-9]{3}章_[^/]*\.md$'; then
+  if python3 工具/总站.py >/dev/null 2>&1; then
+    git add -- 九鼎镇气_总站.html 九鼎镇气_人物册.html 九鼎镇气_动机图.html 九鼎镇气_书脑.html
+  else
+    echo "⚠ pre-commit：书脑网页生不出（python3 工具/总站.py 看因）——本次提交照常，全测会红" >&2
+  fi
+fi
+exit 0

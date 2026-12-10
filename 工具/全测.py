@@ -322,7 +322,7 @@ def chk_xiezhang():
     三、过法之凭：每一定稿章须有 写前之图（首行跑号、末有验记）、执笔摘要、采菁单、过法录（其法之 sha 须录於常令）、_候/<跑号>/ 下至少二版、书脑〔录·NNN〕；
         开卷三章後须有 开卷连读录 与已定之声口定本；每单元末之後须有 大审录 与〔录·单元·N〕；每卷之通卷（於卷末所在单元大审後）须有 通卷录 与〔录·卷·N〕。
         号最大之章：有「跑中」之过法录者只报黄；全无过法录者红。_脑/作者亲笔.txt 所列章号只报黄。定稿之 sha 与过法录不合者只报黄（作者可亲改）。
-    〔1210〕作者令51：每一定稿章须有 _脑/第NNN章_逻辑核查.md（首行「所核之稿：… sha256：…」，录有知之验、硬伤之验）；无录红，核後稿又改只报黄。
+    〔1210〕作者令51：每一定稿章须有 _脑/第NNN章_逻辑核查.md（首行「所核之稿：… sha256：…」，录有知之验、硬伤之验、读者之问〔坑81〕）；无录红，核後稿又改只报黄。
     只查流程与凭据，⛔查文字——护法，⛔限写书。"""
     import re as _re, json as _js, glob as _g, hashlib as _h, shutil as _sh, subprocess as _sp
     p = os.path.join(ROOT, '九鼎镇气', '写章之法.js')
@@ -407,7 +407,7 @@ def chk_xiezhang():
             lack.append('无逻辑核查录')
         else:
             ht = open(hp, encoding='utf-8').read()
-            for q in ('知之验', '硬伤之验'):
+            for q in ('知之验', '硬伤之验', '读者之问'):   # 〔1210〕读者之问：坑81之守（书脑闭环而页上未交代者亦算漏）
                 if q not in ht:
                     lack.append('逻辑核查录缺「%s」' % q)
             m = _re.search(r'所核之稿：(\S+)\s+sha256：([0-9a-f]{64})', ht.split('\n', 1)[0])
@@ -487,6 +487,31 @@ def chk_cundibao():
 def chk_juanhou():
     """卷後（1203 器之大汰立·替旧 封版 --後 之同步之口）：`工具/卷後.py --自测`——诸步之器俱在、参为其器所认、演只印、同步之红只 ⚠、验之红 rc 1。"""
     return _自测之rc('卷後·自测', '工具/卷後.py')
+
+
+def chk_wangye():
+    """网页随稿（1210 作者令「HTML 只收最终定稿版……一旦封版就自动更新，像书脑的 HTML 一样」）：
+    九鼎镇气_小说.html 须与 工具/小说.py 照 正文/封版录.json 重生之果逐字同；书脑四页（总站、人物册、动机图、书脑）须与 工具/总站.py 照书脑重生之果同。
+    不同即红（提交时 工具/githooks/pre-commit 自会重生并入提交；红即是钩没挂上或手改了网页）。"""
+    import subprocess as _sp, tempfile as _tf, shutil as _sh
+    a = _sp.run([sys.executable, '工具/小说.py', '--自测'], cwd=ROOT, capture_output=True, text=True)
+    b = _sp.run([sys.executable, '工具/小说.py', '--验'], cwd=ROOT, capture_output=True, text=True)
+    bad = []
+    if a.returncode != 0: bad.append('小说.py 自测红')
+    if b.returncode != 0: bad.append('小说网页未随定稿重生（python3 工具/小说.py）')
+    t = _tf.mkdtemp()
+    try:
+        c = _sp.run([sys.executable, '-c', 'import sys;sys.path.insert(0,"工具");import 总站 as Z;Z.生(Z.源默,Z.ROOT,sys.argv[1])', t], cwd=ROOT, capture_output=True, text=True)
+        if c.returncode != 0:
+            bad.append('总站.py 生不出')
+        else:
+            for f in ('九鼎镇气_总站.html', '九鼎镇气_人物册.html', '九鼎镇气_动机图.html', '九鼎镇气_书脑.html'):
+                x = os.path.join(t, f); y = os.path.join(ROOT, f)
+                if not os.path.exists(y) or open(x, encoding='utf-8').read() != open(y, encoding='utf-8').read():
+                    bad.append('%s 未随书脑重生（python3 工具/总站.py）' % f)
+    finally:
+        _sh.rmtree(t, ignore_errors=True)
+    return (not bad), ('；'.join(bad) if bad else '✓ 小说网页与定稿同、书脑四页与书脑同')
 
 
 def chk_dup_defs():
@@ -581,6 +606,7 @@ def _末章():
     #   与旧流水线之 自走、接力、封版、续跑之守、承、段序之守、大审 俱删，其格随去。
     # 〔1203 器之二汰〕一稿正文、书脑之诸检（书级之检、管档之单、抄袭、引号、字数、含拍、数、约之到期）俱删——其所读係旧正文、旧圣经
     '钩子挂载', '负测留字', '写章之法',   # 〔1208〕唯一写章之法之全与其凭据——红即拦
+    '网页随稿',   # 〔1210〕作者令：小说网页只收定稿、随封版自动更新；书脑网页随书脑——红即拦
     '负测·存底', '负测·会话之守', '负测·存底守',   # 1021·402 之失：稿之存亡係读者读得到与否——红即拦
     '负测·席在跑吗', '负测·接棒守', '负测·心跳', '暂停令', '负测·推闸中', '负测·推',   # 1022：书停即读者无书可读
     # 〔1203〕「坑账」（三入口档同步之账）出读者可见之闸：记账之事⛔拦推（只器红·只报）
@@ -837,6 +863,7 @@ def 诸项(quick):
     # 1008 总编辑：快测须含设定层诸闸——否则改设定後快测全绿而推时被拦（1008 D3 之教）；〔1203 器之二汰〕一稿正文、书脑之诸闸俱删（其管档冻为参考）
     if quick:
         items += [('链之检', chk_lianzhijian), ('坑账', chk_kengzhang), ('限写复立', chk_xianxie), ('写章之法', chk_xiezhang), ('暂停令', chk_zanting)]
+        items.append(('网页随稿', chk_wangye))   # 〔1210〕
 
 
     if not quick:
@@ -845,6 +872,7 @@ def 诸项(quick):
         items.append(('坑账', chk_kengzhang))
         items.append(('限写复立', chk_xianxie))   # 〔1203·坑78〕读者可见·红即拦
         items.append(('写章之法', chk_xiezhang))  # 〔1208〕唯一写章之法诸步俱在
+        items.append(('网页随稿', chk_wangye))     # 〔1210〕作者令：小说网页只收定稿、随封版自动更新
         items.append(('手排之检', chk_shoupai))       # 〔W919·坑66〕器红
         items.append(('暂停令', chk_zanting))
         items.append(('卷後·自测', chk_juanhou))         # 〔1203〕十章单元写毕之後之口
