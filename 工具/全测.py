@@ -489,6 +489,15 @@ def chk_juanhou():
     return _自测之rc('卷後·自测', '工具/卷後.py')
 
 
+def chk_zhengban():
+    """正版与改稿录（1210 作者令53「最新稿一定要作为小说的这个最新稿……旧稿都不能扔，都要保存着，都要有一个修改记录」）：
+    正文/第NNN章 即最新稿、指纹等於改稿录末一版；每一版全文俱在 正文/_旧稿/ 且未被改；_候 不藏「活」稿；正文根下不放旧稿。见 工具/改稿.py。"""
+    import subprocess as _sp
+    a = _sp.run([sys.executable, '工具/改稿.py', '--自测'], cwd=ROOT, capture_output=True, text=True)
+    b = _sp.run([sys.executable, '工具/改稿.py', '--验'], cwd=ROOT, capture_output=True, text=True)
+    return a.returncode == 0 and b.returncode == 0, (a.stdout.strip().splitlines()[-1] + '｜' + b.stdout.strip())[-300:]
+
+
 def chk_wangye():
     """网页随稿（1210 作者令「HTML 只收最终定稿版……一旦封版就自动更新，像书脑的 HTML 一样」）：
     九鼎镇气_小说.html 须与 工具/小说.py 照 正文/封版录.json 重生之果逐字同；书脑四页（总站、人物册、动机图、书脑）须与 工具/总站.py 照书脑重生之果同。
@@ -607,6 +616,7 @@ def _末章():
     # 〔1203 器之二汰〕一稿正文、书脑之诸检（书级之检、管档之单、抄袭、引号、字数、含拍、数、约之到期）俱删——其所读係旧正文、旧圣经
     '钩子挂载', '负测留字', '写章之法',   # 〔1208〕唯一写章之法之全与其凭据——红即拦
     '网页随稿',   # 〔1210〕作者令：小说网页只收定稿、随封版自动更新；书脑网页随书脑——红即拦
+    '正版与改稿录',   # 〔1210〕作者令53：正文即最新稿、每版俱存俱记——红即拦
     '负测·存底', '负测·会话之守', '负测·存底守',   # 1021·402 之失：稿之存亡係读者读得到与否——红即拦
     '负测·席在跑吗', '负测·接棒守', '负测·心跳', '暂停令', '负测·推闸中', '负测·推',   # 1022：书停即读者无书可读
     # 〔1203〕「坑账」（三入口档同步之账）出读者可见之闸：记账之事⛔拦推（只器红·只报）
@@ -864,6 +874,7 @@ def 诸项(quick):
     if quick:
         items += [('链之检', chk_lianzhijian), ('坑账', chk_kengzhang), ('限写复立', chk_xianxie), ('写章之法', chk_xiezhang), ('暂停令', chk_zanting)]
         items.append(('网页随稿', chk_wangye))   # 〔1210〕
+        items.append(('正版与改稿录', chk_zhengban))   # 〔1210〕作者令53
 
 
     if not quick:
@@ -873,6 +884,7 @@ def 诸项(quick):
         items.append(('限写复立', chk_xianxie))   # 〔1203·坑78〕读者可见·红即拦
         items.append(('写章之法', chk_xiezhang))  # 〔1208〕唯一写章之法诸步俱在
         items.append(('网页随稿', chk_wangye))     # 〔1210〕作者令：小说网页只收定稿、随封版自动更新
+        items.append(('正版与改稿录', chk_zhengban))   # 〔1210〕作者令53：正文即最新稿、每版俱存俱记
         items.append(('手排之检', chk_shoupai))       # 〔W919·坑66〕器红
         items.append(('暂停令', chk_zanting))
         items.append(('卷後·自测', chk_juanhou))         # 〔1203〕十章单元写毕之後之口

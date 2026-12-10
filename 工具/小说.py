@@ -1,11 +1,12 @@
 # -*- coding: utf-8 -*-
-"""小说（定稿之面·零 token）：照 九鼎镇气/正文/封版录.json 所录之章（作者亲审封版者）
-读 九鼎镇气/正文/第NNN章_*.md → 生一页 九鼎镇气_小说.html（出于仓根）。
+"""小说（正版之面·零 token）：读 九鼎镇气/正文/第NNN章_*.md（每章唯一之正版＝最新稿，工具/改稿.py 守之）
+→ 生一页 九鼎镇气_小说.html（出于仓根）。作者已亲审封版之章（正文/封版录.json）不标；未在封版录者标「待你审定」。
+每章题下标「最新稿·第N版·改于月日」（取 正文/改稿录.json）。
 
   页：左一栏目录（按卷分，点哪章到哪章；窄屏收成「目录」一钮），右是正文；
       字号可调、深浅可换、记读到何处（只记在读者自己的浏览器里，取不到也照常读）；
       不引任何外部之档（字体、脚本俱无），下载下来离线即读。
-  只收封版录之章：放开稿、待审稿、旧稿⛔入；封一章，录里添一行（号、档、封），本页随之重生。
+  只收正文/ 之正版（1210 作者令「最新稿一定要作为小说的这个最新稿」）：旧稿、改前之存⛔入。
   自动：工具/githooks/pre-commit 见正文之章、封版录或本器入提交即重生并入同一提交；
         全测「小说网页」之格查本页与重生之果逐字相同（不同即红）——不会旧。
   卷名与章段照 九鼎镇气/书脑.md 之〔卷·N〕与〔录·N卷〕（取不到则只列章）。
@@ -100,7 +101,9 @@ nav .empty{color:var(--mute);font-size:13px;padding:4px 10px}
 main{padding:32px max(2.5vw,16px) 120px}
 article{max-width:var(--w,1240px);margin:0 auto 48px;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:clamp(24px,3.5vw,56px) clamp(18px,3vw,48px)}
 article h2{font-size:1.7em;text-align:center;margin:0 0 .4em;letter-spacing:.08em;font-weight:800}
-article .hd{text-align:center;color:var(--mute);font-size:.92em;margin:0 0 2.2em;letter-spacing:.06em}
+article .hd{text-align:center;color:var(--mute);font-size:.92em;margin:0 0 .5em;letter-spacing:.06em}
+article .ver{text-align:center;color:var(--mute);font-size:12px;margin:0 0 2.2em;font-family:system-ui,sans-serif;letter-spacing:.04em}
+article .ver b{color:var(--acc)}
 article p{margin:0 0 .9em;text-indent:2em;line-height:1.95;font-size:var(--fs,19px)}
 article hr{border:0;text-align:center;margin:1.8em 0}
 article hr::before{content:"◇";color:var(--mute);font-size:14px}
@@ -138,15 +141,25 @@ var at=g('jd_at');if(at&&!location.hash&&document.getElementById(at)){var b=docu
 })();'''
 
 
+def 版之(n):
+    p = os.path.join(正文, '改稿录.json')
+    if not os.path.exists(p):
+        return None
+    vs = json.load(open(p, encoding='utf-8')).get('章', {}).get(str(n))
+    return (len(vs), vs[-1]['日']) if vs else None
+
+
 def 生(出=出默, 录=录档, 脑=书脑):
-    章们 = 读录(录)
+    封们 = {int(x['号']): x.get('封', '') for x in (读录(录) if os.path.exists(录) else [])}
     卷们 = 卷表(脑)
     书 = []
-    for x in 章们:
-        路 = os.path.join(正文, x['档'])
-        assert os.path.exists(路), '封版录之档不在：%s' % x['档']
-        题, 头, 段 = 析章(路)
-        书.append((int(x['号']), 题 or '第%d章' % int(x['号']), 头, 段, x.get('封', '')))
+    for f in sorted(os.listdir(正文)):
+        m = re.match(r'^第(\d{3})章_[^/]+\.md$', f)
+        if not m or re.search(r'改前|旧定稿|放开稿|封版前', f):
+            continue
+        n = int(m.group(1))
+        题, 头, 段 = 析章(os.path.join(正文, f))
+        书.append((n, 题 or '第%d章' % n, 头, 段, 封们.get(n)))
 
     def 卷之(n):
         for k, nm, a, b in 卷们:
@@ -164,25 +177,27 @@ def 生(出=出默, 录=录档, 脑=书脑):
             目.append('<h3>第%s卷　%s（第%d—%d章）</h3>' % (汉[k - 1], html.escape(nm), a, b))
         目.append('<ol>' + ''.join('<li><a href="#c%03d">%s</a></li>' % (n, html.escape(题)) for n, 题 in 已卷[key]) + '</ol>')
     if not 书:
-        目.append('<div class="empty">尚无封版之章</div>')
+        目.append('<div class="empty">尚无正文</div>')
     # 正文
     体 = []
     for i, (n, 题, 头, 段, 封) in enumerate(书):
         k, nm, a, b = 卷之(n)
         前 = '<a href="#c%03d">← %s</a>' % (书[i - 1][0], html.escape(书[i - 1][1])) if i else '<a href="#top">↑ 卷首</a>'
-        后 = '<a href="#c%03d">%s →</a>' % (书[i + 1][0], html.escape(书[i + 1][1])) if i + 1 < len(书) else '<span>（下一章定稿后自动收入）</span>'
+        后 = '<a href="#c%03d">%s →</a>' % (书[i + 1][0], html.escape(书[i + 1][1])) if i + 1 < len(书) else '<span>（下一章写好后自动收入）</span>'
         块 = ['<article id="c%03d">' % n, '<h2>%s</h2>' % html.escape(题)]
         if 头:
             块.append('<div class="hd">%s</div>' % html.escape(头))
+        v = 版之(n)
+        块.append('<div class="ver">最新稿%s%s</div>' % ('·第%d版·改于%s' % v if v else '', '' if 封 is not None else '　<b>待你审定</b>'))
         for t, s in 段:
             块.append('<hr>' if t == 'hr' else '<p>%s</p>' % 行内(s))
         块.append('<div class="pn">%s%s</div></article>' % (前, 后))
         体.append('\n'.join(块))
-    封日 = max((x[4] for x in 书), default='')
-    状 = '定稿 %d 章 · 全书 %d 章' % (len(书), 总章数) + ('<br>末次封版：%s' % html.escape(封日) if 封日 else '')
+    待 = sum(1 for x in 书 if x[4] is None)
+    状 = '已写 %d 章 · 全书 %d 章' % (len(书), 总章数) + ('<br>其中待你审定 %d 章' % 待 if 待 else '<br>俱已经你审定')
     页 = '''<!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>九鼎镇气</title><meta name="description" content="《九鼎镇气》定稿全文（只收作者封版之章；随封版自动更新）">
+<title>九鼎镇气</title><meta name="description" content="《九鼎镇气》正版全文（每章最新稿；随改随更新）">
 <style>%s</style></head>
 <body id="top"><button class="menu" type="button">☰ 目录</button>
 <div class="wrap"><nav aria-label="目录"><div class="bk">九鼎镇气</div><div class="st">%s</div>%s
@@ -218,13 +233,18 @@ def 自测():
             题, 头, 段 = 析章(z)
             R.append(('析章：题、页头、段、分隔', 题 == '第1章 试' and 头 == '正月十七·余九股' and 段 == [('p', '头一段。'), ('p', '“话。”'), ('hr', ''), ('p', '末段<b>。')]))
             录 = os.path.join(t, '录.json'); json.dump({'章': [{'号': 1, '档': '第001章_试.md', '封': '1209'}]}, open(录, 'w', encoding='utf-8'), ensure_ascii=False)
+            open(os.path.join(t, '第001章_试_放开稿_改前1210.md'), 'w', encoding='utf-8').write('# 旧\n')
             o = os.path.join(t, 'o.html'); n = 生(o, 录, os.path.join(t, '无.md'))
             s = open(o, encoding='utf-8').read()
-            R.append(('只收录中之章、有目录锚', n == 1 and 'href="#c001"' in s and 'id="c001"' in s))
+            R.append(('只收正版（旧稿⛔入）、有目录锚', n == 1 and 'href="#c001"' in s and 'id="c001"' in s and '待你审定' not in s))
+            open(os.path.join(t, '第002章_新.md'), 'w', encoding='utf-8').write('# 第2章 新\n\n页头\n\n文。\n')
+            n = 生(o, 录, os.path.join(t, '无.md')); s = open(o, encoding='utf-8').read()
+            R.append(('未审之章亦收、标「待你审定」', n == 2 and 'id="c002"' in s and '待你审定' in s))
+            os.remove(os.path.join(t, '第002章_新.md'))
             R.append(('正文转义（⛔注入）', '末段&lt;b&gt;。' in s))
             R.append(('不引外档（离线可读）', 'http://' not in s and 'https://' not in s and '<link' not in s and 'src=' not in s))
-            json.dump({'章': []}, open(录, 'w', encoding='utf-8')); 生(o, 录, os.path.join(t, '无.md'))
-            R.append(('无封版之章亦生', '尚无封版之章' in open(o, encoding='utf-8').read()))
+            os.remove(z); 生(o, 录, os.path.join(t, '无.md'))
+            R.append(('无章亦生', '尚无' in open(o, encoding='utf-8').read()))
         finally:
             正文 = 旧正文
         R.append(('卷表取自书脑', len(卷表()) >= 3))
@@ -244,4 +264,4 @@ if __name__ == '__main__':
         ok = 验(); print('✓ 小说网页与定稿同' if ok else '⛔ 小说网页未随定稿重生：python3 工具/小说.py'); sys.exit(0 if ok else 1)
     出 = a[a.index('--出') + 1] if '--出' in a else 出默
     n = 生(出)
-    print('✓ %s（定稿 %d 章，照 九鼎镇气/正文/封版录.json）' % (os.path.relpath(出, ROOT), n))
+    print('✓ %s（正版 %d 章，读 九鼎镇气/正文/）' % (os.path.relpath(出, ROOT), n))
