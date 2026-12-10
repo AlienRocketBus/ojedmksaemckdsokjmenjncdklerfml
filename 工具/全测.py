@@ -319,7 +319,8 @@ def chk_xiezhang():
     """〔1208〕写章之法之全与其凭据：作者令「这套方法必须严格执行，靠记是记不住的」。
     一、法之钉：九鼎镇气/写章之法.js 之 sha256 须录於常令（凡改法须同提交常令一条，改动可见）；剥注释後诸步之标俱在。
     二、法之行（行为之验）：以 node 载本法、注入假席，断言：净跑诸步俱在、席败即止、镜败即止、致命即止、闸会拦、一版即止、凡修必核、余重标未过、单元与通卷之序。
-    三、过法之凭：每一定稿章须有 写前之图（首行跑号、末有验记）、执笔摘要、采菁单、过法录（其法之 sha 须录於常令）、_候/<跑号>/ 下至少二版、书脑〔录·NNN〕；
+    三、过法之凭：走旧法之章（有过法录者）须有 写前之图（首行跑号、末有验记）、执笔摘要、采菁单、过法录（其法之 sha 须录於常令）、_候/<跑号>/ 下至少二版；
+        〔1210·令49〕主坐亲写之章（无过法录）不验旧法之凭。凡定稿章俱须书脑〔录·NNN〕；
         开卷三章後须有 开卷连读录 与已定之声口定本；每单元末之後须有 大审录 与〔录·单元·N〕；每卷之通卷（於卷末所在单元大审後）须有 通卷录 与〔录·卷·N〕。
         号最大之章：有「跑中」之过法录者只报黄；全无过法录者红。_脑/作者亲笔.txt 所列章号只报黄。定稿之 sha 与过法录不合者只报黄（作者可亲改）。
     〔1210〕作者令51：每一定稿章须有 _脑/第NNN章_逻辑核查.md（首行「所核之稿：… sha256：…」，录有知之验、硬伤之验、读者之问〔坑81〕）；无录红，核後稿又改只报黄。
@@ -373,20 +374,21 @@ def chk_xiezhang():
                 rec = _js.load(open(lp, encoding='utf-8'))
             except Exception as e:
                 lack.append('过法录坏:%s' % e)
-        else:
-            lack.append('无过法录')
-        mp = brain('写前之图.md')
-        if not os.path.exists(mp):
-            lack.append('无写前之图')
-        else:
-            mt = open(mp, encoding='utf-8').read()
-            if rec and ('跑号：%s' % rec.get('run', '?')) not in mt.split('\n', 1)[0]:
-                lack.append('写前之图首行无本跑号')
-            if '验记' not in mt:
-                lack.append('写前之图无验记')
-        for nm in ('执笔摘要.md', '采菁单.md'):
-            if not os.path.exists(brain(nm)):
-                lack.append('无' + nm)
+        # 〔1210·令49〕主坐亲写之章（无过法录）不走旧法：旧法之凭（写前之图、执笔摘要、采菁单、过法录、_候 候稿）只验走旧法之章；
+        #   亲写之章所验者，下文之 逻辑核查录（令51）与书脑〔录·NNN〕——此二者护书（後章所凭之实），旧法之凭只证「走过旧法」，强求即限写（坑78）。
+        if os.path.exists(lp):
+            mp = brain('写前之图.md')
+            if not os.path.exists(mp):
+                lack.append('无写前之图')
+            else:
+                mt = open(mp, encoding='utf-8').read()
+                if rec and ('跑号：%s' % rec.get('run', '?')) not in mt.split('\n', 1)[0]:
+                    lack.append('写前之图首行无本跑号')
+                if '验记' not in mt:
+                    lack.append('写前之图无验记')
+            for nm in ('执笔摘要.md', '采菁单.md'):
+                if not os.path.exists(brain(nm)):
+                    lack.append('无' + nm)
         if rec:
             if rec.get('law_sha256', '') not in orders or not rec.get('law_sha256'):
                 lack.append('过法录之法版未录於常令')
