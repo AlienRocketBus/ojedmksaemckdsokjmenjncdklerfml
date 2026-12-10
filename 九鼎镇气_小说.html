@@ -20,16 +20,16 @@ nav li a.on{background:var(--hl);color:var(--acc);font-weight:700}
 nav .empty{color:var(--mute);font-size:13px;padding:4px 10px}
 .tools{display:flex;gap:6px;margin-top:22px;flex-wrap:wrap}
 .tools button{font:inherit;font-size:13px;padding:6px 10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:6px;cursor:pointer}
-main{padding:40px max(4vw,16px) 120px}
-article{max-width:38em;margin:0 auto 48px;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:clamp(24px,5vw,64px) clamp(18px,5vw,64px)}
+main{padding:32px max(2.5vw,16px) 120px}
+article{max-width:var(--w,1240px);margin:0 auto 48px;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:clamp(24px,3.5vw,56px) clamp(18px,3vw,48px)}
 article h2{font-size:1.7em;text-align:center;margin:0 0 .4em;letter-spacing:.08em;font-weight:800}
 article .hd{text-align:center;color:var(--mute);font-size:.92em;margin:0 0 2.2em;letter-spacing:.06em}
-article p{margin:0 0 1.05em;text-indent:2em;line-height:2;font-size:var(--fs,19px)}
+article p{margin:0 0 .9em;text-indent:2em;line-height:1.95;font-size:var(--fs,19px)}
 article hr{border:0;text-align:center;margin:1.8em 0}
 article hr::before{content:"◇";color:var(--mute);font-size:14px}
 .pn{display:flex;justify-content:space-between;gap:12px;margin-top:2.4em;padding-top:1.2em;border-top:1px solid var(--line);font-family:system-ui,sans-serif;font-size:14px}
 .pn a{color:var(--acc)}
-.cover{max-width:38em;margin:0 auto 48px;text-align:center;padding:40px 16px}
+.cover{max-width:var(--w,1240px);margin:0 auto 40px;text-align:center;padding:32px 16px}
 .cover h1{font-size:clamp(40px,8vw,72px);letter-spacing:.2em;margin:0;font-weight:900}
 .cover p{color:var(--mute);font-family:system-ui,sans-serif;font-size:15px;line-height:1.8}
 .menu{display:none}
@@ -45,7 +45,7 @@ article hr::before{content:"◇";color:var(--mute);font-size:14px}
 <body id="top"><button class="menu" type="button">☰ 目录</button>
 <div class="wrap"><nav aria-label="目录"><div class="bk">九鼎镇气</div><div class="st">定稿 1 章 · 全书 288 章<br>末次封版：1209</div><h3>第一卷　守灵（第1—30章）</h3>
 <ol><li><a href="#c001">第1章 守灵</a></li></ol>
-<div class="tools"><button id="fm" type="button">字 −</button><button id="fp" type="button">字 ＋</button><button id="tt" type="button">深 / 浅</button></div></nav>
+<div class="tools"><button id="fm" type="button">字 −</button><button id="fp" type="button">字 ＋</button><button id="tt" type="button">深 / 浅</button><button id="ww" type="button">宽窄：宽</button></div></nav>
 <main><div class="cover"><h1>九鼎镇气</h1><p>秦始皇找了一辈子不死药。他找着了。他没用上。</p><p>定稿 1 章 · 全书 288 章　末次封版：1209　<a id="goon" href="#" style="display:none;color:var(--acc)">接着上回读 →</a></p></div>
 <article id="c001">
 <h2>第1章 守灵</h2>
@@ -545,6 +545,8 @@ article hr::before{content:"◇";color:var(--mute);font-size:14px}
 var R=document.documentElement,S=null;try{S=window.localStorage}catch(e){}
 function g(k){try{return S&&S.getItem(k)}catch(e){return null}}function p(k,v){try{S&&S.setItem(k,v)}catch(e){}}
 var fs=parseInt(g('jd_fs')||'19',10);function setfs(v){fs=Math.max(15,Math.min(28,v));R.style.setProperty('--fs',fs+'px');p('jd_fs',fs)}setfs(fs);
+var WS=[['中','900px'],['宽','1240px'],['满','100%']],wi=parseInt(g('jd_w')||'1',10);if(!(wi>=0&&wi<3))wi=1;function setw(i){wi=i;R.style.setProperty('--w',WS[i][1]);p('jd_w',i);var b=document.getElementById('ww');if(b)b.textContent='宽窄：'+WS[i][0]}setw(wi);
+document.getElementById('ww').onclick=function(){setw((wi+1)%3)};
 var th=g('jd_th');if(th)R.setAttribute('data-theme',th);
 document.getElementById('fp').onclick=function(){setfs(fs+1)};document.getElementById('fm').onclick=function(){setfs(fs-1)};
 document.getElementById('tt').onclick=function(){var d=R.getAttribute('data-theme');var dark=d?d==='dark':matchMedia('(prefers-color-scheme: dark)').matches;var n=dark?'light':'dark';R.setAttribute('data-theme',n);p('jd_th',n)};
