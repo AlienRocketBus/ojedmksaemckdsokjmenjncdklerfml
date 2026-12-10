@@ -21,7 +21,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 标类 = '总|部|世|鼎|律|人册|人|知|动|时|地|物|史|纲|卷|单|章|录|伏|兑|联|改|待'
 标式 = re.compile(r'〔((?:%s)·[^〔〕\n]{1,60})〕' % 标类)
 题式 = re.compile(r'^(#{1,6})\s+(.*?)(?:\s*〔((?:%s)·[^〔〕]+)〕)?\s*$' % 标类)
-页们 = (('总站', '九鼎镇气_总站.html'), ('人物册', '九鼎镇气_人物册.html'), ('动机图', '九鼎镇气_动机图.html'), ('书脑', '九鼎镇气_书脑.html'))
+页们 = (('总站', '九鼎镇气_总站.html'), ('人物册', '九鼎镇气_人物册.html'), ('动机图', '九鼎镇气_动机图.html'), ('书脑', '九鼎镇气_书脑.html'),
+        ('脉络', '九鼎镇气_脉络.html'))   # 〔1210〕脉络一页由 工具/脉络.py 自出（本器只供其导与式）
 档 = dict(页们)
 
 CSS = r''':root{color-scheme:light dark;--bg:light-dark(#f6f1e6,#14130f);--ink:light-dark(#1c1a16,#ece5d6);--mute:light-dark(#6b6354,#a59d8c);--line:light-dark(#d9cfbb,#3a362d);--br:light-dark(#2f5d50,#6fb09c);--brs:light-dark(#dfe9e3,#1d2a26);--cin:light-dark(#b3261e,#ef6a5f);--card:light-dark(#fbf8f1,#1b1a15);--hl:light-dark(#fff1b8,#4a3f12)}
@@ -667,5 +668,6 @@ if __name__ == '__main__':
     if r['重']: print('⚠ 重标：%s' % '、'.join(r['重'][:20]))
     if r['悬']: print('⚠ 悬标（引而无节）：%s' % '、'.join(r['悬'][:20]))
     print('✓ %s（自 九鼎镇气/书脑.md：标 %d、人 %d、伏 %d（未兑 %d）、剧情已定 %d/10 卷、正文已写 %d/%d 章）' % (
-        '、'.join(f for _, f in 页们), r['标'], r['人'], r['伏'], r['未兑'], r['已定'], r['写'], 总章数))
+        '、'.join(f for n, f in 页们 if n != '脉络'), r['标'], r['人'], r['伏'], r['未兑'], r['已定'], r['写'], 总章数))
+    print('  （脉络一页由 python3 工具/脉络.py 自出；本器只供其导与式）')
     sys.exit(1 if r['重'] else 0)

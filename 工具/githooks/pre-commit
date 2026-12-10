@@ -27,6 +27,14 @@ if printf '%s\n' "$STAGED" | grep -Eq '^九鼎镇气/正文/第[0-9]{3}章_[^/]*
     echo "⚠ pre-commit：小说网页生不出（python3 工具/小说.py 看因）——本次提交照常，全测会红" >&2
   fi
 fi
+# 〔1210〕脉络（作者令「这个脉络本身就是逻辑闭环……一定要反复的核查」）：书脑或脉络.py 一改即重出 脉络.md 与其页
+if printf '%s\n' "$STAGED" | grep -Eq '^九鼎镇气/书脑\.md$|^工具/脉络\.py$|^工具/总站\.py$'; then
+  if python3 工具/脉络.py >/dev/null 2>&1; then
+    git add -- 九鼎镇气/脉络.md 九鼎镇气_脉络.html
+  else
+    echo "⚠ pre-commit：脉络生不出或有红（python3 工具/脉络.py --核 看因）——本次提交照常，全测会红" >&2
+  fi
+fi
 if printf '%s\n' "$STAGED" | grep -Eq '^九鼎镇气/书脑\.md$|^工具/总站\.py$|^九鼎镇气/正文/第[0-9]{3}章_[^/]*\.md$'; then
   if python3 工具/总站.py >/dev/null 2>&1; then
     git add -- 九鼎镇气_总站.html 九鼎镇气_人物册.html 九鼎镇气_动机图.html 九鼎镇气_书脑.html

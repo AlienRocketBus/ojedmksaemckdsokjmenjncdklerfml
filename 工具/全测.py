@@ -531,6 +531,30 @@ def chk_wangye():
     return (not bad), ('；'.join(bad) if bad else '✓ 小说网页与定稿同、书脑四页与书脑同')
 
 
+def chk_mailuo():
+    """脉络（1210 作者令「这个脉络本身就是逻辑闭环……一定要反复的核查，千万不要出错」）：
+    九鼎镇气/脉络.md 须与 工具/脉络.py 照书脑重生之果逐字同（书脑一改即须 python3 工具/脉络.py）；
+    其负测须过；其「红」（章号不连、一标两埋、去向越界）即拦推。⛔手改脉络.md——改书脑。"""
+    import subprocess as _sp
+    bad = []
+    a = _sp.run([sys.executable, '工具/脉络.py', '--验'], cwd=ROOT, capture_output=True, text=True)
+    if a.returncode != 0:
+        bad.append('脉络.py 负测红：' + (a.stdout.strip().splitlines() or [''])[-1][:120])
+    try:
+        import importlib.util as _iu
+        _sp2 = _iu.spec_from_file_location('_ml', os.path.join(ROOT, '工具', '脉络.py'))
+        _ml = _iu.module_from_spec(_sp2); _sp2.loader.exec_module(_ml)
+        同, 说 = _ml.同步(ROOT)
+        if not 同:
+            bad.append(说)
+        红, 报 = _ml.核(ROOT)
+        bad += ['脉络之红：' + x for x in 红]
+        n报 = len(报)
+    except Exception as e:
+        bad.append('脉络.py 载不起：%s' % e); n报 = -1
+    return (not bad), ('；'.join(bad) if bad else '✓ 脉络.md 与书脑同、负测过、无红（须治而不拦者 %d 条，见〔脉·核〕）' % n报)
+
+
 def chk_dup_defs():
     """重名定义扫描。
     病灶实证：批113所加之 s_withlog／s_nolog／s_reopen 落在批114替换区之外而与新写者重名，
@@ -624,6 +648,7 @@ def _末章():
     # 〔1203 器之二汰〕一稿正文、书脑之诸检（书级之检、管档之单、抄袭、引号、字数、含拍、数、约之到期）俱删——其所读係旧正文、旧圣经
     '钩子挂载', '负测留字', '写章之法',   # 〔1208〕唯一写章之法之全与其凭据——红即拦
     '网页随稿',   # 〔1210〕作者令：小说网页只收定稿、随封版自动更新；书脑网页随书脑——红即拦
+    '脉络',       # 〔1210〕作者令：脉络即逻辑闭环，须随书脑重出、反复核查——不同步或有红即拦
     '正版与改稿录',   # 〔1210〕作者令53：正文即最新稿、每版俱存俱记——红即拦
     '负测·存底', '负测·会话之守', '负测·存底守',   # 1021·402 之失：稿之存亡係读者读得到与否——红即拦
     '负测·席在跑吗', '负测·接棒守', '负测·心跳', '暂停令', '负测·推闸中', '负测·推',   # 1022：书停即读者无书可读
@@ -883,6 +908,7 @@ def 诸项(quick):
         items += [('链之检', chk_lianzhijian), ('坑账', chk_kengzhang), ('限写复立', chk_xianxie), ('写章之法', chk_xiezhang), ('暂停令', chk_zanting)]
         items.append(('网页随稿', chk_wangye))   # 〔1210〕
         items.append(('正版与改稿录', chk_zhengban))   # 〔1210〕作者令53
+        items.append(('脉络', chk_mailuo))   # 〔1210〕作者令：脉络随书脑重出、反复核查
 
 
     if not quick:
@@ -893,6 +919,7 @@ def 诸项(quick):
         items.append(('写章之法', chk_xiezhang))  # 〔1208〕唯一写章之法诸步俱在
         items.append(('网页随稿', chk_wangye))     # 〔1210〕作者令：小说网页只收定稿、随封版自动更新
         items.append(('正版与改稿录', chk_zhengban))   # 〔1210〕作者令53：正文即最新稿、每版俱存俱记
+        items.append(('脉络', chk_mailuo))             # 〔1210〕作者令：脉络即逻辑闭环，随书脑重出、反复核查
         items.append(('手排之检', chk_shoupai))       # 〔W919·坑66〕器红
         items.append(('暂停令', chk_zanting))
         items.append(('卷後·自测', chk_juanhou))         # 〔1203〕十章单元写毕之後之口
