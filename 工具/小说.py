@@ -146,7 +146,7 @@ def 版之(n):
     if not os.path.exists(p):
         return None
     vs = json.load(open(p, encoding='utf-8')).get('章', {}).get(str(n))
-    return (len(vs), vs[-1]['日']) if vs else None
+    return (len(vs), vs[-1]['日'], vs[-1]['指'][:12]) if vs else None
 
 
 def 生(出=出默, 录=录档, 脑=书脑):
@@ -188,7 +188,7 @@ def 生(出=出默, 录=录档, 脑=书脑):
         if 头:
             块.append('<div class="hd">%s</div>' % html.escape(头))
         v = 版之(n)
-        块.append('<div class="ver">最新稿%s%s</div>' % ('·第%d版·改于%s' % v if v else '', '' if 封 is not None else '　<b>待你审定</b>'))
+        块.append('<div class="ver">最新稿%s%s</div>' % ('·第%d版·改于%s·指纹 %s' % v if v else '', '' if 封 is not None else '　<b>待你审定</b>'))
         for t, s in 段:
             块.append('<hr>' if t == 'hr' else '<p>%s</p>' % 行内(s))
         块.append('<div class="pn">%s%s</div></article>' % (前, 后))
