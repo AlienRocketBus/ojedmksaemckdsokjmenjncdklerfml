@@ -1,0 +1,163 @@
+# 云治（1211 纯云端书脑编辑与派生重生流）：一切均在 GitHub 云端完成，作者本机不装 Git、不留克隆。
+#   做法：外部只推几 KB 之 JSON 补丁清单到临时暂存枝 `备份/云治/<id>`（档名 `云治_补丁.json`），
+#   本流在云端校验路径安全（正文／封版／workflows 一律拒动）→ 精确按次序套用替换 → 重生 脉络 与 书脑四页 →
+#   提成新提交推至 `治-<sha12>`（绝不直推主枝）→ 清理 `备份/云治/*` 暂存枝 → 派发 autopush.yml 跑全套分片全测并合入主枝。
+name: 云治
+run-name: ${{ format('云治·{0}', inputs.patch_branch) }}
+on:
+  workflow_dispatch:
+    inputs:
+      patch_branch:
+        description: 含 云治_补丁.json 之暂存枝（须以 备份/云治/ 开头）
+        required: true
+        type: string
+      base_branch:
+        description: 基准枝（默认主枝）
+        required: false
+        default: claude/the-novel-review-4dtuit
+        type: string
+      dispatch_autopush:
+        description: 推成治枝后是否自动派发 autopush.yml
+        required: false
+        default: true
+        type: boolean
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: yunzhi
+  cancel-in-progress: false
+env:
+  MAIN: claude/the-novel-review-4dtuit
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          ref: ${{ inputs.base_branch || 'claude/the-novel-review-4dtuit' }}
+          fetch-depth: 0
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+        with:
+          python-version: '3.12'
+      - name: 取补丁并套用改动、重生派生页、推治枝
+        shell: bash
+        env:
+          PATCH_BRANCH: ${{ inputs.patch_branch }}
+          BASE_BRANCH: ${{ inputs.base_branch || 'claude/the-novel-review-4dtuit' }}
+          DISPATCH_AP: ${{ inputs.dispatch_autopush }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          case "$PATCH_BRANCH" in
+            备份/云治/*) ;;
+            *) echo "::error::patch_branch 须以 备份/云治/ 开头（今 $PATCH_BRANCH）"; exit 1 ;;
+          esac
+          git config user.name "云治"
+          git config user.email "yunzhi@users.noreply.github.com"
+          git fetch -q origin "+refs/heads/$BASE_BRANCH:refs/remotes/origin/$BASE_BRANCH"
+          git fetch -q origin "+refs/heads/$PATCH_BRANCH:refs/remotes/origin/$PATCH_BRANCH"
+          git checkout -q --detach "origin/$BASE_BRANCH"
+          git show "origin/$PATCH_BRANCH:云治_补丁.json" > "$RUNNER_TEMP/patch.json"
+          python3 - "$RUNNER_TEMP/patch.json" "$RUNNER_TEMP/commit_msg.txt" "$RUNNER_TEMP/need_regen" << 'PY'
+          import json, os, sys
+
+          patch_path, msg_path, regen_path = sys.argv[1:4]
+          with open(patch_path, encoding='utf-8') as f:
+              data = json.load(f)
+
+          msg = (data.get('message') or '').strip()
+          if not msg:
+              raise SystemExit('补丁缺 message')
+          edits = data.get('edits') or []
+          if not isinstance(edits, list) or not edits:
+              raise SystemExit('补丁缺 edits')
+
+          touched = set()
+          for idx, item in enumerate(edits, 1):
+              rel = item.get('path') or ''
+              if not rel or rel.startswith('/') or '\\' in rel or '..' in rel.split('/'):
+                  raise SystemExit(f'第 {idx} 条路径非法：{rel!r}')
+              norm = os.path.normpath(rel).replace('\\', '/')
+              if norm.startswith('.github/workflows/') or '/正文/' in ('/' + norm) or norm.startswith('封版/'):
+                  raise SystemExit(f'第 {idx} 条触红线路径（正文／封版／workflows 一律不动）：{norm}')
+              mode = item.get('mode', 'replace')
+              if mode == 'write':
+                  content = item.get('content')
+                  if not isinstance(content, str):
+                      raise SystemExit(f'第 {idx} 条缺 content')
+                  parent = os.path.dirname(norm)
+                  if parent:
+                      os.makedirs(parent, exist_ok=True)
+                  with open(norm, 'w', encoding='utf-8', newline='\n') as wf:
+                      wf.write(content)
+                  touched.add(norm)
+                  print(f'✓ [{idx}] 写入 {norm}（{len(content)} 字）')
+              elif mode == 'replace':
+                  old = item.get('old')
+                  new = item.get('new')
+                  exp = item.get('count', 1)
+                  if not isinstance(old, str) or not old or not isinstance(new, str):
+                      raise SystemExit(f'第 {idx} 条 old/new 无效')
+                  if not os.path.isfile(norm):
+                      raise SystemExit(f'第 {idx} 条目标档不存在：{norm}')
+                  with open(norm, encoding='utf-8') as rf:
+                      txt = rf.read()
+                  actual = txt.count(old)
+                  if actual != exp:
+                      raise SystemExit(f'第 {idx} 条精确匹配失败：{norm} 期望命中 {exp} 次、实中 {actual} 次；头 80 字={old[:80]!r}')
+                  txt2 = txt.replace(old, new, exp)
+                  with open(norm, 'w', encoding='utf-8', newline='\n') as wf:
+                      wf.write(txt2)
+                  touched.add(norm)
+                  print(f'✓ [{idx}] 替换 {norm}（命中 {actual} 次）')
+              else:
+                  raise SystemExit(f'第 {idx} 条未知 mode：{mode!r}')
+
+          with open(msg_path, 'w', encoding='utf-8', newline='\n') as mf:
+              mf.write(msg + '\n')
+          need_regen = bool(data.get('regen')) or any(
+              p in ('九鼎镇气/书脑.md', '工具/脉络.py', '工具/总站.py') for p in touched
+          )
+          with open(regen_path, 'w', encoding='utf-8') as rf:
+              rf.write('1' if need_regen else '0')
+          print('已改文件：', sorted(touched))
+          PY
+          if [ "$(cat "$RUNNER_TEMP/need_regen")" = "1" ]; then
+            echo "· 重生脉络与书脑四页..."
+            python3 工具/脉络.py
+            python3 工具/脉络.py --核
+            python3 工具/脉络.py --验
+            python3 工具/总站.py
+          fi
+          git add -A
+          if git diff --cached --quiet; then
+            echo "::error::套用补丁后无任何改动"; exit 1
+          fi
+          mkdir -p "$RUNNER_TEMP/无钩"
+          git -c core.hooksPath="$RUNNER_TEMP/无钩" commit -F "$RUNNER_TEMP/commit_msg.txt"
+          SHA="$(git rev-parse HEAD)"
+          SHA12="${SHA:0:12}"
+          ZHI="治-$SHA12"
+          git -c core.hooksPath="$RUNNER_TEMP/无钩" push origin "HEAD:refs/heads/$ZHI"
+          echo "✓ 已推治枝：$ZHI（$SHA）"
+          git -c core.hooksPath="$RUNNER_TEMP/无钩" push origin ":refs/heads/$PATCH_BRANCH" || echo "⚠ 清理暂存枝未果：$PATCH_BRANCH"
+          {
+            echo "### 云治完成"
+            echo "- 治枝：\`$ZHI\`"
+            echo "- 提交：\`$SHA\`"
+            echo "- 改动统计："
+            echo '```'
+            git show --stat --oneline "$SHA"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$DISPATCH_AP" = "true" ]; then
+            J="$(python3 -c 'import json,sys;print(json.dumps({"ref":sys.argv[1]}))' "$ZHI")"
+            if curl -fsS -X POST -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+                 "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions/workflows/autopush.yml/dispatches" -d "$J"; then
+              echo "✓ 已自动派发 autopush.yml → $ZHI"
+            else
+              echo "⚠ 自动派发 autopush.yml 未成功，可在外部用 actions_run_trigger 派发 ref=$ZHI"
+            fi
+          fi
