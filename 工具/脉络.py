@@ -22,16 +22,38 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 出档 = os.path.join('九鼎镇气', '脉络.md')
 出网 = '九鼎镇气_脉络.html'
 总章数 = 288
-卷界 = [(1, 16), (17, 35), (36, 62), (63, 94), (95, 130),
-        (131, 166), (167, 200), (201, 238), (239, 270), (271, 288)]
+# 〔1211 验伤〕卷界之真本在书脑自己的卷题行（### 第N卷 名（第a—b章））——
+# 旧值硬写作 (1,16)(17,35)… 与书脑不合，自第17章起逐章分错了卷（作者令「脉络千万不要出错」）。
+# 今以 卷界之(root) 自书脑扒出为准；下列常数只作扒不出时之後备，须与书脑同。
+卷界 = [(1, 30), (31, 58), (59, 94), (95, 124), (125, 136),
+        (137, 162), (163, 194), (195, 224), (225, 256), (257, 288)]
 卷名 = ['一·守灵', '二·死城', '三·叫魂', '四·水下', '五·坑沿',
-        '六·哨钟', '七·图与罪', '八·等潮', '九·239—270', '十·终夜']
+        '六·哨钟', '七·图与罪', '八·等潮', '九·一张网', '十·除夕']
+卷题式 = re.compile(r'^### 第([一二三四五六七八九十]+)卷\s+(\S+)（第(\d{1,3})[—\-](\d{1,3})章）', re.M)
+
+
+def 卷界之(root=ROOT):
+    """自书脑之卷题行扒出（卷界, 卷名）。扒不全、或不连成 1—总章数者，退回上列常数。"""
+    try:
+        t = open(os.path.join(root, 书脑), encoding='utf-8').read()
+    except OSError:
+        return list(卷界), list(卷名)
+    界, 名 = [], []
+    for m in 卷题式.finditer(t):
+        a, b = int(m.group(3)), int(m.group(4))
+        界.append((a, b)); 名.append('%s·%s' % (m.group(1), m.group(2)))
+    if len(界) != 10 or 界[0][0] != 1 or 界[-1][1] != 总章数:
+        return list(卷界), list(卷名)
+    for i in range(1, 10):
+        if 界[i][0] != 界[i - 1][1] + 1:
+            return list(卷界), list(卷名)
+    return 界, 名
 丙之记 = re.compile(r'读者自悟|读者自接|情之线|当章自兑|卷内不兑|不兑|病之钟|附页')
 非章 = re.compile(r'^\d{1,3}(?=\s*[字行年页人处股息回道尺寸米分厘件月日岁级层次句])')
 
 
-def 卷(n):
-    for k, (a, b) in enumerate(卷界):
+def 卷(n, 界=None):
+    for k, (a, b) in enumerate(界 or 卷界):
         if a <= n <= b:
             return k + 1
     return 0
@@ -97,7 +119,7 @@ def 章案(root=ROOT):
     return 出
 
 
-def 伏之脉(案):
+def 伏之脉(案, 界=None):
     """→ [{标,句,埋,去,跨,档,章}]：逐条之埋，自章案之「埋」栏扒，⛔自手抄之总账扒。"""
     出 = []
     for n in sorted(案):
@@ -117,7 +139,7 @@ def 伏之脉(案):
             跨 = (max(去) - n) if 去 else 0
             if not 去:
                 档 = '丙' if 丙之记.search(片) else '？'
-            elif 跨 >= 20 or 卷(max(去)) != 卷(n):
+            elif 跨 >= 20 or 卷(max(去), 界) != 卷(n, 界):
                 档 = '甲'
             else:
                 档 = '乙'
@@ -193,7 +215,12 @@ def 区间(ns):
 
 def 核(root=ROOT):
     """→ (红[拦推之病], 报[须治而不拦者])"""
-    案 = 章案(root); 脉 = 伏之脉(案); 账 = 总账(root)
+    _界, _名 = 卷界之(root)
+    案 = 章案(root); 脉 = 伏之脉(案, _界); 账 = 总账(root)
+    # 〔1211〕常数与书脑之卷题行不同即报：旧常数曾硬写错而无人知，害得越卷之判全偏
+    if _界 != 卷界:
+        报.append('本器所存之卷界常数与书脑之卷题行不同（已照书脑为准跑）：常数 %s｜书脑 %s——请改常数'
+                  % (卷界, _界))
     红, 报 = [], []
     if len(案) != 总章数 or sorted(案) != list(range(1, 总章数 + 1)):
         红.append('章案不全或章号不连：%d 个' % len(案))
@@ -237,7 +264,7 @@ def 核(root=ROOT):
 
 
 def 出页(root=ROOT):
-    案 = 章案(root); 脉 = 伏之脉(案); 人 = 人之脉(案); 物 = 物之脉(root)
+    案 = 章案(root); 脉 = 伏之脉(案, 卷界之(root)[0]); 人 = 人之脉(案); 物 = 物之脉(root)
     红, 报 = 核(root)
     承 = collections.defaultdict(list)      # 第N章兑的伏来自哪几章
     for x in 脉:
@@ -276,8 +303,9 @@ def 出页(root=ROOT):
 
     O.append('## 三、逐章之脉 〔脉·逐章〕\n')
     O.append('（承前＝本章兑的伏埋在哪几章；启后＝本章埋的伏兑在哪几章。点一章即见其前後。）\n')
-    for q, (a, b) in enumerate(卷界, 1):
-        O.append('### 卷%s（第%d—%d章） 〔脉·逐章·卷%d〕\n' % (卷名[q - 1], a, b, q))
+    _界, _名 = 卷界之(root)
+    for q, (a, b) in enumerate(_界, 1):
+        O.append('### 卷%s（第%d—%d章） 〔脉·逐章·卷%d〕\n' % (_名[q - 1], a, b, q))
         O.append('| 章 | 名 | 日期·余股 | 在场 | 埋 | 启后 | 承前 | 钩 |')
         O.append('|---|---|---|---|---|---|---|---|')
         for n in range(a, b + 1):
@@ -429,7 +457,7 @@ def main():
     文 = 出页()
     open(os.path.join(ROOT, 出档), 'w', encoding='utf-8').write(文)
     open(os.path.join(ROOT, 出网), 'w', encoding='utf-8').write(出网页(ROOT, 文))
-    案 = 章案(); 脉 = 伏之脉(案); d = collections.Counter(x['档'] for x in 脉)
+    案 = 章案(); 脉 = 伏之脉(案, 卷界之()[0]); d = collections.Counter(x['档'] for x in 脉)
     print('✓ %s、%s（章 %d／%d、逐条之埋 %d：甲 %d、乙 %d、丙 %d、待定 %d）'
           % (出档, 出网, len(案), 总章数, len(脉), d['甲'], d['乙'], d['丙'], d['？']))
     for x in 红: print('  ❌ ' + x)
