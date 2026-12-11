@@ -584,6 +584,10 @@ def chk_daiban():
         if any(x in c for x in ('…', '*', '<', '>', ' ')):
             continue      # 省略号、通配、占位之路不检
         c = c.rstrip('/')
+        # 〔1210 实测〕枝名（claude/the-novel-review-4dtuit）、网址之段亦含「/」而形如路——
+        # 只认首段确在仓根者，余者不检（空转之防仍在下面的「少于五处即红」）。
+        if not os.path.exists(os.path.join(ROOT, c.split('/')[0])):
+            continue
         if c in 见:
             continue
         见.add(c)
