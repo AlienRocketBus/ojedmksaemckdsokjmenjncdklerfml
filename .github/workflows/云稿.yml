@@ -1,5 +1,5 @@
 # 纯云端正文发布流水线（1211 阶段 B）：
-#   由暂存枝（备份/云稿/*）拉取正文稿、核查稿、可选封版录、可选 patch.json（或 patch_*.txt）与 notes.json；
+#   由暂存枝（备份/云稿/*）仅拉取相对基准枝新增/修改的正文稿、核查稿、单元/卷审录、可选封版录，以及 patch.json（或 patch_*.txt）与 notes.json；
 #   在 GitHub Actions 云端顺序执行：应用正文与书脑补丁 → 工具/改稿.py --记 / --自记 / --同步 / --验 →
 #   工具/小说.py → 工具/脉络.py → 工具/总站.py → 提交并推 治-<sha12> → 清理暂存枝 → 派发 autopush.yml 闸并主枝。
 name: 云稿
@@ -61,23 +61,25 @@ jobs:
           git fetch -q origin "+refs/heads/$BASE_BRANCH:refs/remotes/origin/$BASE_BRANCH"
           git fetch -q origin "+refs/heads/$PB:refs/remotes/origin/$PB"
           git checkout -q --detach "origin/$BASE_BRANCH"
+          MB="$(git merge-base "origin/$BASE_BRANCH" "origin/$PB")"
+          git -c core.quotepath=false diff --name-only --diff-filter=AM "$MB" "origin/$PB" > "$RUNNER_TEMP/changed_files.txt"
           TMP="$RUNNER_TEMP/yungao_src"
           mkdir -p "$TMP"
           git archive "origin/$PB" | tar -x -C "$TMP"
-          python3 - "$TMP" "$CM_IN" "$RUNNER_TEMP/commit_msg.txt" <<'PY'
+          python3 - "$TMP" "$CM_IN" "$RUNNER_TEMP/commit_msg.txt" "$RUNNER_TEMP/changed_files.txt" <<'PY'
           import json, os, shutil, sys
-          src, cm_in, msg_path = sys.argv[1:4]
+          src, cm_in, msg_path, changed_path = sys.argv[1:5]
+          changed = [ln.strip() for ln in open(changed_path, encoding='utf-8') if ln.strip()]
           allow_prefixes = (
               '九鼎镇气/正文/第',
               '九鼎镇气/正文/_脑/',
               '九鼎镇气/正文/封版录.json',
           )
           copied = []
-          for root, _, files in os.walk(src):
-              for fn in sorted(files):
-                  full = os.path.join(root, fn)
-                  rel = os.path.relpath(full, src).replace('\\', '/')
-                  if any(rel.startswith(p) for p in allow_prefixes):
+          for rel in sorted(changed):
+              if any(rel.startswith(p) for p in allow_prefixes):
+                  full = os.path.join(src, rel)
+                  if os.path.isfile(full):
                       os.makedirs(os.path.dirname(rel) or '.', exist_ok=True)
                       shutil.copy2(full, rel)
                       copied.append(rel)
@@ -126,18 +128,18 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          if [ -f "$RUNNER_TEMP/notes.json" ]; then
-            python3 - "$RUNNER_TEMP/notes.json" <<'PY'
-            import json, subprocess, sys
-            notes = json.load(open(sys.argv[1], encoding='utf-8'))
-            for k in sorted(notes.keys(), key=lambda x: int(x)):
-                note = notes[k].strip()
-                print(f"==> 改稿.py --记 {k} {note}")
-                r = subprocess.run([sys.executable, '工具/改稿.py', '--记', str(k), note])
-                if r.returncode != 0:
-                    raise SystemExit(r.returncode)
-            PY
-          fi
+          python3 - "$RUNNER_TEMP/notes.json" <<'PY'
+          import json, os, subprocess, sys
+          p = sys.argv[1]
+          if os.path.isfile(p):
+              notes = json.load(open(p, encoding='utf-8'))
+              for k in sorted(notes.keys(), key=lambda x: int(x)):
+                  note = notes[k].strip()
+                  print(f"==> 改稿.py --记 {k} {note}")
+                  r = subprocess.run([sys.executable, '工具/改稿.py', '--记', str(k), note])
+                  if r.returncode != 0:
+                      raise SystemExit(r.returncode)
+          PY
           python3 工具/改稿.py --自记
           python3 工具/改稿.py --同步
           python3 工具/改稿.py --验
