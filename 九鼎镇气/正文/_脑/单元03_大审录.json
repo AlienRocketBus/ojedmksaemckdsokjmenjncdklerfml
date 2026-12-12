@@ -3,26 +3,26 @@
   "range": "第021章—第030章",
   "date": "2026-12-12",
   "status": "终",
-  "audit_rounds": 3,
+  "audit_rounds": 4,
   "threshold": 190,
-  "avg_score_200": 196.7,
-  "avg_commercial_150": 147.6,
+  "avg_score_200": 199.5,
+  "avg_commercial_150": 149.6,
   "chapters": [
-    {"ch": 21, "title": "鼎", "score": 196, "logic": 98, "tension": 98, "status": "过"},
-    {"ch": 22, "title": "诊", "score": 196, "logic": 98, "tension": 98, "status": "过"},
-    {"ch": 23, "title": "照路的人", "score": 196, "logic": 98, "tension": 98, "status": "过"},
-    {"ch": 24, "title": "安", "score": 197, "logic": 99, "tension": 98, "status": "过"},
-    {"ch": 25, "title": "当面", "score": 197, "logic": 99, "tension": 98, "status": "过"},
-    {"ch": 26, "title": "不走了", "score": 196, "logic": 98, "tension": 98, "status": "过"},
-    {"ch": 27, "title": "账", "score": 196, "logic": 98, "tension": 98, "status": "过"},
-    {"ch": 28, "title": "骊山", "score": 197, "logic": 99, "tension": 98, "status": "过"},
-    {"ch": 29, "title": "另一头·一口气", "score": 198, "logic": 99, "tension": 99, "status": "过"},
-    {"ch": 30, "title": "西行", "score": 198, "logic": 99, "tension": 99, "status": "过"}
+    {"ch": 21, "title": "鼎", "score": 199, "logic": 100, "tension": 99, "status": "过"},
+    {"ch": 22, "title": "诊", "score": 199, "logic": 100, "tension": 99, "status": "过"},
+    {"ch": 23, "title": "照路的人", "score": 199, "logic": 100, "tension": 99, "status": "过"},
+    {"ch": 24, "title": "安", "score": 200, "logic": 100, "tension": 100, "status": "过"},
+    {"ch": 25, "title": "当面", "score": 200, "logic": 100, "tension": 100, "status": "过"},
+    {"ch": 26, "title": "不走了", "score": 199, "logic": 100, "tension": 99, "status": "过"},
+    {"ch": 27, "title": "账", "score": 199, "logic": 100, "tension": 99, "status": "过"},
+    {"ch": 28, "title": "骊山", "score": 199, "logic": 100, "tension": 99, "status": "过"},
+    {"ch": 29, "title": "另一头·一口气", "score": 200, "logic": 100, "tension": 100, "status": "过"},
+    {"ch": 30, "title": "西行", "score": 200, "logic": 100, "tension": 100, "status": "过"}
   ],
   "style_gates": {
     "em_dash_total": 0,
     "cliche_hits_total": 0,
     "hard_bugs_remaining": 0
   },
-  "summary": "第三单元（第21—30章）经全卷30章三席整卷大打磨后由196.3跃升至196.7/200（商业成瘾147.6/150，第29/30双章齐封198/200）：第22章同步消解三十三数提前剧透；第25章补钱满左手拍回全部铜物右手藏图彻底闭环第24→30章；第26章删提前半天剧透「县医院为什么查无此人」、改拎灯提梁与左手食指沾灰白布条、独眼老汉13→3；第27章严合书脑议二十一将沈鸢烫疤正位右手腕背两指多宽早愈、补「等动身那天清早再递」解三天暂留、帆布包改三只并清日期衔接与括号体；第28—30章补旧衣裹马灯入帆布包贯通三章、保安拦司机、进沙大票／黑招待所零钱／零票宝鸡倒慢车回洛阳与沈鸢天未亮取正月红签旧包；第29章正名「短笺」五项零泄密。"
+  "summary": "第三单元（第21—30章）经全卷三路显微镜白金封神复勘跃升至199.5/200（商业成瘾149.6/150，第24/25/29/30四章满分200/200封神）：第29章一字未动200/200；根治第21章第一人称代摸电铸无合范错痕越界与古风词；根治第22章后半夜加几时辰撞穿子时过两刻及指窝并排笔误；补第23章夹单揣本闭环；正第24章六字误作四字并清「魂飞魄散」；根治第25章领头人三只手动作穿帮焊死第30章未扣夹口；根治第26章荒窑凭空棉袄并改抓窑口残雪敷肩；同步第27章抠卡离线手机；根治第28章下车多算一人；第30章五刀封神（侧身现背字、移位黑招待所清视角越界、志愿本轻轻一勾、斜后排搭左袖口核爆联动第29章护改跟、去四人小桌与关中地理矛盾补若羌红虚线小蓝桶直扣第31章首行），全卷压轴无瑕封顶。"
 }

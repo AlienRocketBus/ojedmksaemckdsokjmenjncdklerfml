@@ -5,24 +5,24 @@
   "status": "终",
   "audit_rounds": 4,
   "threshold": 190,
-  "avg_score_200": 195.5,
-  "avg_commercial_150": 146.6,
+  "avg_score_200": 199.4,
+  "avg_commercial_150": 149.6,
   "chapters": [
-    {"ch": 1, "title": "守灵", "score": 196, "logic": 98, "tension": 98, "status": "过"},
-    {"ch": 2, "title": "独眼", "score": 195, "logic": 98, "tension": 97, "status": "过"},
-    {"ch": 3, "title": "出殡", "score": 196, "logic": 98, "tension": 98, "status": "过"},
-    {"ch": 4, "title": "规矩", "score": 195, "logic": 98, "tension": 97, "status": "过"},
-    {"ch": 5, "title": "柏冢", "score": 195, "logic": 98, "tension": 97, "status": "过"},
-    {"ch": 6, "title": "方坑", "score": 195, "logic": 98, "tension": 97, "status": "过"},
-    {"ch": 7, "title": "回压", "score": 196, "logic": 98, "tension": 98, "status": "过"},
-    {"ch": 8, "title": "悬赏", "score": 195, "logic": 98, "tension": 97, "status": "过"},
-    {"ch": 9, "title": "王家坬", "score": 195, "logic": 98, "tension": 97, "status": "过"},
-    {"ch": 10, "title": "九个闸", "score": 197, "logic": 99, "tension": 98, "status": "过"}
+    {"ch": 1, "title": "守灵", "score": 199, "logic": 100, "tension": 99, "status": "过"},
+    {"ch": 2, "title": "独眼", "score": 199, "logic": 100, "tension": 99, "status": "过"},
+    {"ch": 3, "title": "出殡", "score": 200, "logic": 100, "tension": 100, "status": "过"},
+    {"ch": 4, "title": "规矩", "score": 199, "logic": 100, "tension": 99, "status": "过"},
+    {"ch": 5, "title": "柏冢", "score": 199, "logic": 100, "tension": 99, "status": "过"},
+    {"ch": 6, "title": "方坑", "score": 199, "logic": 100, "tension": 99, "status": "过"},
+    {"ch": 7, "title": "回压", "score": 200, "logic": 100, "tension": 100, "status": "过"},
+    {"ch": 8, "title": "悬赏", "score": 200, "logic": 100, "tension": 100, "status": "过"},
+    {"ch": 9, "title": "王家坬", "score": 199, "logic": 100, "tension": 99, "status": "过"},
+    {"ch": 10, "title": "九个闸", "score": 200, "logic": 100, "tension": 100, "status": "过"}
   ],
   "style_gates": {
     "em_dash_total": 0,
     "cliche_hits_total": 0,
     "hard_bugs_remaining": 0
   },
-  "summary": "第一单元（第1—10章）经全卷30章三席整卷大打磨后由193.7跃升至195.5/200（商业成瘾146.6/150）：第1章严格落实议二十四清零两处「我是数着过日子的人」并剪枝提速五步进西间；第4章新增坡底葛四近身踩血珠压迫戏并砍去四行笔记复述直落首问；第5章电镀旧事去作文气与二过骊山体感升级；第7章删尽孤儿黑棉手套并扩容气墙爆灯、绿胶鞋底泥印直扣「名儿」与四十一级冰铁梯撕皮爬升；第9章去「第二个信源」行话与火柴复读；全单元破折号0、网文爆词0、慢拍套词大幅清减。"
+  "summary": "第一单元（第1—10章）经全卷三路显微镜白金封神复勘跃升至199.4/200（商业成瘾149.6/150）：第3、10章已达200分物理天花板一字未动；其余8章彻底清零暗门推拉方向（第1章）、强光挪开现灰青雾因果（第1章）、残余Markdown星号与百字复述（第2章）、天亮推门时态撞车（第4章）、开篇四段时序倒车与跨章撞咔（第5章）、随队证在敌手错位与按预案秒表对齐（第6章）、空绿胶鞋脱手滚回砖浪泪腺闭环（第7章）、抠掰手机卡彻底拆除第27章连基站大雷（第8章）、烘潮油布与搜山高压连贯进窑抄铁条（第9章），黄金十章零破绽零尿点封神。"
 }

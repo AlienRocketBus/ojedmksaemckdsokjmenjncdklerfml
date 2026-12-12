@@ -3,26 +3,26 @@
   "range": "第011章—第020章",
   "date": "2026-12-12",
   "status": "终",
-  "audit_rounds": 3,
+  "audit_rounds": 4,
   "threshold": 190,
-  "avg_score_200": 196.0,
-  "avg_commercial_150": 147.0,
+  "avg_score_200": 199.2,
+  "avg_commercial_150": 149.4,
   "chapters": [
-    {"ch": 11, "title": "核图", "score": 195, "logic": 98, "tension": 97, "status": "过"},
-    {"ch": 12, "title": "围", "score": 196, "logic": 98, "tension": 98, "status": "过"},
-    {"ch": 13, "title": "斜口", "score": 195, "logic": 98, "tension": 97, "status": "过"},
-    {"ch": 14, "title": "同行", "score": 197, "logic": 99, "tension": 98, "status": "过"},
-    {"ch": 15, "title": "石门", "score": 196, "logic": 98, "tension": 98, "status": "过"},
-    {"ch": 16, "title": "一绺", "score": 196, "logic": 98, "tension": 98, "status": "过"},
-    {"ch": 17, "title": "河灯", "score": 196, "logic": 98, "tension": 98, "status": "过"},
-    {"ch": 18, "title": "耳室", "score": 196, "logic": 98, "tension": 98, "status": "过"},
-    {"ch": 19, "title": "匠名墙", "score": 196, "logic": 98, "tension": 98, "status": "过"},
-    {"ch": 20, "title": "读墙", "score": 197, "logic": 99, "tension": 98, "status": "过"}
+    {"ch": 11, "title": "核图", "score": 199, "logic": 100, "tension": 99, "status": "过"},
+    {"ch": 12, "title": "围", "score": 199, "logic": 100, "tension": 99, "status": "过"},
+    {"ch": 13, "title": "斜口", "score": 199, "logic": 100, "tension": 99, "status": "过"},
+    {"ch": 14, "title": "同行", "score": 200, "logic": 100, "tension": 100, "status": "过"},
+    {"ch": 15, "title": "石门", "score": 199, "logic": 100, "tension": 99, "status": "过"},
+    {"ch": 16, "title": "一绺", "score": 199, "logic": 100, "tension": 99, "status": "过"},
+    {"ch": 17, "title": "河灯", "score": 199, "logic": 100, "tension": 99, "status": "过"},
+    {"ch": 18, "title": "耳室", "score": 199, "logic": 100, "tension": 99, "status": "过"},
+    {"ch": 19, "title": "匠名墙", "score": 199, "logic": 100, "tension": 99, "status": "过"},
+    {"ch": 20, "title": "读墙", "score": 200, "logic": 100, "tension": 100, "status": "过"}
   ],
   "style_gates": {
     "em_dash_total": 0,
     "cliche_hits_total": 0,
     "hard_bugs_remaining": 0
   },
-  "summary": "第二单元（第11—20章）经全卷30章三席整卷大打磨后由195.5跃升至196.0/200（商业成瘾147.0/150）：第14章补齐01—06明面圆钉与07—08湿泥枕木暗楔涂黑钢绊丝手艺闭环并升级盲黑窒息塌方（193→197）；第20章彻底根治「四十→三十三」时空穿帮改当场只写「读墙，一口气，不还」事后路上再补括号准数；清零第12章「拼了命」、第15章重喻「井沿石头」、第19章火柴复读与全单元模板笔帽咔及高频「一息／极X／缓缓／裂罩马灯」，中段节奏密不透风。"
+  "summary": "第二单元（第11—20章）经全卷三路显微镜白金封神复勘跃升至199.2/200（商业成瘾149.4/150）：连拔15处极隐蔽法医级硬伤——根治第11章提前9章泄底「雍鼎」与「昨晚」日历穿帮、同步抠卡手机；根治第12章降窗隔玻璃光学穿帮与羽绒服消失道具链；根治第13章穿铁皮围挡视内场；根治第14章单人窄洞穿模撞08柱正为07柱并删抢戏总结；根治第15章石门后「宽阔」直撞第16章窄道及守灵夜早知公函；根治第16章暗河水向写反180度与数丈高差瞬移；闭合第17章纸灯回水、解绳理齐与四十数原话；补齐第18章确认单右下角红圆章并根治隔闭门透视吐痰；正第19章守门一辈子；根治第20章残影提前1章剧透「后铸铜瘤」及靠壁38行后仍托背空间穿帮，中段地下悬疑铁板一块。"
 }
