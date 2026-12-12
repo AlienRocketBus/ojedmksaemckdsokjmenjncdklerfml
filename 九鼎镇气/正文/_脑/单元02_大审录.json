@@ -1,0 +1,27 @@
+{
+  "unit": 2,
+  "range": "第011章—第020章",
+  "date": "2026-12-12",
+  "status": "终",
+  "audit_rounds": 2,
+  "threshold": 190,
+  "avg_score_200": 195.5,
+  "chapters": [
+    {"ch": 11, "title": "核图", "score": 195, "logic": 98, "tension": 97, "status": "过"},
+    {"ch": 12, "title": "围", "score": 194, "logic": 97, "tension": 97, "status": "过"},
+    {"ch": 13, "title": "斜口", "score": 196, "logic": 98, "tension": 98, "status": "过"},
+    {"ch": 14, "title": "同行", "score": 193, "logic": 97, "tension": 96, "status": "过"},
+    {"ch": 15, "title": "石门", "score": 196, "logic": 98, "tension": 98, "status": "过"},
+    {"ch": 16, "title": "一绺", "score": 195, "logic": 98, "tension": 97, "status": "过"},
+    {"ch": 17, "title": "河灯", "score": 197, "logic": 99, "tension": 98, "status": "过"},
+    {"ch": 18, "title": "耳室", "score": 196, "logic": 98, "tension": 98, "status": "过"},
+    {"ch": 19, "title": "匠名墙", "score": 196, "logic": 98, "tension": 98, "status": "过"},
+    {"ch": 20, "title": "读墙", "score": 197, "logic": 99, "tension": 98, "status": "过"}
+  ],
+  "style_gates": {
+    "em_dash_total": 0,
+    "cliche_hits_total": 0,
+    "hard_bugs_remaining": 0
+  },
+  "summary": "第二单元（第11—20章，正月廿三夜烧第三夜至正月廿六夜至廿七烧第六夜）全员通过两轮独立反驳与商业成瘾度苛审，单元均分195.5/200（193—197，超越第一单元193.7），破折号全清零，零网文通胀词，零残余逻辑硬伤。烧夜天数丝丝入扣，裂罩马灯持灯与油量钟、旧草绳与新麻绳去向、直板手机无服务近拍取证、石门朝外敞开与活血过眼折白发、六十步死气岩檐三十八数闯关与沈鸢先拖老汉、耳室六帽热壶连六灭与十二月十七至二十对日、它在他身上找铜铁律、三字樗里名与匠名墙十四字自撤抽空五天假底、肺活量四十折三十三与同拍数气全线严密闭合，正式封版昂首转入第三单元第21章《鼎》。"
+}
