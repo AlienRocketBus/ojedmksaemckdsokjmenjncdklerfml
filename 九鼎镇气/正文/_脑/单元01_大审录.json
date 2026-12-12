@@ -1,0 +1,27 @@
+{
+  "unit": 1,
+  "range": "第001章—第010章",
+  "date": "2026-12-12",
+  "status": "终",
+  "audit_rounds": 3,
+  "threshold": 190,
+  "avg_score_200": 193.7,
+  "chapters": [
+    {"ch": 1, "title": "守灵", "score": 193, "logic": 96, "tension": 97, "status": "过"},
+    {"ch": 2, "title": "独眼", "score": 193, "logic": 96, "tension": 97, "status": "过"},
+    {"ch": 3, "title": "出殡", "score": 195, "logic": 97, "tension": 98, "status": "过"},
+    {"ch": 4, "title": "规矩", "score": 191, "logic": 95, "tension": 96, "status": "过"},
+    {"ch": 5, "title": "柏冢", "score": 193, "logic": 96, "tension": 97, "status": "过"},
+    {"ch": 6, "title": "方坑", "score": 194, "logic": 97, "tension": 97, "status": "过"},
+    {"ch": 7, "title": "回压", "score": 193, "logic": 97, "tension": 96, "status": "过"},
+    {"ch": 8, "title": "悬赏", "score": 195, "logic": 98, "tension": 97, "status": "过"},
+    {"ch": 9, "title": "王家坬", "score": 194, "logic": 97, "tension": 97, "status": "过"},
+    {"ch": 10, "title": "九个闸", "score": 196, "logic": 98, "tension": 98, "status": "过"}
+  ],
+  "style_gates": {
+    "em_dash_total": 0,
+    "cliche_hits_total": 0,
+    "hard_bugs_remaining": 0
+  },
+  "summary": "第一单元（第1—10章，正月十七夜至正月廿二晨）全员通过多轮独立反驳与商业成瘾度苛审，单元均分193.7/200（191—196），破折号全清零，零逻辑硬伤。时间线逐小时闭合，左手掌伤、相机碎埋、黄钢架卡拱暗口、县文保驻场归口、二十封带镇邮政所旧邮票邮戳年信、土窑方位与草帘内拴、灭炭星、三息手电、同戳征集单与崖畔漏斗灰雾全线咬合，正式封版转入第二单元。"
+}
