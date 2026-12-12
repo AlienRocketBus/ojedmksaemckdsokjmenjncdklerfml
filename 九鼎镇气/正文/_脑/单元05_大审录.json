@@ -1,0 +1,28 @@
+{
+  "unit": 5,
+  "range": "第041章—第050章",
+  "date": "2026-12-12",
+  "status": "终",
+  "audit_rounds": 2,
+  "threshold": 190,
+  "avg_score_200": 200.0,
+  "avg_commercial_150": 150.0,
+  "chapters": [
+    {"ch": 41, "title": "望楼", "score": 200, "logic": 100, "tension": 100, "status": "过"},
+    {"ch": 42, "title": "车灯", "score": 200, "logic": 100, "tension": 100, "status": "过"},
+    {"ch": 43, "title": "守夜", "score": 200, "logic": 100, "tension": 100, "status": "过"},
+    {"ch": 44, "title": "白地", "score": 200, "logic": 100, "tension": 100, "status": "过"},
+    {"ch": 45, "title": "无声", "score": 200, "logic": 100, "tension": 100, "status": "过"},
+    {"ch": 46, "title": "门缝", "score": 200, "logic": 100, "tension": 100, "status": "过"},
+    {"ch": 47, "title": "断口", "score": 200, "logic": 100, "tension": 100, "status": "过"},
+    {"ch": 48, "title": "弹山", "score": 200, "logic": 100, "tension": 100, "status": "过"},
+    {"ch": 49, "title": "过界", "score": 200, "logic": 100, "tension": 100, "status": "过"},
+    {"ch": 50, "title": "背", "score": 200, "logic": 100, "tension": 100, "status": "过"}
+  ],
+  "style_gates": {
+    "em_dash_total": 0,
+    "cliche_hits_total": 0,
+    "hard_bugs_remaining": 0
+  },
+  "summary": "第五单元（第二卷《死城》第41—50章，共40415字）经三席独立两轮显微镜严苛复核，全员十章满贯200/200（单元均分200.0/200、商业成瘾150.0/150）：踏尸山捅顶出望楼借极西线摸回风坑掰拳识铜绿、胡老三蹲沙认水账双绳钩侄尸、十六夜入烫谵妄听两声苍老「嗯」次晨一字「挖」、两规迎头打架与单人六板桥搭台沿、记者控制变量三试与老汉膝响「嘎」掌心首写「门认血」、针落「叮」冰火八秒血开巨石眼门见东海锈鼎、前半凿后半炸断口刑侦与四次弹山耗沙取铜、沈鸢衣角割开两千年淡青气界左臂硬架断杠苏衍徒手血抠肋铜背人踩六板五缝冲过活卤、半夜左膝压纸落下全书唯一无吃食誓页「钥将落敌手，杀钥。判在师父。」，十章零破折号、零爆词、零坑78、零硬伤，十具干尸与水账单升单日铁算闭合，白金巅峰满贯准印！"
+}
