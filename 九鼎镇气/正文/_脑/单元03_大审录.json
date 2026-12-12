@@ -1,0 +1,27 @@
+{
+  "unit": 3,
+  "range": "第021章—第030章",
+  "date": "2026-12-12",
+  "status": "终",
+  "audit_rounds": 2,
+  "threshold": 190,
+  "avg_score_200": 196.3,
+  "chapters": [
+    {"ch": 21, "title": "鼎", "score": 196, "logic": 98, "tension": 98, "status": "过"},
+    {"ch": 22, "title": "诊", "score": 196, "logic": 98, "tension": 98, "status": "过"},
+    {"ch": 23, "title": "照路的人", "score": 196, "logic": 98, "tension": 98, "status": "过"},
+    {"ch": 24, "title": "安", "score": 197, "logic": 99, "tension": 98, "status": "过"},
+    {"ch": 25, "title": "当面", "score": 197, "logic": 98, "tension": 99, "status": "过"},
+    {"ch": 26, "title": "不走了", "score": 195, "logic": 98, "tension": 97, "status": "过"},
+    {"ch": 27, "title": "账", "score": 195, "logic": 98, "tension": 97, "status": "过"},
+    {"ch": 28, "title": "骊山", "score": 196, "logic": 98, "tension": 98, "status": "过"},
+    {"ch": 29, "title": "另一头·一口气", "score": 198, "logic": 99, "tension": 99, "status": "过"},
+    {"ch": 30, "title": "西行", "score": 197, "logic": 99, "tension": 98, "status": "过"}
+  ],
+  "style_gates": {
+    "em_dash_total": 0,
+    "cliche_hits_total": 0,
+    "hard_bugs_remaining": 0
+  },
+  "summary": "第三单元（第21—30章，正月廿七至二月初三，共36,146字）全员通过两轮独立反驳与商业成瘾度苛审，单元均分196.3/200（195—198，创全卷最高单元均分，第29章《另一头·一口气》获198/200全卷单章之冠；第一卷全30章总均分195.2/200），全单元破折号0、零网文爆词、零残余硬伤。雍鼎电铸无模缝伏笔、硫化氢嗅觉疲劳抬高一拃、望气识破地缝铜缆逼撤工人二十步留工号07-照、掏净铜物与沈鸢首解刀离身、安鼎一吐匀了、严格九息首当面赵阙与折气喘断手字、民工镢头之险与划掉第4章首问、八百元真名汇款单与临潼封土越次反噬、千里外九→廿一零泄密独幕章、省城红马甲放行与宝鸡折返洛阳及「一名计」冰刀收官全线严密闭合，第一卷《守灵》正式封版并即刻转入全卷30章双席整卷通读极度苛刻打磨。"
+}
