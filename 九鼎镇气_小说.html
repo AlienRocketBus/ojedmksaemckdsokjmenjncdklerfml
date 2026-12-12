@@ -1,58 +1,113 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>九鼎镇气</title><meta name="description" content="《九鼎镇气》正版全文（每章最新稿；随改随更新）">
-<style>:root{color-scheme:light dark;--bg:#f7f2e7;--paper:#fffdf7;--ink:#1d1b17;--mute:#7a7161;--line:#e2d8c3;--acc:#8c2f1f;--side:#f1eadb;--hl:#efe3c6}
-:root[data-theme=dark]{--bg:#121110;--paper:#1a1917;--ink:#e9e2d3;--mute:#a39a89;--line:#34302a;--acc:#e0806b;--side:#171614;--hl:#2b2620}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#121110;--paper:#1a1917;--ink:#e9e2d3;--mute:#a39a89;--line:#34302a;--acc:#e0806b;--side:#171614;--hl:#2b2620}}
-*{box-sizing:border-box;min-width:0}
+<html lang="zh-CN" data-font="serif" data-width="medium"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="format-detection" content="telephone=no"><title>九鼎镇气 · 手机阅读版</title><meta name="description" content="《九鼎镇气》正版全文（纯固态单文件，手机离线即读）"><style>:root{color-scheme:light dark;--bg:#f3ece0;--paper:#fcf9f2;--panel:#ebe2d2;--ink:#27211b;--mute:#6c6052;--faint:#968979;--line:rgba(74,58,42,.15);--acc:#8f3622;--acc-bg:rgba(143,54,34,.11);--shadow:0 8px 28px rgba(42,32,22,.08);--fs:19px;--lh:1.95;--w:780px;--font-serif:"Songti SC","STSong","Source Han Serif SC","Noto Serif CJK SC","Noto Serif SC","SimSun",Georgia,serif;--font-sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;--font-body:var(--font-serif)}
+:root[data-theme=white]{--bg:#f5f6f8;--paper:#ffffff;--panel:#eff1f4;--ink:#1f2328;--mute:#59636e;--faint:#8c959f;--line:rgba(31,35,40,.12);--acc:#9a3412;--acc-bg:rgba(154,52,18,.09);--shadow:0 6px 24px rgba(0,0,0,.06)}
+:root[data-theme=green]{--bg:#e3eee0;--paper:#eef5ec;--panel:#d7e6d3;--ink:#212f22;--mute:#4c624e;--faint:#748c76;--line:rgba(33,47,34,.13);--acc:#2c6e49;--acc-bg:rgba(44,110,73,.11);--shadow:0 8px 26px rgba(24,42,26,.08)}
+:root[data-theme=dark]{--bg:#121417;--paper:#1a1d22;--panel:#22262e;--ink:#cfd5df;--mute:#8f98a8;--faint:#646d7d;--line:rgba(207,213,223,.11);--acc:#d88469;--acc-bg:rgba(216,132,105,.15);--shadow:0 10px 34px rgba(0,0,0,.48)}
+:root[data-font=sans]{--font-body:var(--font-sans)}
+:root[data-font=serif]{--font-body:var(--font-serif)}
+:root[data-width=narrow]{--w:640px}
+:root[data-width=medium]{--w:780px}
+:root[data-width=wide]{--w:960px}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:"Songti SC","STSong","Noto Serif CJK SC","Source Han Serif SC","SimSun",serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-body);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-x:clip;padding-bottom:calc(56px + env(safe-area-inset-bottom));transition:background-color .2s ease,color .2s ease}
 a{color:inherit;text-decoration:none}
-.wrap{display:grid;grid-template-columns:280px 1fr;min-height:100vh}
-nav{position:sticky;top:0;height:100vh;overflow:auto;background:var(--side);border-right:1px solid var(--line);padding:28px 18px 40px;font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif}
-nav .bk{font-size:26px;font-weight:800;letter-spacing:.12em;font-family:"Songti SC","STSong","Noto Serif CJK SC","SimSun",serif}
-nav .st{color:var(--mute);font-size:13px;margin:6px 0 20px;line-height:1.6}
-nav h3{font-size:13px;color:var(--mute);font-weight:600;margin:18px 0 6px;letter-spacing:.06em}
-nav ol{list-style:none;margin:0;padding:0}
-nav li a{display:block;padding:7px 10px;border-radius:6px;font-size:15px;line-height:1.4}
-nav li a:hover{background:var(--hl)}
-nav li a.on{background:var(--hl);color:var(--acc);font-weight:700}
-nav .empty{color:var(--mute);font-size:13px;padding:4px 10px}
-.tools{display:flex;gap:6px;margin-top:22px;flex-wrap:wrap}
-.tools button{font:inherit;font-size:13px;padding:6px 10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:6px;cursor:pointer}
-main{padding:32px max(2.5vw,16px) 120px}
-article{max-width:var(--w,1240px);margin:0 auto 48px;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:clamp(24px,3.5vw,56px) clamp(18px,3vw,48px)}
-article h2{font-size:1.7em;text-align:center;margin:0 0 .4em;letter-spacing:.08em;font-weight:800}
-article .hd{text-align:center;color:var(--mute);font-size:.92em;margin:0 0 .5em;letter-spacing:.06em}
-article .ver{text-align:center;color:var(--mute);font-size:12px;margin:0 0 2.2em;font-family:system-ui,sans-serif;letter-spacing:.04em}
+.js-only{display:none!important}
+html.has-js .js-only{display:inline-flex!important}
+html.has-js .nojs-only{display:none!important}
+.progress-track{position:fixed;top:0;left:0;right:0;height:3px;z-index:120;pointer-events:none}
+.progress-bar{height:100%;width:0%;background:var(--acc);transition:width .1s linear}
+.topbar{position:sticky;top:0;z-index:90;background:var(--paper);border-bottom:1px solid var(--line);padding:env(safe-area-inset-top) 14px 0;font-family:var(--font-sans)}
+.topbar-inner{max-width:1040px;margin:0 auto;height:50px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.topbar-left,.topbar-right{display:flex;align-items:center;gap:8px;min-width:0}
+.brand{font-weight:700;font-size:15px;letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand small{font-weight:400;color:var(--mute);margin-left:6px;font-size:12.5px}
+.btn{appearance:none;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-family:var(--font-sans);font-size:13px;line-height:1;min-height:36px;padding:0 12px;border-radius:9px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap}
+.btn.active,.btn:active{background:var(--acc-bg);color:var(--acc);border-color:var(--acc)}
+main{max-width:var(--w);margin:0 auto;padding:18px 16px 0}
+.cover{background:var(--paper);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:34px 24px 28px;text-align:center;margin-bottom:18px}
+.cover-seal{display:inline-block;font-family:var(--font-sans);font-size:12px;letter-spacing:.2em;color:var(--acc);background:var(--acc-bg);padding:5px 14px;border-radius:999px;margin-bottom:12px}
+.cover h1{margin:0 0 10px;font-size:clamp(34px,8vw,52px);letter-spacing:.18em;font-weight:900;line-height:1.18}
+.cover-quote{margin:0 auto 18px;max-width:480px;font-size:15px;line-height:1.8;padding:12px 16px;background:var(--bg);border-radius:10px;border:1px solid var(--line)}
+.cover-stats{font-family:var(--font-sans);font-size:12.5px;color:var(--mute);margin-bottom:18px;line-height:1.8}
+.cover-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;font-family:var(--font-sans)}
+.cta-primary{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 22px;border-radius:11px;background:var(--acc);color:#fff;font-size:14.5px;font-weight:600}
+.cta-secondary{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:11px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:14px}
+.toc-box{background:var(--paper);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);margin-bottom:22px;overflow:hidden;font-family:var(--font-sans)}
+.toc-box summary{list-style:none;cursor:pointer;padding:15px 18px;font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:space-between;background:var(--panel);user-select:none}
+.toc-box summary::-webkit-details-marker{display:none}
+.toc-box summary::after{content:"点击展开 / 收起";font-size:12px;font-weight:400;color:var(--mute)}
+.toc-body{padding:14px 16px 18px}
+.toc-body h3{margin:14px 0 8px;font-size:13px;color:var(--acc);letter-spacing:.05em;padding-left:8px;border-left:3px solid var(--acc)}
+.toc-body h3:first-child{margin-top:2px}
+.toc-body ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.toc-body li a{display:flex;align-items:center;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);min-height:44px;font-size:14.5px;font-weight:600}
+.toc-body li a:hover,.toc-body li a:active{border-color:var(--acc);background:var(--acc-bg);color:var(--acc)}
+.empty{color:var(--mute);font-size:14px;padding:16px;text-align:center}
+article{background:var(--paper);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:38px 42px 32px;margin-bottom:24px;scroll-margin-top:62px}
+html.single-mode article{display:none}
+html.single-mode article.is-current{display:block}
+.ch-head{padding-bottom:16px;margin-bottom:22px;border-bottom:1px solid var(--line);text-align:center}
+article h2{font-size:clamp(22px,5.2vw,30px);margin:0 0 .35em;letter-spacing:.06em;font-weight:800;line-height:1.32}
+article .hd{color:var(--mute);font-size:.92em;margin:0 0 .45em;letter-spacing:.05em;font-family:var(--font-sans)}
+article .ver{color:var(--faint);font-size:11.5px;margin:0;font-family:var(--font-sans);letter-spacing:.03em}
 article .ver b{color:var(--acc)}
-article p{margin:0 0 .9em;text-indent:2em;line-height:1.95;font-size:var(--fs,19px)}
-article hr{border:0;text-align:center;margin:1.8em 0}
-article hr::before{content:"◇";color:var(--mute);font-size:14px}
-.pn{display:flex;justify-content:space-between;gap:12px;margin-top:2.4em;padding-top:1.2em;border-top:1px solid var(--line);font-family:system-ui,sans-serif;font-size:14px}
-.pn a{color:var(--acc)}
-.cover{max-width:var(--w,1240px);margin:0 auto 40px;text-align:center;padding:32px 16px}
-.cover h1{font-size:clamp(40px,8vw,72px);letter-spacing:.2em;margin:0;font-weight:900}
-.cover p{color:var(--mute);font-family:system-ui,sans-serif;font-size:15px;line-height:1.8}
-.menu{display:none}
-@media (max-width:820px){
- .wrap{grid-template-columns:1fr}
- nav{position:fixed;inset:0 auto 0 0;width:min(86vw,320px);z-index:20;padding-top:64px;transform:translateX(-105%);transition:transform .2s;box-shadow:0 0 40px rgba(0,0,0,.25)}
- nav.open{transform:none}
- .menu{display:block;position:fixed;top:12px;left:12px;z-index:21;font:inherit;font-family:system-ui,sans-serif;font-size:14px;padding:8px 14px;border-radius:20px;border:1px solid var(--line);background:var(--paper);color:var(--ink)}
- main{padding-top:64px}
+article p{margin:0 0 .94em;text-indent:2em;line-height:var(--lh);font-size:var(--fs);letter-spacing:.025em;text-align:justify;word-break:break-word}
+article p.doc-line{text-indent:0;padding:10px 15px;margin:1.15em 0;background:var(--panel);border-left:3px solid var(--acc);border-radius:0 8px 8px 0;font-size:.94em;letter-spacing:.04em}
+article p.appendix-note{text-indent:0;margin:2em 0 1em;padding-top:1.1em;border-top:1px dashed var(--line);color:var(--mute);font-size:.88em;font-family:var(--font-sans)}
+article p.appendix-p{color:var(--mute)}
+article hr{border:0;text-align:center;margin:1.9em 0}
+article hr::before{content:"◇";color:var(--acc);font-size:13px;opacity:.7}
+.pn{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;margin-top:28px;padding-top:18px;border-top:1px solid var(--line);font-family:var(--font-sans);font-size:13.5px}
+.pn a,.pn span.pn-end{display:flex;align-items:center;justify-content:center;min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-weight:600;text-align:center}
+.pn a:hover,.pn a:active{border-color:var(--acc);background:var(--acc-bg);color:var(--acc)}
+.pn a.pn-mid{font-weight:500;color:var(--mute)}
+.pn span.pn-end{color:var(--faint);font-weight:400}
+.backdrop{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:100;opacity:0;pointer-events:none;transition:opacity .2s ease}
+.backdrop.open{opacity:1;pointer-events:auto}
+nav.drawer{position:fixed;top:0;left:0;bottom:0;width:min(86vw,340px);background:var(--paper);border-right:1px solid var(--line);z-index:110;transform:translateX(-105%);transition:transform .22s ease;display:flex;flex-direction:column;font-family:var(--font-sans);padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+nav.drawer.open{transform:translateX(0)}
+.drawer-head{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}
+.drawer-search{padding:10px 14px;border-bottom:1px solid var(--line)}
+.drawer-search input{width:100%;height:38px;padding:0 12px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:14px;outline:none}
+.drawer-scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 12px 24px}
+.drawer-scroll h3{margin:12px 6px 6px;font-size:12px;color:var(--acc);letter-spacing:.05em}
+.drawer-scroll ol{list-style:none;margin:0;padding:0}
+.drawer-scroll li a{display:block;padding:10px 12px;border-radius:9px;font-size:14px;min-height:42px;line-height:1.4}
+.drawer-scroll li a:hover,.drawer-scroll li a.on{background:var(--acc-bg);color:var(--acc);font-weight:700}
+.sheet{position:fixed;left:50%;bottom:0;transform:translate(-50%,105%);width:min(100vw,460px);background:var(--paper);border:1px solid var(--line);border-bottom:0;border-radius:18px 18px 0 0;box-shadow:0 -10px 36px rgba(0,0,0,.22);z-index:115;padding:16px 18px calc(20px + env(safe-area-inset-bottom));font-family:var(--font-sans);transition:transform .22s ease}
+.sheet.open{transform:translate(-50%,0)}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.sheet-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.sheet-row:last-child{margin-bottom:0}
+.sheet-label{font-size:13.5px;color:var(--mute);white-space:nowrap}
+.seg{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.swatch{min-width:56px;height:36px;border-radius:9px;border:1.5px solid var(--line);font-size:12.5px;font-weight:600;cursor:pointer;padding:0 10px}
+.swatch.on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc-bg)}
+.sw-paper{background:#f3ece0;color:#27211b}.sw-white{background:#ffffff;color:#1f2328}.sw-green{background:#e3eee0;color:#212f22}.sw-dark{background:#1a1d22;color:#cfd5df}
+.fab-top{position:fixed;right:14px;bottom:calc(18px + env(safe-area-inset-bottom));width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--paper);color:var(--ink);box-shadow:var(--shadow);display:inline-flex;align-items:center;justify-content:center;font-family:var(--font-sans);font-size:15px;z-index:80}
+@media (max-width:720px){
+ :root{--fs:18.5px}
+ .brand small{display:none}
+ main{padding:10px 0 0}
+ .cover,.toc-box{margin:0 10px 12px;border-radius:14px}
+ .toc-body ol{grid-template-columns:1fr}
+ article{border-radius:0;border-left:0;border-right:0;box-shadow:none;padding:28px 18px 26px;margin-bottom:14px}
+ .pn{grid-template-columns:1fr 1fr}
+ .pn a.pn-mid{grid-column:1/-1;order:3;min-height:40px}
 }
-@media print{nav,.menu,.pn,.tools{display:none}.wrap{display:block}article{border:0;page-break-after:always}}
+@media print{.topbar,nav.drawer,.sheet,.backdrop,.fab-top,.pn,.progress-track{display:none!important}body{background:#fff;color:#000;padding:0}article{display:block!important;border:0;box-shadow:none;page-break-after:always}}
 </style></head>
-<body id="top"><button class="menu" type="button">☰ 目录</button>
-<div class="wrap"><nav aria-label="目录"><div class="bk">九鼎镇气</div><div class="st">已写 30 章 · 全书 288 章<br>其中待你审定 27 章</div><h3>第一卷　守灵（第1—30章）</h3>
-<ol><li><a href="#c001">第1章 守灵</a></li><li><a href="#c002">第2章 独眼</a></li><li><a href="#c003">第3章 出殡</a></li><li><a href="#c004">第4章 规矩</a></li><li><a href="#c005">第5章 柏冢</a></li><li><a href="#c006">第6章 方坑</a></li><li><a href="#c007">第7章 回压</a></li><li><a href="#c008">第8章 悬赏</a></li><li><a href="#c009">第9章 王家坬</a></li><li><a href="#c010">第10章 九个闸</a></li><li><a href="#c011">第11章 核图</a></li><li><a href="#c012">第12章 围（附：她的册子第一页）</a></li><li><a href="#c013">第13章 斜口</a></li><li><a href="#c014">第14章 同行</a></li><li><a href="#c015">第15章 石门</a></li><li><a href="#c016">第16章 一绺</a></li><li><a href="#c017">第17章 河灯</a></li><li><a href="#c018">第18章 耳室</a></li><li><a href="#c019">第19章 匠名墙</a></li><li><a href="#c020">第20章 读墙</a></li><li><a href="#c021">第21章 鼎</a></li><li><a href="#c022">第22章 诊</a></li><li><a href="#c023">第23章 照路的人</a></li><li><a href="#c024">第24章 安</a></li><li><a href="#c025">第25章 当面</a></li><li><a href="#c026">第26章 不走了</a></li><li><a href="#c027">第27章 账</a></li><li><a href="#c028">第28章 骊山</a></li><li><a href="#c029">第29章 另一头·一口气</a></li><li><a href="#c030">第30章 西行</a></li></ol>
-<div class="tools"><button id="fm" type="button">字 −</button><button id="fp" type="button">字 ＋</button><button id="tt" type="button">深 / 浅</button><button id="ww" type="button">宽窄：宽</button></div></nav>
-<main><div class="cover"><h1>九鼎镇气</h1><p>秦始皇找了一辈子不死药。他找着了。他没用上。</p><p>已写 30 章 · 全书 288 章　其中待你审定 27 章　<a id="goon" href="#" style="display:none;color:var(--acc)">接着上回读 →</a></p></div>
+<body id="top"><div class="progress-track"><div class="progress-bar" id="progressBar"></div></div><header class="topbar"><div class="topbar-inner"><div class="topbar-left"><a class="btn nojs-only" href="#toc">☰ 目录</a><button class="btn js-only" id="btnDrawer" type="button">☰ 目录</button><a class="brand" href="#top">《九鼎镇气》<small>纯固态离线阅读版</small></a></div><div class="topbar-right"><a class="btn nojs-only" href="#top">↑ 顶部</a><button class="btn js-only" id="btnMode" type="button">连读</button><button class="btn js-only" id="btnSheet" type="button">Aa 排版</button></div></div></header>
+<main><section class="cover"><div class="cover-seal">正版全文 · 手机友好纯固态版</div><h1>九鼎镇气</h1><p class="cover-quote">秦始皇找了一辈子不死药。他找着了。他没用上。</p><div class="cover-stats">已收 30 章（约 12.55 万字）· 全书 288 章 · 其中待你审定 27 章</div><div class="cover-actions"><a class="cta-primary" href="#c001">开始阅读 →</a><a class="cta-secondary js-only" id="goon" href="#c001" style="display:none">继续上次阅读 →</a><a class="cta-secondary" href="#toc">全书目录</a></div></section>
+<details class="toc-box" id="toc" open><summary>目录（点击章节直达）</summary><div class="toc-body"><h3>第一卷　守灵（第1—30章）</h3>
+<ol><li><a href="#c001">第1章 守灵</a></li><li><a href="#c002">第2章 独眼</a></li><li><a href="#c003">第3章 出殡</a></li><li><a href="#c004">第4章 规矩</a></li><li><a href="#c005">第5章 柏冢</a></li><li><a href="#c006">第6章 方坑</a></li><li><a href="#c007">第7章 回压</a></li><li><a href="#c008">第8章 悬赏</a></li><li><a href="#c009">第9章 王家坬</a></li><li><a href="#c010">第10章 九个闸</a></li><li><a href="#c011">第11章 核图</a></li><li><a href="#c012">第12章 围（附：她的册子第一页）</a></li><li><a href="#c013">第13章 斜口</a></li><li><a href="#c014">第14章 同行</a></li><li><a href="#c015">第15章 石门</a></li><li><a href="#c016">第16章 一绺</a></li><li><a href="#c017">第17章 河灯</a></li><li><a href="#c018">第18章 耳室</a></li><li><a href="#c019">第19章 匠名墙</a></li><li><a href="#c020">第20章 读墙</a></li><li><a href="#c021">第21章 鼎</a></li><li><a href="#c022">第22章 诊</a></li><li><a href="#c023">第23章 照路的人</a></li><li><a href="#c024">第24章 安</a></li><li><a href="#c025">第25章 当面</a></li><li><a href="#c026">第26章 不走了</a></li><li><a href="#c027">第27章 账</a></li><li><a href="#c028">第28章 骊山</a></li><li><a href="#c029">第29章 另一头·一口气</a></li><li><a href="#c030">第30章 西行</a></li></ol></div></details>
 <article id="c001">
+<div class="ch-head">
 <h2>第1章 守灵</h2>
 <div class="hd">正月十七·余九股</div>
-<div class="ver">最新稿·第30版·改于1212·指纹 8cc7bdb9a443</div>
+<div class="ver">最新稿·第30版·改于1212·指纹 8cc7bdb9a443 · 约 8612 字</div>
+</div>
 <p>秦始皇找了一辈子不死药。</p>
 <p>他找着了。</p>
 <p>他没用上。</p>
@@ -247,11 +302,13 @@ article hr::before{content:"◇";color:var(--mute);font-size:14px}
 <p>台阶口一丝声响也没有了。</p>
 <p>可我知道，他就在上面，低着头，往黑里看。</p>
 <p>他知道我在底下。</p>
-<div class="pn"><a href="#top">↑ 卷首</a><a href="#c002">第2章 独眼 →</a></div></article>
+<div class="pn"><a href="#top">↑ 卷首</a><a class="pn-mid" href="#toc">目录 · 第 1 / 30 章</a><a href="#c002">第2章 独眼 →</a></div></article>
 <article id="c002">
+<div class="ch-head">
 <h2>第2章 独眼</h2>
 <div class="hd">正月十八·余九股</div>
-<div class="ver">最新稿·第13版·改于1212·指纹 a41e59984408</div>
+<div class="ver">最新稿·第13版·改于1212·指纹 a41e59984408 · 约 5806 字</div>
+</div>
 <p>台阶口那儿，一点声音都没有。</p>
 <p>我缩在棺材脚下，背抵着冰凉的黑漆棺沿。左手倒攥着摔灭了的铁皮手电，把沉甸甸的铁屁股朝外当短棍；右手攥着合好的整玉，红绳套在脖子上，拳头只能抵在胸口。眼睛一眨不眨盯着二十七节台阶尽头那一小块黑。</p>
 <p>那个人就在上面。西间的柴横了一地，暗门大敞着，钥匙插在墙上，傻子也看得出有人下去了。可他不喊，也不下来。蹲得久了，两条腿由酸转麻，膝盖骨里像爬进一窝蚂蚁，我咬着牙，还是不敢挪。</p>
@@ -302,7 +359,7 @@ article hr::before{content:"◇";color:var(--mute);font-size:14px}
 <p>“不是我。”</p>
 <p>“那是谁？”</p>
 <p>他没答，只把纸又往前递了一寸。我盯着他那只独眼看了几息，把手电撂在脚边，伸左手接了过来。纸糙黄，折痕都磨起了毛，展开来，上面只有毛笔写的五个字，墨迹深深洇进纸里，末一笔微微发抖：</p>
-<p>门交给你了。</p>
+<p class="doc-line">门交给你了。</p>
 <p>我的手立刻抖了起来。是爷爷的字。别的字我不敢说，那个“门”字最后那一钩拉得老长，往上使劲一挑，像镰刀尖。小时候每年腊月我趴炕沿上看他写对子，拿树枝在地上学着划，他笑我“手软”。我闭着眼都认得这一钩。只是写这一钩的时候，爷爷的手已经在抖了。</p>
 <p>“啥时候写的？”我的嗓子发干。</p>
 <p>“腊月。”老汉看着我，“你爷每年腊月给我寄一封信。往年信上就俩字。”</p>
@@ -404,11 +461,13 @@ article hr::before{content:"◇";color:var(--mute);font-size:14px}
 <p>那一点红火往外一偏，灭了，连半点脚步声都没留下。</p>
 <p>老汉退后两步离了黑棺，一把拧大灯芯，青苗呼地跳回明黄。他的声音冷得像冰：</p>
 <p>“门叫人看见咧。上去。”</p>
-<div class="pn"><a href="#c001">← 第1章 守灵</a><a href="#c003">第3章 出殡 →</a></div></article>
+<div class="pn"><a href="#c001">← 第1章 守灵</a><a class="pn-mid" href="#toc">目录 · 第 2 / 30 章</a><a href="#c003">第3章 出殡 →</a></div></article>
 <article id="c003">
+<div class="ch-head">
 <h2>第3章 出殡</h2>
 <div class="hd">正月十八·余九股</div>
-<div class="ver">最新稿·第11版·改于1212·指纹 b3bffa459b0b</div>
+<div class="ver">最新稿·第11版·改于1212·指纹 b3bffa459b0b · 约 8015 字</div>
+</div>
 <p>门叫人看见了，天亮之前必须关死。</p>
 <p>老汉提着马灯大步往上赶。到了被我踩塌的那一节，他脚都不停，直接迈过去。下来时照过一眼，上去已经认得。我把手电揣回旧羽绒服兜里，手脚并用紧跟着往上爬，半截回头望了一眼：黄光早够不着底下了，黑棺沉在死黑里，后脊梁却一阵阵发紧，总觉得那双湿亮的黑眼睛正隔着黑暗盯着我。</p>
 <p>钻出暗门口，西间冷得像冰窟窿。</p>
@@ -565,7 +624,7 @@ article hr::before{content:"◇";color:var(--mute);font-size:14px}
 <p>不是后来手填的空，是直接打印在正稿里的名字。</p>
 <p>“柏冢，”我的嗓子干得发疼，“出完殡回城，我头一趟差就是去柏冢采访。年前就定了。这辈子我头一回跑古墓的差，十五岁那年我提过一句想去古墓采风，我爷半个月没给我好脸。”</p>
 <p>我的视线落到公函最右下角那一行小字上。年前这张纸我看过三遍，三遍全盯着自己的名字，落款日期一回也没看过。</p>
-<p>二〇〇五年十二月二十日。</p>
+<p class="doc-line">二〇〇五年十二月二十日。</p>
 <p>我蹲下身，冻红的指头按在爷爷新坟冰凉的黄土上，静静往回数，数了一遍，又数了一遍。</p>
 <p>爷爷是正月十四咽的气。换成报社公历，是二〇〇六年二月十一日。二月十一天，一月三十一天，十二月二十号往后十一天。</p>
 <p>五十三天。</p>
@@ -577,11 +636,13 @@ article hr::before{content:"◇";color:var(--mute);font-size:14px}
 <p>“那这张纸呢？”我盯着他那只独眼，“它五十三天前就认得我，认得我骨头里这一股今天会往柏冢拽。山底下那个昨黑才找着我。五十三天前，替他认人的，是地面上的谁？”</p>
 <p>风从深沟底卷上来，刮得坟头白幡哗啦乱响。</p>
 <p>老汉没有接那张纸，也没有低头。他只是抬起那只好眼，静静看着我，跟昨夜地窖里我问他“为啥是我”时，一模一样的看法。</p>
-<div class="pn"><a href="#c002">← 第2章 独眼</a><a href="#c004">第4章 规矩 →</a></div></article>
+<div class="pn"><a href="#c002">← 第2章 独眼</a><a class="pn-mid" href="#toc">目录 · 第 3 / 30 章</a><a href="#c004">第4章 规矩 →</a></div></article>
 <article id="c004">
+<div class="ch-head">
 <h2>第4章 规矩</h2>
 <div class="hd">正月十八·余九股</div>
-<div class="ver">最新稿·第4版·改于1212·指纹 b79eaeaf4299　<b>待你审定</b></div>
+<div class="ver">最新稿·第4版·改于1212·指纹 b79eaeaf4299　<b>待你审定</b> · 约 4745 字</div>
+</div>
 <p>出殡那一夜，我跑了。</p>
 <p>跑之前，我在灵前跪了一下午。</p>
 <p>从塬畔新坟一路小跑回村，院子里摆开八张桌子，吃席的坐得满满当当，划拳劝酒闹成一片。我堵在院门口一张脸一张脸看过去，不看长相，专看谁穿竖领短夹克，专看墙根底下蹲着抽烟的汉子脚后跟落没落地。全落着地，没有他。</p>
@@ -682,18 +743,20 @@ article hr::before{content:"◇";color:var(--mute);font-size:14px}
 <p>我回东间和衣躺下。老汉没走，在灵堂陪着爷爷的遗像坐着，烛光从门帘底下漏进来一线。</p>
 <p>十六年里我在这条土炕上睡过几千个觉，今夜是头一回知道着躺下：隔壁地底下，那双眼睛正睁着。骨头里九枚看不见的鱼钩随着翻身换地方，东北那一枚钩在发木的半边身子上最沉；左手掌擦破的口子一跳一跳。</p>
 <p>我摸出采访本与蓝漆签字笔，借着门帘底下那一线微弱烛光，先在后页页头郑重落下日子：</p>
-<p>正月十八·余九股。</p>
+<p class="doc-line">正月十八·余九股。</p>
 <p>九股，还一股没熄。随后我把本子直接翻回最前头留给正经稿子的第一页，手腕压稳，落下一行字：</p>
-<p>一个秦朝的死人，为什么不埋？</p>
+<p class="doc-line">一个秦朝的死人，为什么不埋？</p>
 <p>后头空着。扣上笔帽，我起身凑到东间窗缝前，往村口望了一眼。</p>
 <p>十八的月亮升得老高，雪地白亮亮的。村口那棵老槐树底下，那一点暗红的烟头还在，一明，一灭。他没进村，也没走。</p>
 <p>那一夜我没合眼。天边刚泛出一丝鱼肚白，堂屋后门轻响了一声，老汉提着灭了火的灯从后沟走了，没碰村口那条大路。窗缝外，村口老槐树下那一点暗红的烟火还没灭。</p>
 <p>老汉约的是二十夜里，墓门廿三才开，中间还有四天。我拎起炕上的双肩包，站在冷冰冰的堂屋门口，等天彻底亮透。天亮我要往里钻的那个套，今夜先派了一个人，蹲在我家门口守了一整宿。</p>
-<div class="pn"><a href="#c003">← 第3章 出殡</a><a href="#c005">第5章 柏冢 →</a></div></article>
+<div class="pn"><a href="#c003">← 第3章 出殡</a><a class="pn-mid" href="#toc">目录 · 第 4 / 30 章</a><a href="#c005">第5章 柏冢 →</a></div></article>
 <article id="c005">
+<div class="ch-head">
 <h2>第5章 柏冢</h2>
 <div class="hd">正月十九·余九股</div>
-<div class="ver">最新稿·第3版·改于1212·指纹 2e2e0b069f3e　<b>待你审定</b></div>
+<div class="ver">最新稿·第3版·改于1212·指纹 2e2e0b069f3e　<b>待你审定</b> · 约 4690 字</div>
+</div>
 <p>主任把那张公函的原件隔着办公桌推到我跟前。</p>
 <p>纸面上落着一枚鲜红的大圆章，比年前主任转给我、昨夜让老汉揣走的那张黑糊糊的复印件刺眼得多。“黎氏文化基金会”七个宋体字印得端端正正，底下是正式函号，正文中打印着一行不容置疑的黑字：“特邀苏衍同志随队。”</p>
 <p>“人家点名要你，这是运。”主任端起搪瓷缸子吹了吹浮沫，抬眼看我，顿了一拍，声音沉下去半分，“别像去年那篇。”</p>
@@ -751,7 +814,7 @@ article hr::before{content:"◇";color:var(--mute);font-size:14px}
 <p>昏黄的裸灯泡在风里轻轻晃荡，玻璃橱窗里端端正正贴着一张《柏冢发掘工期调整通知》。我双手撑在冰冷的木框上，逐字逐行读过去，背心一点点凉透。</p>
 <p>白纸黑字写得明明白白：因天气及抢救性保护需要，柏冢内室石门开封日期，由原定二〇〇六年二月二十日，提前至二〇〇六年二月十七日。</p>
 <p>通知最右下角，鲜红圆章压着的落款日期，赫然印着一行黑字：</p>
-<p>二〇〇六年二月十二日。</p>
+<p class="doc-line">二〇〇六年二月十二日。</p>
 <p>我盯着那三个公历日子，在心里静静换算成我们的阴历。</p>
 <p>今天是二月十六日，正月十九。原定二月二十日是正月廿三；改到的二月十七日，就是明天，正月二十。</p>
 <p>明天正月二十，是爷爷的头七。</p>
@@ -776,11 +839,13 @@ article hr::before{content:"◇";color:var(--mute);font-size:14px}
 <p>右手插进羽绒服内兜，隔着衣料按住那张盖着鲜红圆章的公函原件；袖口底下，左手掌心刚被钢梁硌裂、混着黑机油的擦伤一跳一跳发疼。</p>
 <p>我抬起眼，望向方坑边惨白灯光里那架明黄色的液压顶架，以及坑底那片正源源不断往下沉的灰雾。</p>
 <p>明天是爷爷的头七。而我，已经被关进了头一座坟的门口。</p>
-<div class="pn"><a href="#c004">← 第4章 规矩</a><a href="#c006">第6章 方坑 →</a></div></article>
+<div class="pn"><a href="#c004">← 第4章 规矩</a><a class="pn-mid" href="#toc">目录 · 第 5 / 30 章</a><a href="#c006">第6章 方坑 →</a></div></article>
 <article id="c006">
+<div class="ch-head">
 <h2>第6章 方坑</h2>
 <div class="hd">正月二十·余九股</div>
-<div class="ver">最新稿·第3版·改于1212·指纹 3a7685722295　<b>待你审定</b></div>
+<div class="ver">最新稿·第3版·改于1212·指纹 3a7685722295　<b>待你审定</b> · 约 4815 字</div>
+</div>
 <p>头七该给他烧纸，下葬第三天该给他圆坟，是同一天。那天我下的是另一座坟。</p>
 <p>早饭在工地伙房端了半碗凉透的小米粥，喝了两口便放下了。八点半刚过，陈队吹了两声短哨，领着人往方坑走。</p>
 <p>方坑四壁削得笔直，足有十来米深，冷气从底下一层一层往外翻，扑在脸上像贴着冻铁。一道脚手架焊成的钢梯顺着南壁斜插下去，每一脚踩在霜滑的铁横杆上，都带出一声干涩的脆响。</p>
@@ -878,11 +943,13 @@ article hr::before{content:"◇";color:var(--mute);font-size:14px}
 <p>联络员双手递过一份崭新的审批表和一支钢笔。</p>
 <p>那陌生男人连石门都没多看一眼，提笔龙飞凤舞落了名。从接笔到合上文件夹，只用了三秒。</p>
 <p>坑顶那台黄漆柴油油泵，响了。</p>
-<div class="pn"><a href="#c005">← 第5章 柏冢</a><a href="#c007">第7章 回压 →</a></div></article>
+<div class="pn"><a href="#c005">← 第5章 柏冢</a><a class="pn-mid" href="#toc">目录 · 第 6 / 30 章</a><a href="#c007">第7章 回压 →</a></div></article>
 <article id="c007">
+<div class="ch-head">
 <h2>第7章 回压</h2>
 <div class="hd">正月廿一·余九股</div>
-<div class="ver">最新稿·第3版·改于1212·指纹 42797a72783f　<b>待你审定</b></div>
+<div class="ver">最新稿·第3版·改于1212·指纹 42797a72783f　<b>待你审定</b> · 约 3325 字</div>
+</div>
 <p>油泵一响，我冲过了那道安全线。</p>
 <p>早上八点四十多，冻了一宿的黄土还没化，青灰色的晨雾贴着十米深的方坑壁沉在底处，吸进肺里像吞冰碴。陈队站在警戒线边上，两只手背在身后，指关节攥得发白，连眼皮都没敢抬一下。坑顶的柴油机震得脚底板发麻，那两根垂进墓道的黑漆高压油管像活蛇一样在冻土上一下一下跳着。</p>
 <p>我顾不上看陈队，顺着砖砌墓道三步并作两步往里冲，伸手就要去拽豁子的迷彩棉袄袖子。那个大名我还欠着，昨夜我只拦过一句“往后站”，今天不能眼睁睁看着他贴在石门前头。</p>
@@ -941,11 +1008,13 @@ article hr::before{content:"◇";color:var(--mute);font-size:14px}
 <p>围挡豁口边上已经空无一人，只有凛冽的晨风卷着尘土掠过冰冷的铁皮。</p>
 <p>唯有她推我出豁口那一刻，贴着我耳边落下的三个冷字，还在耳膜上钉着：</p>
 <p>“别回头。”</p>
-<div class="pn"><a href="#c006">← 第6章 方坑</a><a href="#c008">第8章 悬赏 →</a></div></article>
+<div class="pn"><a href="#c006">← 第6章 方坑</a><a class="pn-mid" href="#toc">目录 · 第 7 / 30 章</a><a href="#c008">第8章 悬赏 →</a></div></article>
 <article id="c008">
+<div class="ch-head">
 <h2>第8章 悬赏</h2>
 <div class="hd">正月廿一·余九股</div>
-<div class="ver">最新稿·第3版·改于1212·指纹 f20cb15b6743　<b>待你审定</b></div>
+<div class="ver">最新稿·第3版·改于1212·指纹 f20cb15b6743　<b>待你审定</b> · 约 3643 字</div>
+</div>
 <p>我自己走出来了。</p>
 <p>跨出蓝铁皮围挡那道豁口，顺着背风干沟一口气奔出二里地，扶着冻硬的黄土崖大口喘白气的那一刻，我才真正看穿了刚才联络员隔着尘雾看我的那个眼神。</p>
 <p>他们从头到尾没想把我留在坑里，也没想抓我。他们要的，本来就是我自己走出来。</p>
@@ -960,7 +1029,7 @@ article hr::before{content:"◇";color:var(--mute);font-size:14px}
 <p>我退进墙角背阴处，浑身血一点一点凉透。干记者这几年，我靠啃文书吃饭，越是心跳得发慌，眼睛越是直往最要命的角落钻。</p>
 <p>我先看了右下角的落款日期。</p>
 <p>鲜红的“黎氏文化基金会”大圆章底下，端端正正印着一行编号，和一行冰冷的黑字：</p>
-<p>二〇〇六年二月十七日。</p>
+<p class="doc-line">二〇〇六年二月十七日。</p>
 <p>昨天。</p>
 <p>今天是二月十八日，正月廿一。昨天后晌液压顶架才刚架到石门槽缝里试了半声压，门压根没开，塌方压根没发生。可这张写实我“擅动文物引发塌方潜逃”的十万元悬赏通告，昨天就已经排好版、印出来、编了号、盖了章。</p>
 <p>村委会半开的木窗里头，正飘出村文书端着茶缸跟人闲扯的大嗓门：“这纸昨黑天擦黑就叫人开车送来了，嘱咐锁在抽屉里莫露风，今早听见工地那头来信儿再往墙上糊。啧，省城来的大记者，手脚咋这么不干净。”</p>
@@ -1015,11 +1084,13 @@ article hr::before{content:"◇";color:var(--mute);font-size:14px}
 <p>“苏衍！苏衍，出来吧！”</p>
 <p>在村里他们喊我“衍娃”，在工地他们喊我“苏记者”；今夜漫山遍野顺着冷风砸下来的，是墙上那张值十万块钱的全名。</p>
 <p>他们还没摸进这条岔沟，可手电光正沿着主梁一点点往西南压过来。骨头里那一道东北股还在往回死拽着我，我憋住一口气，猫低腰身，发足朝沟底远处那粒豆大的黄灯跑了过去。</p>
-<div class="pn"><a href="#c007">← 第7章 回压</a><a href="#c009">第9章 王家坬 →</a></div></article>
+<div class="pn"><a href="#c007">← 第7章 回压</a><a class="pn-mid" href="#toc">目录 · 第 8 / 30 章</a><a href="#c009">第9章 王家坬 →</a></div></article>
 <article id="c009">
+<div class="ch-head">
 <h2>第9章 王家坬</h2>
 <div class="hd">正月廿一夜·余九股</div>
-<div class="ver">最新稿·第3版·改于1212·指纹 4ee932ba3047　<b>待你审定</b></div>
+<div class="ver">最新稿·第3版·改于1212·指纹 4ee932ba3047　<b>待你审定</b> · 约 3795 字</div>
+</div>
 <p>老汉就在荒沟拐弯的阴影里等着。</p>
 <p>那盏铜皮马灯的灯芯拧到了最小，只透出一点几乎不往外散的暗黄。我跌跌撞撞冲进沟口，大口喘着白气，以为他头一句会问工地怎么塌的、开封怎么早了三天。他一个字没问，先伸出枯硬的手攥住我手腕，就着那点昏黄灯影，把我的两只手掌翻过来覆过去细看了一遍，确认十根指头都在，目光在左手掌心裂开、结满黑红厚痂的深口子上停了停，这才松手转身引路：</p>
 <p>“进窑。”</p>
@@ -1034,9 +1105,9 @@ article hr::before{content:"◇";color:var(--mute);font-size:14px}
 <p>风里隐约飘来半声被荒沟扯碎的喊叫。老汉眼皮一抬，别的他一个字不提，拎起马灯站起身：“我去沟口看看。”</p>
 <p>歪斜的木门轻合，夜风顺着门缝卷进来又散去。整孔土窑静下来，我的目光落到了炭盆余温烘得到的炕桌一角。那里摊着他那块折旧发潮的油布包，旁边巴掌大的青石头底下齐齐压着厚厚一沓旧信。二十个磨得起毛泛黄的牛皮纸信封，封面上全贴着各年份的旧邮票、盖着镇邮政所褪色的黑圆戳，从一九八六到二〇〇五按年头从旧到新排得一丝不苟。封口全拿同一把钝扁铁片划得齐齐整整，四角被油布和枯手指捂出了一层发亮的深色油渍。</p>
 <p>我鬼使神差探过手，抽出最上头那一封旧信。里头只有一张对折两次、叠成巴掌宽的糙黄纸，毛笔写着两个字，笔画熟得扎眼：</p>
-<p>平安。</p>
+<p class="doc-line">平安。</p>
 <p>我又抽出第二封。还是同样的叠法，还是那副笔迹，还是那两个字：</p>
-<p>平安。</p>
+<p class="doc-line">平安。</p>
 <p>第三封，第四封，第五封。我一封一封往下数，手指越数越慢，一直数到第十九封。早年几封是厚糙草纸、浓黑松烟墨，越往后纸越薄，末几封换成了扯下来的旧作业本竖格纸，墨色一年一年淡下去，撇捺渐渐带上了老人压不住的干涩与停顿，可整整十九封，一封也没有多写第三个字。</p>
 <p>压在最底下的第二十封，正是守灵夜他在西间地窖里给我看过的那五个字：“门交给你了。”那个“门”字末一钩，抖得不成样子。</p>
 <p>七年里，爷爷每年腊月只给我打一回电话，叫我莫回；二十年里，他每年给这个全村都以为断绝了二十年往来的人写一封信，报一声平安。</p>
@@ -1076,18 +1147,20 @@ article hr::before{content:"◇";color:var(--mute);font-size:14px}
 <p>钱满那张泛黄小纸片，是一张地下黑市里流传的民间文物征集暗单。纸上没有写具体朝代，正当中只用黑线条勾着一样器物的简图：圆腹、双耳、三足，画得像一口倒扣过来的大钟。</p>
 <p>“行里叫这玩意儿，鼎。”钱满拿枯瘦的指尖点了点图样，“这单子年前就在关中、洛阳地下圈子里悄悄撒开了。”</p>
 <p>我的目光落向征集单最底下的价格栏。那里没有写数，只印着两个黑字：</p>
-<p>不限。</p>
+<p class="doc-line">不限。</p>
 <p>紧接着，我的视线钉在了两张纸并排的右下角。</p>
 <p>左边我那张悬赏通告上，盖着一枚鲜红带编号的“黎氏文化基金会”圆章；右边钱满从鞋垫底抽出的黑市征集单右下角，压着一枚一模一样、连圆框字口细缺都分毫不差的圆戳。捂在鞋垫底下蹭暗了红印，字口却认得真真切切。</p>
 <p>“恁看这个戳，”钱满压低嗓子，一字一顿，“一家的。它，上不封顶；恁，十万。”</p>
 <p>那样东西，和我，印在同一家人的两张单子上。</p>
 <p>我喉头干得发紧，刚张开嘴想问老汉那口鼎到底埋在柏冢哪一截，一阵钻心刺骨的灼痛，突地从我左侧肋骨深处窜了出来。</p>
 <p>不是普通的疼。朝东北的那半边身子，烧起来了。</p>
-<div class="pn"><a href="#c008">← 第8章 悬赏</a><a href="#c010">第10章 九个闸 →</a></div></article>
+<div class="pn"><a href="#c008">← 第8章 悬赏</a><a class="pn-mid" href="#toc">目录 · 第 9 / 30 章</a><a href="#c010">第10章 九个闸 →</a></div></article>
 <article id="c010">
+<div class="ch-head">
 <h2>第10章 九个闸</h2>
 <div class="hd">正月廿一夜至廿二·余九股（烧第一夜）</div>
-<div class="ver">最新稿·第2版·改于1212·指纹 3238a8aba18a　<b>待你审定</b></div>
+<div class="ver">最新稿·第2版·改于1212·指纹 3238a8aba18a　<b>待你审定</b> · 约 3856 字</div>
+</div>
 <p>不是发烧。是有人把一根烧红的细铁丝，顺着我左边的骨缝，朝东北一寸一寸往外抽。</p>
 <p>我本就面朝东南炭盆靠在西北冷炕沿上，东北柏冢正正对着我的左侧肩肋。那股灼痛钻透皮肉，我腰背一弓，整个人栽倒在凉炕席上，上下牙咬得咯咯作响，冷汗顺着额角滚成豆大的珠子。</p>
 <p>我忍着疼勉强睁开眼，朝左侧微偏过头，透过窑东偏北那扇歪斜木门板底下两尺高的暗缝望向漆黑的夜色。</p>
@@ -1163,11 +1236,13 @@ article hr::before{content:"◇";color:var(--mute);font-size:14px}
 <p>在呼啸的北风里，我自己在心里替他把后半句补全了：先人后来反悔了，不肯帮赵阙抽天下人的气，所以才叫山底下那一个害成了老宅地窖黑棺里那样。</p>
 <p>我哑着嗓子说出了这半句猜想。老汉站在崖边，既没有点头，也没有摇头。</p>
 <p>那一夜，东北方向的雾，一直红到了天亮。</p>
-<div class="pn"><a href="#c009">← 第9章 王家坬</a><a href="#c011">第11章 核图 →</a></div></article>
+<div class="pn"><a href="#c009">← 第9章 王家坬</a><a class="pn-mid" href="#toc">目录 · 第 10 / 30 章</a><a href="#c011">第11章 核图 →</a></div></article>
 <article id="c011">
+<div class="ch-head">
 <h2>第11章 核图</h2>
 <div class="hd">正月廿三夜·余九股（烧第三夜）</div>
-<div class="ver">最新稿·第3版·改于1212·指纹 205fbfa8ef98　<b>待你审定</b></div>
+<div class="ver">最新稿·第3版·改于1212·指纹 205fbfa8ef98　<b>待你审定</b> · 约 6476 字</div>
+</div>
 <p>柴油三轮车在背阴土路上颠得骨头散架，冷风顺着帆布棚缝往领口里灌。沿途路过的三四个村口，青砖墙、电线杆、磨坊山墙上，隔几里就糊着一张雪白的通告，贴的都是我的脸。</p>
 <p>钱满从柏冢外头荒窑里起出他原先运家伙藏着的旧柴油三轮，我们昨夜绕了一百多里背沟土路，白天把三轮推进半坡一孔荒砖窑里熬过整日，入夜才借着黑摸回这道塬。左肋里朝东北那一股已经连着烧到第三夜，不是火燎，是一根烧红的铁丝卡在骨缝里，隔几步便朝东北方向细细抽一下，扯得半边身子发木发潮。</p>
 <p>守灵那一夜，那张血图就在我家堂屋脚底下，我满脑子想的是逃。图是给打算走的人看的，不是给逃的人看的。直到柏冢方坑底下亲眼见过石门缝里那一吸一停的活气，直到王家坬崖畔亲眼看见满塬几十座村子的灰雾折腰往东北一个眼儿里咽，我才算彻底认了这笔账：想安住柏冢底下那口头鼎，得先摸清它的回路在哪儿；而那张录着九条回路的皮，就铺在我家地窖黑棺里，全天下只有我这双眼读得出来。</p>
@@ -1305,11 +1380,13 @@ article hr::before{content:"◇";color:var(--mute);font-size:14px}
 <p>我心口却没有松下去，盯着砖地上那撮急切掐灭的烟灰，喉咙发干。</p>
 <p>老汉收回马灯，拧灭了灯芯，转过身望向窗纸外头渐渐透亮的天色，声音冷得像门外冻硬的荒沟：</p>
 <p>“十万块推得开的，是院墙。天黑就走。”</p>
-<div class="pn"><a href="#c010">← 第10章 九个闸</a><a href="#c012">第12章 围（附：她的册子第一页） →</a></div></article>
+<div class="pn"><a href="#c010">← 第10章 九个闸</a><a class="pn-mid" href="#toc">目录 · 第 11 / 30 章</a><a href="#c012">第12章 围（附：她的册子第一页） →</a></div></article>
 <article id="c012">
+<div class="ch-head">
 <h2>第12章 围（附：她的册子第一页）</h2>
 <div class="hd">正月廿四·余九股（烧第四夜）</div>
-<div class="ver">最新稿·第3版·改于1212·指纹 5381b7f6f7e8　<b>待你审定</b></div>
+<div class="ver">最新稿·第3版·改于1212·指纹 5381b7f6f7e8　<b>待你审定</b> · 约 4696 字</div>
+</div>
 <p>我没等到天黑。</p>
 <p>柴油三轮白天上不得塬路，满县村口电线杆上贴的都是我的脸，照规矩我们三个只能在老宅这院里生熬过一个白天，等天擦黑再走。</p>
 <p>西间暗门泥皮上那只张开五指的手印，老汉天亮前已经断明白了：“要喊人的不推门，站在院外喊一嗓子就够。推了推不开、一声不吭转身走的，是等你的那一拨。等你的，不伤你。”</p>
@@ -1406,27 +1483,29 @@ article hr::before{content:"◇";color:var(--mute);font-size:14px}
 <p>东北。柏冢。</p>
 <p>左肋里那道已经连烧三夜的细铁丝，刚一踏上东北向的冻土路，便像被风煽旺的暗炭，第四夜的滚烫顺着骨缝再次烧了起来。</p>
 <hr>
-<p>（附页：她的册子第一页。这一页，我是很久以后才读到的，照抄在此。）</p>
-<p>正月廿四。</p>
-<p>早起在镇口摊上喝了一碗稀米汤，啃了半个凉馍。米汤太稀，照得见碗底。</p>
-<p>天亮后去镇邮政所。没去窗口办事，先绕到外墙根最角落那个生锈的废旧箱格里摸了摸，摸到一张折成细条的旧信纸。</p>
-<p>是师父的字。</p>
-<p>他写字的时候也数着气，写三两个字就要停一下换气，气断的地方，毛笔尖在纸上多停半息，墨便洇出一个极小的黑圆点。</p>
-<p>正面只有六个字，中间洇着两个黑点：</p>
-<p>护住他，送他走。</p>
-<p>把纸条贴肉藏好，摸了摸左小臂内侧绑着的旧牛皮套。这把刀是爹娘留的，鞘口那圈铜箍已经磨得发青。</p>
-<p>转回邮政所临街敞着的大门口经过时，里头玻璃邮票柜台前正站着个买邮票的男人。四十来岁，穿件洗旧的短夹克，领子竖着。他站在邮票柜台前，眼睛却压根没看柜台里的邮票，只隔着敞开的门框极稳地扫了一眼我的手。</p>
-<p>他紧跟着迈出邮政所大门，与我擦肩而过，没有回头，极轻地丢给我一句话：</p>
-<p>“洞他们撑到第三天了。他会回来。”</p>
-<p>走出镇口背风处，我又把师父那张纸条摸出来看了一遍。</p>
-<p>我把纸翻到了背面。</p>
-<p>纸背上还有一行字，墨色比正面的更新，像是写完正面、停下来喘过一大口气后才添上去的：</p>
-<p>别让他知道是谁叫你护的。</p>
-<div class="pn"><a href="#c011">← 第11章 核图</a><a href="#c013">第13章 斜口 →</a></div></article>
+<p class="appendix-note">（附页：她的册子第一页。这一页，我是很久以后才读到的，照抄在此。）</p>
+<p class="appendix-p">正月廿四。</p>
+<p class="appendix-p">早起在镇口摊上喝了一碗稀米汤，啃了半个凉馍。米汤太稀，照得见碗底。</p>
+<p class="appendix-p">天亮后去镇邮政所。没去窗口办事，先绕到外墙根最角落那个生锈的废旧箱格里摸了摸，摸到一张折成细条的旧信纸。</p>
+<p class="appendix-p">是师父的字。</p>
+<p class="appendix-p">他写字的时候也数着气，写三两个字就要停一下换气，气断的地方，毛笔尖在纸上多停半息，墨便洇出一个极小的黑圆点。</p>
+<p class="appendix-p">正面只有六个字，中间洇着两个黑点：</p>
+<p class="appendix-p">护住他，送他走。</p>
+<p class="appendix-p">把纸条贴肉藏好，摸了摸左小臂内侧绑着的旧牛皮套。这把刀是爹娘留的，鞘口那圈铜箍已经磨得发青。</p>
+<p class="appendix-p">转回邮政所临街敞着的大门口经过时，里头玻璃邮票柜台前正站着个买邮票的男人。四十来岁，穿件洗旧的短夹克，领子竖着。他站在邮票柜台前，眼睛却压根没看柜台里的邮票，只隔着敞开的门框极稳地扫了一眼我的手。</p>
+<p class="appendix-p">他紧跟着迈出邮政所大门，与我擦肩而过，没有回头，极轻地丢给我一句话：</p>
+<p class="appendix-p">“洞他们撑到第三天了。他会回来。”</p>
+<p class="appendix-p">走出镇口背风处，我又把师父那张纸条摸出来看了一遍。</p>
+<p class="appendix-p">我把纸翻到了背面。</p>
+<p class="appendix-p">纸背上还有一行字，墨色比正面的更新，像是写完正面、停下来喘过一大口气后才添上去的：</p>
+<p class="appendix-p">别让他知道是谁叫你护的。</p>
+<div class="pn"><a href="#c011">← 第11章 核图</a><a class="pn-mid" href="#toc">目录 · 第 12 / 30 章</a><a href="#c013">第13章 斜口 →</a></div></article>
 <article id="c013">
+<div class="ch-head">
 <h2>第13章 斜口</h2>
 <div class="hd">正月廿五·余九股（烧第五夜）</div>
-<div class="ver">最新稿·第3版·改于1212·指纹 47040df80c53　<b>待你审定</b></div>
+<div class="ver">最新稿·第3版·改于1212·指纹 47040df80c53　<b>待你审定</b> · 约 3377 字</div>
+</div>
 <p>入夜，我走不成直线。</p>
 <p>左肋里那一道已经连烧了五夜的东北股，把半边骨缝扯得像一根越拧越紧的弓弦。迈步在漆黑荒沟里往前赶，我左脚总是不由自主比右脚多迈出半寸，走不出十步，整个人便斜斜往东北柏冢那头偏。</p>
 <p>钱满看我连着两次差点一脚踩空滑进干沟坎里，啧了一声，从腰后解下一根手指粗的陈年旧草绳，利索地在我棉袄腰间缠了两圈打成活结，另一头拴在自己瘦削的腰上，拽紧了试了试力道：“走吧记者，今黑俺当恁的犁套，偏一步俺拽恁一步。”</p>
@@ -1436,7 +1515,7 @@ article hr::before{content:"◇";color:var(--mute);font-size:14px}
 <hr>
 <p>七八里夜路熬到尽头，柏冢工地那圈长长的蓝铁皮围挡再次横在黑夜里。</p>
 <p>从外围看，现实世界依旧运转得规规矩矩。工地大门口悬着公安的冷白登记灯，蓝铁皮大门上交叉贴着县文保所盖红章的白纸封条，一道接一道的警戒线拉得像模像样。可退上大门外半截背风土塄往围挡里一瞅，整座内场黑漆漆死寂一片，彩钢板房全灭了灯，连半个人影都没有。唯独内场口新立着一块反光蓝漆铁牌，借着灯影余光，清晰印着五个白字：</p>
-<p>专业排险区。</p>
+<p class="doc-line">专业排险区。</p>
 <p>大门登记灯底下，一个裹着厚旧军大衣的值夜汉子正缩在折叠椅上歪头打盹，脚边烤着一只炭灰半熄的铁皮炉子。</p>
 <p>钱满拍了拍我的腰绳，压低嗓子朝围挡西侧扬了扬下巴：“走俺前头蹲过三宿的那道豁口。”</p>
 <p>三人猫低腰身，贴着冰凉的蓝铁皮外墙根一步步往西侧挪。离豁口还剩十几步远，冻硬的碎砖块在钱满鞋底轻轻咯吱响了一声。</p>
@@ -1495,11 +1574,13 @@ article hr::before{content:"◇";color:var(--mute);font-size:14px}
 <p>老汉从头到尾没有说行，也没有说不行。</p>
 <p>他抬起左手，将铜皮马灯的灯芯往上拧亮了半分。昏黄的灯光拓开一尺，照清了她清冷无波的半张侧脸。</p>
 <p>独眼老汉提着灯，一步一步走到她面前站定，缓缓抬起枯瘦的右手，朝她垂在身侧的左腕，伸出了两根指头。</p>
-<div class="pn"><a href="#c012">← 第12章 围（附：她的册子第一页）</a><a href="#c014">第14章 同行 →</a></div></article>
+<div class="pn"><a href="#c012">← 第12章 围（附：她的册子第一页）</a><a class="pn-mid" href="#toc">目录 · 第 13 / 30 章</a><a href="#c014">第14章 同行 →</a></div></article>
 <article id="c014">
+<div class="ch-head">
 <h2>第14章 同行</h2>
 <div class="hd">正月廿五夜·余九股（烧第五夜）</div>
-<div class="ver">最新稿·第3版·改于1212·指纹 643940007acb　<b>待你审定</b></div>
+<div class="ver">最新稿·第3版·改于1212·指纹 643940007acb　<b>待你审定</b> · 约 2986 字</div>
+</div>
 <p>老汉的两根枯指头搭上了她的左腕。</p>
 <p>不是擒拿，像旧郎中号脉。他就那么稳稳搭了片刻，左手提着的铜皮马灯顺势往下垂了半寸，昏黄灯影正好掠过她那件深灰色旧夹克的左袖口。</p>
 <p>袖口微松半寸，里头紧绑在小臂骨上的黑牛皮鞘口露了出来，那一圈泛着暗青古锈的旧铜箍在昏黄灯光里冷冷反了一下微光。</p>
@@ -1562,11 +1643,13 @@ article hr::before{content:"◇";color:var(--mute);font-size:14px}
 <p>没有人接话。</p>
 <p>我们转过身，面朝斜洞更深处的漆黑。老汉提着那盏仅剩的铜皮马灯往前迈出两步，微弱的灯影穿过十来步潮湿的青砖残道，照上了一堵巨大、冰冷、严丝合缝的青灰色石头。</p>
 <p>前头，是那道门。</p>
-<div class="pn"><a href="#c013">← 第13章 斜口</a><a href="#c015">第15章 石门 →</a></div></article>
+<div class="pn"><a href="#c013">← 第13章 斜口</a><a class="pn-mid" href="#toc">目录 · 第 14 / 30 章</a><a href="#c015">第15章 石门 →</a></div></article>
 <article id="c015">
+<div class="ch-head">
 <h2>第15章 石门</h2>
 <div class="hd">正月廿五夜至廿六·余九股（烧第五夜）</div>
-<div class="ver">最新稿·第3版·改于1212·指纹 4e914f62453d　<b>待你审定</b></div>
+<div class="ver">最新稿·第3版·改于1212·指纹 4e914f62453d　<b>待你审定</b> · 约 3390 字</div>
+</div>
 <p>同一道门。四天前一架铁没顶开它，埋了两个人。</p>
 <p>新修的斜洞在封土深处绕过那截塌死的官方墓道，转过一道短弯，尽头接出来的，竟还是那道两千年前的青灰色内层石门。两扇整石依旧严丝合缝嵌在石槽里，左右门框边那两道一寸深的槽口上，四天前明黄液压顶架钢爪咬断后留下的几道新鲜发白的铁划痕，在昏黄马灯光影里扎眼得很。</p>
 <p>我靠在青砖墙边停住脚。左肋里那股已经烧了五夜的东北线，到了这道门跟前反而静了下来，不再抽着往外扯，像游子走到了门槛前，只沉沉往门缝那一线里贴着。</p>
@@ -1645,11 +1728,13 @@ article hr::before{content:"◇";color:var(--mute);font-size:14px}
 <p>钱满手里原本刚划亮一根准备照脚底的木梗火柴，火苗已经舔过半截木梗、一路烧到了他两根瘦指根的皮肉前头，他连眼皮都没眨一下，竟忘了掐。</p>
 <p>老汉提着马灯的手停在半空，沈鸢那双永远不起波澜的黑眼睛，此刻一动不动钉在我的脸侧。</p>
 <p>三个人六只眼睛，一动不动看着我的左鬓。</p>
-<div class="pn"><a href="#c014">← 第14章 同行</a><a href="#c016">第16章 一绺 →</a></div></article>
+<div class="pn"><a href="#c014">← 第14章 同行</a><a class="pn-mid" href="#toc">目录 · 第 15 / 30 章</a><a href="#c016">第16章 一绺 →</a></div></article>
 <article id="c016">
+<div class="ch-head">
 <h2>第16章 一绺</h2>
 <div class="hd">正月廿六·余九股（烧过五夜）</div>
-<div class="ver">最新稿·第3版·改于1212·指纹 a3b739df4c0a　<b>待你审定</b></div>
+<div class="ver">最新稿·第3版·改于1212·指纹 a3b739df4c0a　<b>待你审定</b> · 约 3450 字</div>
+</div>
 <p>白了一绺。左鬓，两指宽，从梢到根。</p>
 <p>我伸手摸上自己左耳上方那片发凉的鬓角，指尖捻住一根扯下来，凑到钱满手里那根快烧透的火柴苗前细看。</p>
 <p>根部没有一点黑茬。整根头发雪白发亮，像从七十岁老人头上剪下来的银丝。</p>
@@ -1663,7 +1748,7 @@ article hr::before{content:"◇";color:var(--mute);font-size:14px}
 <p>他转过那只好眼，直直盯进我发酸发红的眼仁里，把界限一句一句钉进我耳朵里：</p>
 <p>“看，不折；拿眼去接，才折。”</p>
 <p>我背靠着冰冷的青石门框，从棉袄兜里摸出本子和笔，避开前头画满回路的那几页，往后翻开一张崭新的白纸，在本页最顶头工工整整记下这双眼的第一笔折账：</p>
-<p>白光，一绺。</p>
+<p class="doc-line">白光，一绺。</p>
 <p>握着笔杆的右手压不住微微发抖，末一笔拖出了一道细细的蓝岔。</p>
 <p>合上本子揣回兜里，脑子里凭空浮出另一颗头来。十六岁我赌气离家那年，爷爷坐在坡底班车牌前送我，满头还是黑多白少的花白头发；正月十五夜里我赶回堂屋灵床跟前掀开黄表纸，他一头头发已经彻底白透了。那七年里，那颗头是怎么一根一根白完的，我一眼也没看见。</p>
 <p>就两行念头，没再往下想。</p>
@@ -1723,11 +1808,13 @@ article hr::before{content:"◇";color:var(--mute);font-size:14px}
 <p>新扎的，白纸还没被暗河水泡烂。灯座正中插着一截指头粗的白蜡，才刚刚烧下去一指长，上头那截棉芯黑漆漆的，早就灭了。</p>
 <p>钱满把马灯递回给老汉护好，蹲下身探出两根瘦长手指把那盏湿漉漉的纸灯从黑水里捞起来，指腹往蜡烛头上一捻，抬起头看了一眼老汉和我，脸色冷得像水里的石头：</p>
 <p>“蜡油还是软的。”</p>
-<div class="pn"><a href="#c015">← 第15章 石门</a><a href="#c017">第17章 河灯 →</a></div></article>
+<div class="pn"><a href="#c015">← 第15章 石门</a><a class="pn-mid" href="#toc">目录 · 第 16 / 30 章</a><a href="#c017">第17章 河灯 →</a></div></article>
 <article id="c017">
+<div class="ch-head">
 <h2>第17章 河灯</h2>
 <div class="hd">正月廿六·余九股（烧过五夜）</div>
-<div class="ver">最新稿·第3版·改于1212·指纹 65625d217703　<b>待你审定</b></div>
+<div class="ver">最新稿·第3版·改于1212·指纹 65625d217703　<b>待你审定</b> · 约 3722 字</div>
+</div>
 <p>钱满捻完蜡油松开手，那盏纸糊的小灯重新落回黑水，新扎的白纸还没泡烂，一截白蜡才烧了一指，芯子黑的，蜡油还软，顺着黑漆漆的暗河慢悠悠往下游没了影。</p>
 <p>关中塬上正月十五元宵夜，各家都要去坟上送灯，那是点给亡人照路的。头七那天我被关在柏冢十米深的方坑里，下的是另一座坟，连一柱香、一盏灯都没替爷爷点上。我欠他的那一盏灯，此刻在几百尺黄土底下的黑河里漂到我脚下，竟然是灭的。</p>
 <p>不到两分钟，上游黑水里又悠悠晃晃漂下来第二盏。紧接着，是第三盏。</p>
@@ -1814,11 +1901,13 @@ article hr::before{content:"◇";color:var(--mute);font-size:14px}
 <p>“不过一年。”</p>
 <p>他甚至没从腰里抽那把从不离身的钢尺，盯着那排间距齐整的六个土包，嗓音干涩得发哑：</p>
 <p>“这不是坟。正经坟不这么埋。这是……料。”</p>
-<div class="pn"><a href="#c016">← 第16章 一绺</a><a href="#c018">第18章 耳室 →</a></div></article>
+<div class="pn"><a href="#c016">← 第16章 一绺</a><a class="pn-mid" href="#toc">目录 · 第 17 / 30 章</a><a href="#c018">第18章 耳室 →</a></div></article>
 <article id="c018">
+<div class="ch-head">
 <h2>第18章 耳室</h2>
 <div class="hd">正月廿六·余九股（烧过五夜）</div>
-<div class="ver">最新稿·第3版·改于1212·指纹 1422d2ca8b7c　<b>待你审定</b></div>
+<div class="ver">最新稿·第3版·改于1212·指纹 1422d2ca8b7c　<b>待你审定</b> · 约 3991 字</div>
+</div>
 <p>岸壁上凿着一间石屋。屋门口的水泥地上，整整齐齐码着一排亮黄色的安全帽。</p>
 <p>一共六顶。每顶帽檐侧边都贴着黑底白字的编号签，落了薄薄一层地下河潮灰，没人领回。</p>
 <p>这原本是两千年前开山修道的旧匠室，如今被上游那伙人改成了地下料间。靠石壁支着一张折叠铁腿桌，桌上堆着一摞厚厚的空白表格；门边石墙上挂着一块擦得发亮的蓝边白铁皮工序牌；桌子正当中搁着一只红壳铁皮暖水壶。</p>
@@ -1829,7 +1918,7 @@ article hr::before{content:"◇";color:var(--mute);font-size:14px}
 <p>我强压下心头那股发凉的急喘，侧身走到石壁前，钱满把裂罩马灯交还给老汉护稳，借着暗黄微光，我先看那块铁皮工序牌。</p>
 <p>牌头印着一行规整的黑宋体小字：“柏冢沟人畜饮水工程·井下专项”。</p>
 <p>底下是一张手写填写的作业进度表，工序栏里四个字冷得像冰刀：</p>
-<p>引导性试接。</p>
+<p class="doc-line">引导性试接。</p>
 <p>从“第一次”一直往下排到“第六次”，一行一个日子，一天不差。最末那一行，“第六次”，落着的日期是：二〇〇五年十二月十七日。</p>
 <p>铁皮牌下脚另拿图钉钉着一张折角发潮的《班前检查表》，头一栏工工整整印着规程：“放灯验气：檐口目视，间隔两分钟，记入檐即灭／过檐不灭；过檐不灭方可下行接班，灭则不下行、回上游候令。”</p>
 <p>表格往后翻，最近一连六班“石门上游岩檐段”的登记格里，格格都只填着同一个字：</p>
@@ -1841,7 +1930,7 @@ article hr::before{content:"◇";color:var(--mute);font-size:14px}
 <p>底下几十张全是空白的“引导性试接”单。唯独压在最上头的那一张，跟底下每一张都不同。</p>
 <p>工序栏里端端正正打印着四个黑字：正式接入。</p>
 <p>姓名栏里不是空着的，是用激光打印机打上去的两个宋体黑字：</p>
-<p>苏衍。</p>
+<p class="doc-line">苏衍。</p>
 <p>日期栏空着。签字栏空着。</p>
 <p>门口六顶安全帽，河滩六个新土包，桌上第七张单子。</p>
 <p>我指尖发冰，一声不吭将那张印着我名字的第七张确认单对折两次，贴肉揣进了棉袄内兜。</p>
@@ -1876,7 +1965,7 @@ article hr::before{content:"◇";color:var(--mute);font-size:14px}
 <p>第一张是一份填齐了字的确认单。纸页右上角端端正正盖着一枚鲜红的“随附联”方戳，左边纸沿带着半排撕开后的锯齿骑缝编号。</p>
 <p>钱满扫了一眼那半排骑缝号，冷笑了一声：“存根在发单子那头手里攥着，撕开对号，跑不了账。”</p>
 <p>我往下看工序栏：引导性试接。最底下的批准签字栏右下角，端端正正压着一枚暗红大圆章，跟十万块悬赏和柏冢公函上是一个模子刻出来的“黎氏文化基金会”；圆章旁，黑色钢笔稳稳签着三个大字：</p>
-<p>黎东来。</p>
+<p class="doc-line">黎东来。</p>
 <p>三个字笔锋极硬，一笔不连，像拿刀子刻在纸上；最末那个“来”字，长长的一捺稳稳压在印刷格线上，一丝一毫也没探出格去。</p>
 <p>第二张纸，是一张填好了姓名地址、却还没来得及去邮局寄出去的邮政汇款单。汇款金额栏里歪歪扭扭写着八百元整，收款人栏里，是一个外乡女人的名字。</p>
 <p>钱不够买命。可他死前最后一笔打算寄回家的钱，就揣在贴着铜烟锅的胸兜里，连同那张带骑缝编号的随附联一起埋进了地下河滩。</p>
@@ -1908,11 +1997,13 @@ article hr::before{content:"◇";color:var(--mute);font-size:14px}
 <p>整整三天之后，二〇〇五年十二月二十日，那封盖着“黎氏文化基金会”大红圆章、点名要省报苏衍随队采访柏冢古墓的公函，落了款、盖了章。</p>
 <p>六个人试完了，确认常人绝按不开，他们才动身来找第七个。</p>
 <p>而那张印着“正式接入”、打印着我名字的第七张确认单，此刻正安静地折在我棉袄内兜里，贴着我的心口。</p>
-<div class="pn"><a href="#c017">← 第17章 河灯</a><a href="#c019">第19章 匠名墙 →</a></div></article>
+<div class="pn"><a href="#c017">← 第17章 河灯</a><a class="pn-mid" href="#toc">目录 · 第 18 / 30 章</a><a href="#c019">第19章 匠名墙 →</a></div></article>
 <article id="c019">
+<div class="ch-head">
 <h2>第19章 匠名墙</h2>
 <div class="hd">正月廿六夜·余九股（烧第六夜）</div>
-<div class="ver">最新稿·第3版·改于1212·指纹 ba98fb7b2fdc　<b>待你审定</b></div>
+<div class="ver">最新稿·第3版·改于1212·指纹 ba98fb7b2fdc　<b>待你审定</b> · 约 2933 字</div>
+</div>
 <p>暗河走到头，是一面墙。</p>
 <p>走出那片令人脊背发凉的河滩与料间，一行人再往上游拐过一道逼仄石缝，地下河水便在这里一头扎进黑漆漆的地下石缝消失不见。挡在正前方的，是一面高不见顶、宽达数丈的巨型青石影壁。</p>
 <p>壁上密密麻麻刻满了秦篆。</p>
@@ -1980,16 +2071,18 @@ article hr::before{content:"◇";color:var(--mute);font-size:14px}
 <p>可若不读这一行字，我这辈子就只能蒙着眼睛，踩着别人画好的步数、听着别人拣出来的话，一路糊里糊涂走到骊山底下。</p>
 <p>我抬起右手，稳稳握住横在眼前的那根冰凉旱烟锅，不轻不重地将它从我眼前拨开。</p>
 <p>“我读。”</p>
-<div class="pn"><a href="#c018">← 第18章 耳室</a><a href="#c020">第20章 读墙 →</a></div></article>
+<div class="pn"><a href="#c018">← 第18章 耳室</a><a class="pn-mid" href="#toc">目录 · 第 19 / 30 章</a><a href="#c020">第20章 读墙 →</a></div></article>
 <article id="c020">
+<div class="ch-head">
 <h2>第20章 读墙</h2>
 <div class="hd">正月廿六夜至廿七·余九股（烧第六夜）</div>
-<div class="ver">最新稿·第3版·改于1212·指纹 5bac7ac2cbe1　<b>待你审定</b></div>
+<div class="ver">最新稿·第3版·改于1212·指纹 5bac7ac2cbe1　<b>待你审定</b> · 约 3184 字</div>
+</div>
 <p>我把眼睛递了过去。</p>
 <p>不是凑近了看。是我撤掉了眼底最后那道收着的防备，照着老汉说的那个“接”字，拿这双二十三岁的眼睛，迎着墙后那股一吸一停的活气，生生接住了光洁青石深处沉着的那一行字。</p>
 <p>字不是被我看见的。是迎面撞进我脑仁里来的。</p>
 <p>先撞进来的是三个沉甸甸的大字：</p>
-<p>雍。定盘。</p>
+<p class="doc-line">雍。定盘。</p>
 <p>我喘着气念出声来。旁边捏着钢尺的钱满耳朵一尖，立刻听懂了这两个工匠行话，低声接了一句：“定盘，就是一把尺子的零头。余下八处鼎，高矮深浅、快慢节律，全得照着雍鼎这口零头来量。”</p>
 <p>话音没落，紧跟着撞进来的却不是字。</p>
 <p>是撕心裂肺的疼。</p>
@@ -2003,7 +2096,7 @@ article hr::before{content:"◇";color:var(--mute);font-size:14px}
 <p>停在了“吸”上。没有吐。</p>
 <p>我浑身冰冷，头皮发麻。我认得这个停法。柏冢石门缝里那一口憋死的气、王家坬崖畔上我亲眼看见的满塬几十座村落两千年连绵不绝的“咽”，竟然全是从先人这一撒手、这一撕起的头。</p>
 <p>剧痛飙到了顶点，仿佛有一只无形的铁手攥住我的后颈，硬按着我的脑袋，把石心深处最底下的那一整行十一个冷字，一字一钉砸进我的眼睛里：</p>
-<p>启阵。苏君自撤其位。主者困。</p>
+<p class="doc-line">启阵。苏君自撤其位。主者困。</p>
 <p>读完最末那个“困”字，我胸口一空。</p>
 <hr>
 <p>肺里那口气出去了。没有回来。</p>
@@ -2025,7 +2118,7 @@ article hr::before{content:"◇";color:var(--mute);font-size:14px}
 <p>后来我在路上偷偷试过许多回。正月十七夜里、还有刚才过那六十步死气岩檐时，我一口气硬憋到底还能数到四十个数；可从读完这面匠名墙这一刻起，我拼尽全力憋到底，最多只能数到三十三个数。</p>
 <p>整整七个数，永远没了。来时岩檐底下那六十步死气滩，如今我自己靠两条腿已经走不过去了；再走一回，就得像六十二岁的老汉一样，半道软倒、靠人拖着走。</p>
 <p>我抖着右手，摸出本子和笔，翻到记着“白光，一绺”的那一页折账，咬着牙在底下工工整整添上第二行：</p>
-<p>读墙，一口气，不还。</p>
+<p class="doc-line">读墙，一口气，不还。</p>
 <p>后头在路上试出那个准数，我才拿笔在括号里补了进去：四十→三十三。</p>
 <hr>
 <p>喘匀了十来口气，嗓子眼里的血腥味淡下去半分。我半坐在湿冷石地上，身后沈鸢一只手仍稳稳抵着我发颤的肩胛，没让我往地上栽。我撑着膝盖抬起头，把方才石心深处撞进脑子里的那十四个字，一字不差念给了他们三个人听：</p>
@@ -2063,11 +2156,13 @@ article hr::before{content:"◇";color:var(--mute);font-size:14px}
 <p>我左肋里那道烧过六夜的东北线，不再往远方飘，笔直朝着这面青石墙正后方滚烫地烧着、抽着。</p>
 <p>我伸出左手撑住冰冷刻满秦篆的石壁，一口气站直了发颤的身子，转过头盯着老汉，声音哑得像磨过的铁：</p>
 <p>“带我去看他坐过位子的那个东西。”</p>
-<div class="pn"><a href="#c019">← 第19章 匠名墙</a><a href="#c021">第21章 鼎 →</a></div></article>
+<div class="pn"><a href="#c019">← 第19章 匠名墙</a><a class="pn-mid" href="#toc">目录 · 第 20 / 30 章</a><a href="#c021">第21章 鼎 →</a></div></article>
 <article id="c021">
+<div class="ch-head">
 <h2>第21章 鼎</h2>
 <div class="hd">正月廿七·余九股（烧过六夜）</div>
-<div class="ver">最新稿·第3版·改于1212·指纹 7b2adff1043d　<b>待你审定</b></div>
+<div class="ver">最新稿·第3版·改于1212·指纹 7b2adff1043d　<b>待你审定</b> · 约 3782 字</div>
+</div>
 <p>墓的最深处没有棺材。</p>
 <p>转过匠名墙侧边那道仅容一人侧身钻过的窄石隙，眼前豁然开出一座半球形的天然暗窟。我原以为见着的会是省博物馆玻璃柜里那种青铜鼎，三条腿立在地上，朝天张着方口或圆口，满身绿锈。</p>
 <p>不是。</p>
@@ -2142,11 +2237,13 @@ article hr::before{content:"◇";color:var(--mute);font-size:14px}
 <p>“怎么修？”</p>
 <p>老汉蹲在鼎前，把手里那根黑木旱烟锅轻轻拄在青石地上。他低着头，很久没有动，也没有看我。</p>
 <p>“我不会。”</p>
-<div class="pn"><a href="#c020">← 第20章 读墙</a><a href="#c022">第22章 诊 →</a></div></article>
+<div class="pn"><a href="#c020">← 第20章 读墙</a><a class="pn-mid" href="#toc">目录 · 第 21 / 30 章</a><a href="#c022">第22章 诊 →</a></div></article>
 <article id="c022">
+<div class="ch-head">
 <h2>第22章 诊</h2>
 <div class="hd">正月廿七白日至入夜·余九股（烧第七夜）</div>
-<div class="ver">最新稿·第3版·改于1212·指纹 94ed9a9e1eae　<b>待你审定</b></div>
+<div class="ver">最新稿·第3版·改于1212·指纹 94ed9a9e1eae　<b>待你审定</b> · 约 4460 字</div>
+</div>
 <p>樗里守了两千年门，没有一个人会修门里的东西。</p>
 <p>“咋办？”我盯着蹲在乌青巨鼎跟前的独眼老汉。</p>
 <p>“先看。”</p>
@@ -2259,11 +2356,13 @@ article hr::before{content:"◇";color:var(--mute);font-size:14px}
 <p>惨白的强光从宽阔石门外铺天盖地灌了进来。不是火柴，不是马灯。</p>
 <p>是电的光。白的。死的。</p>
 <p>不是我们的灯。</p>
-<div class="pn"><a href="#c021">← 第21章 鼎</a><a href="#c023">第23章 照路的人 →</a></div></article>
+<div class="pn"><a href="#c021">← 第21章 鼎</a><a class="pn-mid" href="#toc">目录 · 第 22 / 30 章</a><a href="#c023">第23章 照路的人 →</a></div></article>
 <article id="c023">
+<div class="ch-head">
 <h2>第23章 照路的人</h2>
 <div class="hd">正月廿七夜·余九股（烧第七夜）</div>
-<div class="ver">最新稿·第3版·改于1212·指纹 9cac5f1721ee　<b>待你审定</b></div>
+<div class="ver">最新稿·第3版·改于1212·指纹 9cac5f1721ee　<b>待你审定</b> · 约 3416 字</div>
+</div>
 <p>他们没有冲过来。</p>
 <p>他们在架灯。</p>
 <p>惨白发冷的强光从鼎室北侧那道宽敞的石拱门外滚滚压进来，逼得我下意识抬手遮住眼。强光里，七八个穿着深蓝工程工装、脚蹬黑胶靴、头戴编号亮黄安全帽的男人正沉默而有条不紊地忙碌着。</p>
@@ -2319,7 +2418,7 @@ article hr::before{content:"◇";color:var(--mute);font-size:14px}
 <p>那张从头到尾纹丝不乱的官面脸，头一回硬生生滞住。</p>
 <p>他眼底飞快掠过一丝冰冷的意外，大概从没料到这只被赶进套子里的兔子不仅敢咬人，还一眼看破了他脚底下连他自己都没察觉的铜气暗缝。</p>
 <p>僵持了几秒。他不敢签自己的私人真名，伸手从胸袋拔出黑杆钢笔，拧开笔帽，板着一张毫无温度的脸，凑到我摊开的采访本单背，力透纸背签下了一个冷冰冰的工号：</p>
-<p>07-照。</p>
+<p class="doc-line">07-照。</p>
 <p>我把夹着签了工号单子的本子合拢揣回怀里。他合上笔帽，转过身，朝身后一排工装工人抬手一挥，声音冷硬：</p>
 <p>“听见了。把电瓶箱和盘在气缝上的主线全往后拖二十步，绕开这道地缝，只留长杆灯架远远照着，人全退到暗河拐角外头候着。”</p>
 <p>七八个工人面面相觑，随即手忙脚乱弯腰去抬沉重的电瓶箱、拖拽盘在一起的粗黑电缆，原本铁板一块的队列立时乱成了一团。</p>
@@ -2341,11 +2440,13 @@ article hr::before{content:"◇";color:var(--mute);font-size:14px}
 <p>白灰线外，那位胸袋插笔、腋夹文件夹的领头人最后弯腰扶正了白灰线外侧最后一盏长杆灯的角度，退后半步，整了整夹克袖口。</p>
 <p>他越过沈鸢横在当中的那截暗哑刀身，朝我极有礼貌地点了点头，语气温和得让人骨头缝里发寒：</p>
 <p>“苏记者，请。”</p>
-<div class="pn"><a href="#c022">← 第22章 诊</a><a href="#c024">第24章 安 →</a></div></article>
+<div class="pn"><a href="#c022">← 第22章 诊</a><a class="pn-mid" href="#toc">目录 · 第 23 / 30 章</a><a href="#c024">第24章 安 →</a></div></article>
 <article id="c024">
+<div class="ch-head">
 <h2>第24章 安</h2>
 <div class="hd">正月廿七后半夜·余九股→余八股</div>
-<div class="ver">最新稿·第3版·改于1212·指纹 6d9480d1cc3c　<b>待你审定</b></div>
+<div class="ver">最新稿·第3版·改于1212·指纹 6d9480d1cc3c　<b>待你审定</b> · 约 3834 字</div>
+</div>
 <p>我是在仇人打的灯底下跪下去的。</p>
 <p>不跪，先烧死的是我。</p>
 <p>十几盏雪白的碘钨灯直直打在我的后背上，连棉袄后襟上沾着的关中黄泥都照得清清楚楚，像给一个马上要下深井的苦力打着灯。</p>
@@ -2451,11 +2552,13 @@ article hr::before{content:"◇";color:var(--mute);font-size:14px}
 <p>水中央高高立着三座冷硬宽阔的青石台。当中那一座，空着。</p>
 <p>左边那座青石台上，仰面静静躺着一个五十上下、瘦削得像县里管档案的中年男人。</p>
 <p>听见了什么似的，他的身子没有动，眼珠也没有动，只把整张灰白苍老的脸，又慢又稳地朝我转了过来。</p>
-<div class="pn"><a href="#c023">← 第23章 照路的人</a><a href="#c025">第25章 当面 →</a></div></article>
+<div class="pn"><a href="#c023">← 第23章 照路的人</a><a class="pn-mid" href="#toc">目录 · 第 24 / 30 章</a><a href="#c025">第25章 当面 →</a></div></article>
 <article id="c025">
+<div class="ch-head">
 <h2>第25章 当面</h2>
 <div class="hd">正月廿七后半夜·余八股</div>
-<div class="ver">最新稿·第3版·改于1212·指纹 3ea9ec71ee6b　<b>待你审定</b></div>
+<div class="ver">最新稿·第3版·改于1212·指纹 3ea9ec71ee6b　<b>待你审定</b> · 约 3129 字</div>
+</div>
 <p>九息。</p>
 <p>以我自己的呼吸计。事后我才知道，我这辈子头一回与两千年前那个人当面，统共只有这么长。</p>
 <p>第一息。</p>
@@ -2532,11 +2635,13 @@ article hr::before{content:"◇";color:var(--mute);font-size:14px}
 <p>“下一处问。”</p>
 <p>他连我会有下一处，都清清楚楚替我算好了。</p>
 <p>他知道我会去。</p>
-<div class="pn"><a href="#c024">← 第24章 安</a><a href="#c026">第26章 不走了 →</a></div></article>
+<div class="pn"><a href="#c024">← 第24章 安</a><a class="pn-mid" href="#toc">目录 · 第 25 / 30 章</a><a href="#c026">第26章 不走了 →</a></div></article>
 <article id="c026">
+<div class="ch-head">
 <h2>第26章 不走了</h2>
 <div class="hd">正月廿八·余八股（西股接班，头一夜烧）</div>
-<div class="ver">最新稿·第3版·改于1212·指纹 08c1d3c52651　<b>待你审定</b></div>
+<div class="ver">最新稿·第3版·改于1212·指纹 08c1d3c52651　<b>待你审定</b> · 约 4224 字</div>
+</div>
 <p>出墓，走的是他们的路。</p>
 <p>顺着白灰线外那道宽敞石拱门往暗河上游尽头走出一里来地，黑漆漆的溶岩顶裂开一道斜斜朝上的宽口子，石阶上还钉着工程队新铺的防滑角铁。钻出裂口外头，已经是柏冢梁另一侧一条偏僻冷清的荒沟。</p>
 <p>正月廿八的天已经大亮，惨白冬日挂在光秃秃的黄土梁顶。沟口平地上停着工程队那两辆深灰厢式车和越野车，驾驶室里隐约坐着人，见我们四个灰头土脸钻出裂口，没有一个人摇下车窗，也没有一个人下车拦，只安安静静目送着我们一瘸一拐拐上土路。</p>
@@ -2635,23 +2740,25 @@ article hr::before{content:"◇";color:var(--mute);font-size:14px}
 <p>我答不上来。豁子和老乡究竟是死了还是活了，工棚连夜清走的人都去了哪儿。这世上唯一答得上这句“人呢”的，只有印出那张悬赏、故意把伤亡那一栏留成空白的那只手。</p>
 <p>我就这么死在这孔烂窑里，这辈子就永远欠着那句“人呢”，永远欠着一个二十二岁后生娃的大名。</p>
 <p>我忍着右肩钻心的痛，伸出左手拉过手边那个本子，单手掀开，用牙咬开磨掉半边蓝漆的签字笔帽。左手食指上还缠着沈鸢给绕的那截沾灰白布条，笨拙地夹住笔杆，我先翻到最头一页，找到正月十八夜动身前写下的那道旧问“一个秦朝的死人，为什么不埋”，拿左手歪歪斜斜一笔划掉；随即往后翻开崭新的一页，在页心一笔一画写下一行歪斜却死硬的字：</p>
-<p>我得活到答得上这一句。</p>
+<p class="doc-line">我得活到答得上这一句。</p>
 <p>写完，我抬起头，盯着坐在微光里的独眼老汉，问出了压在心底整整一天一夜的最后一问：</p>
 <p>“玉里那一眼，坑底三座青石台，当中那一座空着。两千年前，我先人自己走到那个座上，他究竟定的哪一边？”</p>
 <p>老汉从膝盖上拿起那根自始至终没有点着的烟锅，俯身在旧布鞋鞋底上轻轻磕了磕，磕出一小撮干烟末。</p>
 <p>他盯着地上一豆微弱跳动的马灯火苗，看了很久，很久。</p>
 <p>“他定了一半。”</p>
-<div class="pn"><a href="#c025">← 第25章 当面</a><a href="#c027">第27章 账 →</a></div></article>
+<div class="pn"><a href="#c025">← 第25章 当面</a><a class="pn-mid" href="#toc">目录 · 第 26 / 30 章</a><a href="#c027">第27章 账 →</a></div></article>
 <article id="c027">
+<div class="ch-head">
 <h2>第27章 账</h2>
 <div class="hd">正月廿九·余八股</div>
-<div class="ver">最新稿·第3版·改于1212·指纹 214e8d120b64　<b>待你审定</b></div>
+<div class="ver">最新稿·第3版·改于1212·指纹 214e8d120b64　<b>待你审定</b> · 约 3532 字</div>
+</div>
 <p>听完老汉那四个字，钱满一大早下沟去镇上探风，晌午摸回烂窑的时候，整张瓜子脸白得发青。</p>
 <p>他手里没攥着什么通缉纸。他一钻进半塌的窑口就喘着粗气蹲了下来，连水都没顾上喝一口，直勾勾盯着我左耳上头那两指宽的白发：</p>
 <p>“记者，坏事了。俺在镇口三岔道亲眼看见贴新纸的几个人。那帮人不止往墙上刷浆糊，领头的手里另捏着一张刚洗出来的现场照片，站在路口上，把每一个路过的年轻后生都拦下来，挨个往左鬓角上细对！”</p>
 <p>我浑身血液像一下子凉透了。</p>
 <p>钱满从兜里摸出一张皱巴巴的新《寻人通报》摊在我膝头。通篇措辞跟八天前那张一模一样，唯独在“体貌特征”那一栏底下，新添了一行扎眼的黑体小字：</p>
-<p>左鬓有一绺白发。</p>
+<p class="doc-line">左鬓有一绺白发。</p>
 <p>我盯着那七个黑字，脊背泛起一阵彻骨的寒意。</p>
 <p>这绺白发是正月廿六凌晨在柏冢地底那道青灰石门前白出来的。这世上见过我这绺白发的，除了眼下这孔烂窑里的三个人，就只有正月廿七夜里站在鼎室白灰线外头那两拨人。</p>
 <p>不过两天工夫，地底墓室里那双眼睛看见的特征，已经清清楚楚印上了地面官面的红戳通告，发到了镇口每一个查人的手里。</p>
@@ -2706,9 +2813,9 @@ article hr::before{content:"◇";color:var(--mute);font-size:14px}
 <p>我翻出省报最后发的薪水和凑剩下的散票，数出整整八百块钱压在砖头下，展开钱满晌午探风时从镇邮政所柜台角顺回来的那张空白邮政汇款单。</p>
 <p>收款人姓名、地址，照着手机里记下的外乡女人名字一笔一画填齐。</p>
 <p>笔尖落到左下角“汇款人姓名”那一格时，我顿了顿，工工整整写下了两个真字：</p>
-<p>苏衍。</p>
+<p class="doc-line">苏衍。</p>
 <p>又在最底下的附言栏里，一笔一画填进四个字：</p>
-<p>他没有跑。</p>
+<p class="doc-line">他没有跑。</p>
 <p>站在炕沿边上的沈鸢垂眼盯着汇款人那一栏墨迹未干的真名，冷声提醒了一句：“写了真名，邮局一入账，就有人知道你在哪儿。”</p>
 <p>我吹干墨迹，把八百块钱和汇款单严严实实夹在一处折齐，递到她手里，抬头迎着她的眼睛轻轻答了一个字：</p>
 <p>“嗯。”</p>
@@ -2728,11 +2835,13 @@ article hr::before{content:"◇";color:var(--mute);font-size:14px}
 <p>独眼老汉把那根枯硬的手指重重按在极西那一点上，伸出另一只手，一点一点把桌上那盏裂罩马灯的灯芯捻小了一半。</p>
 <p>昏黄发暗的光影里，他声音低得像从沙子底下渗出来：</p>
 <p>“那儿，死过一座城。”</p>
-<div class="pn"><a href="#c026">← 第26章 不走了</a><a href="#c028">第28章 骊山 →</a></div></article>
+<div class="pn"><a href="#c026">← 第26章 不走了</a><a class="pn-mid" href="#toc">目录 · 第 27 / 30 章</a><a href="#c028">第28章 骊山 →</a></div></article>
 <article id="c028">
+<div class="ch-head">
 <h2>第28章 骊山</h2>
 <div class="hd">二月初二·余八股</div>
-<div class="ver">最新稿·第3版·改于1212·指纹 1e852c8d9d19　<b>待你审定</b></div>
+<div class="ver">最新稿·第3版·改于1212·指纹 1e852c8d9d19　<b>待你审定</b> · 约 4402 字</div>
+</div>
 <p>班车开出镇子二十里，司机接了一个电话，从后视镜里看了我三回。</p>
 <p>二月初二天刚蒙蒙亮，镇上邮政所的绿铁门刚拉开一道缝，沈鸢就头一个走进去，把那张夹着八百块钱、汇款人一栏工工整整签着“苏衍”、附言写着“他没有跑”的汇款单递进了玻璃柜台，拿了回执便转身登上了西去的班车。</p>
 <p>老旧的县际班车喷着黑烟，颠颠簸簸从我家那道关中黄土塬底下开了过去。车窗外冬末的塬坡光秃秃一片枯黄，爷爷新圆过的坟头，就静静立在高高的塬畔边上。</p>
@@ -2812,7 +2921,7 @@ article hr::before{content:"◇";color:var(--mute);font-size:14px}
 <p>老汉收回手，望着车窗外渐渐远去的秦陵封土，声音低沉沧桑：</p>
 <p>“这条先西后东、最后归骊山的次序，从来不是哪个人坐在桌边嘴上立的规矩。两千年前，是你那位先人拿他自己的一副肉身，一处一处硬试出来的。他当年，也跟你今天一样，乱过一回。”</p>
 <p>我靠在冰凉的车窗玻璃上，抖着手摸出本子和笔，翻开那页写着“白光，一绺”、“读墙，一口气（四十→三十三），不还”的折账页，咬着牙一笔一画添上了第三行：</p>
-<p>越次，一齐咬。</p>
+<p class="doc-line">越次，一齐咬。</p>
 <hr>
 <p>大巴车在西临高速上跑得飞快，渐渐把临潼甩在了身后。</p>
 <p>恍惚间，耳边似乎还回荡着景区石板路上那些卖泥俑小贩此起彼伏的吆喝声，十块钱三个。还有讲解员小喇叭里那句被游客们当成闲篇听的“没能等到长生不老药”。</p>
@@ -2821,11 +2930,13 @@ article hr::before{content:"◇";color:var(--mute);font-size:14px}
 <p>他一点也不催我。</p>
 <p>刚才我站在他头顶上流鼻血的时候，他甚至连一眼都没抬起来看我。因为他算得清清楚楚，我抄不了近路。他只需要安安静静躺在那里，等我照着先人拿肉身试出来的次序，一步一步绕完九州那一整大圈，最后自己走回今天我跪过的这块地方。</p>
 <p>然后，往下。</p>
-<div class="pn"><a href="#c027">← 第27章 账</a><a href="#c029">第29章 另一头·一口气 →</a></div></article>
+<div class="pn"><a href="#c027">← 第27章 账</a><a class="pn-mid" href="#toc">目录 · 第 28 / 30 章</a><a href="#c029">第29章 另一头·一口气 →</a></div></article>
 <article id="c029">
+<div class="ch-head">
 <h2>第29章 另一头·一口气</h2>
 <div class="hd">正月廿七后半夜（并及二月初一）</div>
-<div class="ver">最新稿·第2版·改于1212·指纹 33ea527421c7　<b>待你审定</b></div>
+<div class="ver">最新稿·第2版·改于1212·指纹 33ea527421c7　<b>待你审定</b> · 约 2012 字</div>
+</div>
 <p>这一章里的事，我都不在场。</p>
 <p>三样东西是很久以后才辗转落到我手里的：一本从头到尾只记数的旧日册，一通存了编号的电话录音文字档，还有一封一直夹在她随身册子里的短笺。</p>
 <p>我照着原样抄下来。抄不出的地方，只照着纸上的数，一笔一笔往回写。</p>
@@ -2877,7 +2988,7 @@ article hr::before{content:"◇";color:var(--mute);font-size:14px}
 <p>这是老人写给徒弟的信。</p>
 <p>他连提笔写字也离不开数气。一笔起落顺着一口薄气走，每逢气断换息的那一刹，毛笔尖在粗棉纸上微微一停，墨汁便顺着纸纤维晕开一个不大不小的黑墨点。</p>
 <p>上一封带着这种墨点的信，是正月廿四那天在关中镇上被取走的。那封信上写的是六个字：</p>
-<p>护住他，送他走。</p>
+<p class="doc-line">护住他，送他走。</p>
 <p>这一封新信写于正月廿七后半夜。老人写罢吹干墨迹，照例折进无字素纸套里，当夜便交给了铺子里一个腿脚利索的年轻后生。那后生半个字也没多问，把信贴肉揣进棉衣内兜，连夜登上了开往北方的长途列车。</p>
 <p>二月初一清早。</p>
 <p>关中柏冢附近那个偏僻小镇，邮政所斑驳的外墙边上，挂着一排早就锈死废弃的旧绿铁皮信报箱。</p>
@@ -2890,11 +3001,13 @@ article hr::before{content:"◇";color:var(--mute);font-size:14px}
 <p>跟。</p>
 <p>后头原本写着的“送他走”三个字，也一笔划掉了。</p>
 <p>没有补。</p>
-<div class="pn"><a href="#c028">← 第28章 骊山</a><a href="#c030">第30章 西行 →</a></div></article>
+<div class="pn"><a href="#c028">← 第28章 骊山</a><a class="pn-mid" href="#toc">目录 · 第 29 / 30 章</a><a href="#c030">第30章 西行 →</a></div></article>
 <article id="c030">
+<div class="ch-head">
 <h2>第30章 西行</h2>
 <div class="hd">二月初三·余八股</div>
-<div class="ver">最新稿·第3版·改于1212·指纹 2aee0a2abca0　<b>待你审定</b></div>
+<div class="ver">最新稿·第3版·改于1212·指纹 2aee0a2abca0　<b>待你审定</b> · 约 3218 字</div>
+</div>
 <p>省城火车站，进站口大柱子底下摆着一张“学雷锋志愿服务台”的条桌。</p>
 <p>桌后坐着个穿鲜红志愿者马甲的年轻男人。我隔着十几步熙攘的人群一眼便认出了他。</p>
 <p>是柏冢工地上那个联络员。正月廿一塌方那一天，工地乱作一团，所有人都往坑边挤，唯独他站在板房阴影前举着手机朝坑口这边看，脸上连半点惊色也没有。</p>
@@ -2949,7 +3062,7 @@ article hr::before{content:"◇";color:var(--mute);font-size:14px}
 <p>“那就是给的。”我说。</p>
 <p>钱满一愣，随即打了个寒战，把图纸往桌子正中又推了推。</p>
 <p>这是一张印制极其正规的地质与物资图，画的正是老汉在烂窑里指过的极西那片茫茫大沙海。整张图右上角的工序进度栏里，印着一行黑体小字：</p>
-<p>前置工序：柏冢。</p>
+<p class="doc-line">前置工序：柏冢。</p>
 <p>在这六个印刷黑字后头，用黑色钢笔干脆利落地打了一个力道十足的大钩。</p>
 <p>墨迹极新。正是正月廿七后半夜，那个胸袋插笔的领头人在便携气体报警器尖叫的混乱两息里，匆忙摊开深蓝文件夹亲手划上去的那个钩。</p>
 <p>钱满顺着图上荒凉的沙漠坐标看了一会儿，抬手拍了拍自己瘪得能贴住肚皮的旧夹克兜，心疼地咂了两下嘴，站起身拎起脚边的旧包：</p>
@@ -2958,29 +3071,62 @@ article hr::before{content:"◇";color:var(--mute);font-size:14px}
 <p>钱满拍了拍我的肩，拎着包往车厢连接处挪，准备到前面宝鸡站下车。硬座车厢摇摇晃晃，窗外的冬末塬坡越往西越黄、越空旷。</p>
 <p>我低下头，视线重新落回小桌板上那张摊开的印刷图纸上。</p>
 <p>一条细细的红虚线从若羌出发，直插进图纸最西头那座荒废死城的坐标；沿线一站一站印着米粒大的小蓝桶图例，旁侧端端正正印着两个极其普通的宋体五号字，寻常得就像一张盖楼图纸上随手标出来的厕所和配电房：</p>
-<p>补给。</p>
+<p class="doc-line">补给。</p>
 <p>旁边括号里注着一行细字：单人日额十升。图纸最右下角印着一行工整的制图落款：黎氏文化基金会·西线物资调配图·二〇〇五年十二月制。</p>
 <p>而在图例最底下，还有一行印得更小、几乎要贴近了才能看清的备注小字：</p>
-<p>补给按作业人员一名计，随行人员不计。</p>
+<p class="doc-line">补给按作业人员一名计，随行人员不计。</p>
 <p>我抬起头，目光扫过对面闭目的老汉、扫过车厢连接处拎着包正等宝鸡站下车的钱满背影，又微微回头，瞥过斜后方隔着一排靠背、静静看着车窗外的沈鸢。</p>
 <p>我默数了一遍。</p>
 <p>一，二，三，四。四个人。</p>
 <p>前头大沙海里备好的水，只够一个人活。另外三个，从一开始就不在他们的账上。</p>
 <p>被人盼着活，原来比被人追着杀更冷。</p>
-<div class="pn"><a href="#c029">← 第29章 另一头·一口气</a><span>（下一章写好后自动收入）</span></div></article>
-</main></div><script>(function(){
-var R=document.documentElement,S=null;try{S=window.localStorage}catch(e){}
-function g(k){try{return S&&S.getItem(k)}catch(e){return null}}function p(k,v){try{S&&S.setItem(k,v)}catch(e){}}
-var fs=parseInt(g('jd_fs')||'19',10);function setfs(v){fs=Math.max(15,Math.min(28,v));R.style.setProperty('--fs',fs+'px');p('jd_fs',fs)}setfs(fs);
-var WS=[['中','900px'],['宽','1240px'],['满','100%']],wi=parseInt(g('jd_w')||'1',10);if(!(wi>=0&&wi<3))wi=1;function setw(i){wi=i;R.style.setProperty('--w',WS[i][1]);p('jd_w',i);var b=document.getElementById('ww');if(b)b.textContent='宽窄：'+WS[i][0]}setw(wi);
-document.getElementById('ww').onclick=function(){setw((wi+1)%3)};
-var th=g('jd_th');if(th)R.setAttribute('data-theme',th);
-document.getElementById('fp').onclick=function(){setfs(fs+1)};document.getElementById('fm').onclick=function(){setfs(fs-1)};
-document.getElementById('tt').onclick=function(){var d=R.getAttribute('data-theme');var dark=d?d==='dark':matchMedia('(prefers-color-scheme: dark)').matches;var n=dark?'light':'dark';R.setAttribute('data-theme',n);p('jd_th',n)};
-var nav=document.querySelector('nav'),mb=document.querySelector('.menu');mb.onclick=function(){nav.classList.toggle('open')};
-nav.addEventListener('click',function(e){if(e.target.closest('a'))nav.classList.remove('open')});
-var arts=[].slice.call(document.querySelectorAll('article')),links={};
-[].slice.call(nav.querySelectorAll('a[href^="#c"]')).forEach(function(a){links[a.getAttribute('href').slice(1)]=a});
-if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){for(var k in links)links[k].classList.remove('on');var l=links[e.target.id];if(l){l.classList.add('on');p('jd_at',e.target.id)}}})},{rootMargin:'0px 0px -70% 0px'});arts.forEach(function(a){io.observe(a)})}
-var at=g('jd_at');if(at&&!location.hash&&document.getElementById(at)){var b=document.getElementById('goon');if(b){b.style.display='inline';b.onclick=function(){document.getElementById(at).scrollIntoView()}}}
+<div class="pn"><a href="#c029">← 第29章 另一头·一口气</a><a class="pn-mid" href="#toc">目录 · 第 30 / 30 章</a><span class="pn-end">（下一章写好后自动收入）</span></div></article>
+</main>
+<a class="fab-top" href="#top" aria-label="回到顶部">↑</a><div class="backdrop" id="backdrop"></div><nav class="drawer" id="drawer" aria-label="目录"><div class="drawer-head"><strong>《九鼎镇气》目录</strong><button class="btn" id="btnCloseDrawer" type="button">关闭</button></div><div class="drawer-search"><input id="tocSearch" type="search" placeholder="搜章名…" autocomplete="off"></div><div class="drawer-scroll"><h3>第一卷　守灵（第1—30章）</h3>
+<ol><li><a href="#c001">第1章 守灵</a></li><li><a href="#c002">第2章 独眼</a></li><li><a href="#c003">第3章 出殡</a></li><li><a href="#c004">第4章 规矩</a></li><li><a href="#c005">第5章 柏冢</a></li><li><a href="#c006">第6章 方坑</a></li><li><a href="#c007">第7章 回压</a></li><li><a href="#c008">第8章 悬赏</a></li><li><a href="#c009">第9章 王家坬</a></li><li><a href="#c010">第10章 九个闸</a></li><li><a href="#c011">第11章 核图</a></li><li><a href="#c012">第12章 围（附：她的册子第一页）</a></li><li><a href="#c013">第13章 斜口</a></li><li><a href="#c014">第14章 同行</a></li><li><a href="#c015">第15章 石门</a></li><li><a href="#c016">第16章 一绺</a></li><li><a href="#c017">第17章 河灯</a></li><li><a href="#c018">第18章 耳室</a></li><li><a href="#c019">第19章 匠名墙</a></li><li><a href="#c020">第20章 读墙</a></li><li><a href="#c021">第21章 鼎</a></li><li><a href="#c022">第22章 诊</a></li><li><a href="#c023">第23章 照路的人</a></li><li><a href="#c024">第24章 安</a></li><li><a href="#c025">第25章 当面</a></li><li><a href="#c026">第26章 不走了</a></li><li><a href="#c027">第27章 账</a></li><li><a href="#c028">第28章 骊山</a></li><li><a href="#c029">第29章 另一头·一口气</a></li><li><a href="#c030">第30章 西行</a></li></ol></div></nav>
+<section class="sheet" id="sheet" aria-label="阅读排版设置"><div class="sheet-head"><strong>阅读排版设置</strong><button class="btn" id="btnCloseSheet" type="button">完成</button></div><div class="sheet-row"><span class="sheet-label">背景主题</span><div class="seg"><button class="swatch sw-paper" type="button" data-th="paper">纸墨</button><button class="swatch sw-white" type="button" data-th="white">素白</button><button class="swatch sw-green" type="button" data-th="green">豆沙</button><button class="swatch sw-dark" type="button" data-th="dark">暗黑</button></div></div><div class="sheet-row"><span class="sheet-label">字号大小</span><div class="seg"><button class="btn" id="fm" type="button">A−</button><span class="btn" id="fsVal" style="pointer-events:none;min-width:54px">19px</span><button class="btn" id="fp" type="button">A＋</button></div></div><div class="sheet-row"><span class="sheet-label">行距松紧</span><div class="seg"><button class="btn" type="button" data-lh="1.75">紧凑</button><button class="btn" type="button" data-lh="1.95">舒朗</button><button class="btn" type="button" data-lh="2.18">宽松</button></div></div><div class="sheet-row"><span class="sheet-label">字体风格</span><div class="seg"><button class="btn" type="button" data-ft="serif">宋体</button><button class="btn" type="button" data-ft="sans">黑体</button></div></div><div class="sheet-row"><span class="sheet-label">版心宽窄</span><div class="seg"><button class="btn" type="button" data-wd="narrow">窄</button><button class="btn" type="button" data-wd="medium">中</button><button class="btn" type="button" data-wd="wide">宽</button></div></div><div class="sheet-row"><span class="sheet-label">阅读方式</span><div class="seg"><button class="btn" type="button" data-md="scroll">连读</button><button class="btn" type="button" data-md="single">单章</button></div></div></section>
+<script>(function(){
+var R=document.documentElement,S=null;R.classList.add('has-js');
+try{S=window.localStorage}catch(e){}
+function g(k,d){try{var v=S&&S.getItem(k);return v===null?d:v}catch(e){return d}}
+function p(k,v){try{if(S)S.setItem(k,String(v))}catch(e){}}
+var isMob=window.innerWidth<=720;
+var th=g('jd_th','paper'),ft=g('jd_ft','serif'),lh=g('jd_lh','1.95'),md=g('jd_md','scroll'),wd=g('jd_wd','medium');
+var fs=parseFloat(g('jd_fs',isMob?'18.5':'19'))||19;
+var arts=[].slice.call(document.querySelectorAll('article[id^="c"]'));
+var links={};[].slice.call(document.querySelectorAll('nav.drawer a[href^="#c"]')).forEach(function(a){links[a.getAttribute('href').slice(1)]=a});
+var curId=g('jd_at',arts.length?arts[0].id:'');
+var drawer=document.getElementById('drawer'),sheet=document.getElementById('sheet'),bd=document.getElementById('backdrop');
+var pb=document.getElementById('progressBar'),bm=document.getElementById('btnMode'),fv=document.getElementById('fsVal');
+function setTh(v){th=v;if(v==='paper')R.removeAttribute('data-theme');else R.setAttribute('data-theme',v);p('jd_th',v);[].slice.call(document.querySelectorAll('[data-th]')).forEach(function(b){b.classList.toggle('on',b.getAttribute('data-th')===v)})}
+function setFt(v){ft=v;R.setAttribute('data-font',v);p('jd_ft',v);[].slice.call(document.querySelectorAll('[data-ft]')).forEach(function(b){b.classList.toggle('active',b.getAttribute('data-ft')===v)})}
+function setFs(v){fs=Math.max(15,Math.min(28,Math.round(v*2)/2));R.style.setProperty('--fs',fs+'px');if(fv)fv.textContent=fs+'px';p('jd_fs',fs)}
+function setLh(v){lh=v;R.style.setProperty('--lh',v);p('jd_lh',v);[].slice.call(document.querySelectorAll('[data-lh]')).forEach(function(b){b.classList.toggle('active',b.getAttribute('data-lh')===v)})}
+function setWd(v){wd=v;R.setAttribute('data-width',v);p('jd_wd',v);[].slice.call(document.querySelectorAll('[data-wd]')).forEach(function(b){b.classList.toggle('active',b.getAttribute('data-wd')===v)})}
+function mark(id){curId=id;p('jd_at',id);for(var k in links)links[k].classList.toggle('on',k===id)}
+function show(id,sc){if(!arts.length)return;var el=document.getElementById(id)||arts[0];arts.forEach(function(a){a.classList.toggle('is-current',a===el)});mark(el.id);if(sc)el.scrollIntoView({behavior:'auto',block:'start'});updProg()}
+function setMd(v){md=v;R.classList.toggle('single-mode',v==='single');if(bm)bm.textContent=v==='single'?'单章':'连读';[].slice.call(document.querySelectorAll('[data-md]')).forEach(function(b){b.classList.toggle('active',b.getAttribute('data-md')===v)});p('jd_md',v);show(curId,false)}
+function closeAll(){if(drawer)drawer.classList.remove('open');if(sheet)sheet.classList.remove('open');if(bd)bd.classList.remove('open')}
+var b1=document.getElementById('btnDrawer'),b2=document.getElementById('btnSheet'),b3=document.getElementById('btnCloseDrawer'),b4=document.getElementById('btnCloseSheet');
+if(b1)b1.onclick=function(){closeAll();drawer.classList.add('open');bd.classList.add('open')};
+if(b2)b2.onclick=function(){closeAll();sheet.classList.add('open');bd.classList.add('open')};
+if(b3)b3.onclick=closeAll;if(b4)b4.onclick=closeAll;if(bd)bd.onclick=closeAll;
+if(bm)bm.onclick=function(){setMd(md==='single'?'scroll':'single')};
+[].slice.call(document.querySelectorAll('[data-th]')).forEach(function(b){b.onclick=function(){setTh(b.getAttribute('data-th'))}});
+[].slice.call(document.querySelectorAll('[data-ft]')).forEach(function(b){b.onclick=function(){setFt(b.getAttribute('data-ft'))}});
+[].slice.call(document.querySelectorAll('[data-lh]')).forEach(function(b){b.onclick=function(){setLh(b.getAttribute('data-lh'))}});
+[].slice.call(document.querySelectorAll('[data-wd]')).forEach(function(b){b.onclick=function(){setWd(b.getAttribute('data-wd'))}});
+[].slice.call(document.querySelectorAll('[data-md]')).forEach(function(b){b.onclick=function(){setMd(b.getAttribute('data-md'))}});
+var fm=document.getElementById('fm'),fp=document.getElementById('fp');
+if(fm)fm.onclick=function(){setFs(fs-1)};if(fp)fp.onclick=function(){setFs(fs+1)};
+document.addEventListener('click',function(e){var a=e.target.closest('a[href^="#c"]');if(!a)return;var id=a.getAttribute('href').slice(1);if(!document.getElementById(id))return;closeAll();if(md==='single'){e.preventDefault();show(id,true)}else{mark(id)}});
+var si=document.getElementById('tocSearch');
+if(si)si.addEventListener('input',function(){var q=si.value.trim().toLowerCase();for(var k in links){var a=links[k];a.parentElement.style.display=(!q||a.textContent.toLowerCase().indexOf(q)!==-1)?'':'none'}});
+function updProg(){if(!pb)return;var h=document.documentElement.scrollHeight-window.innerHeight;var pct=h>0?Math.min(100,Math.max(0,(window.scrollY/h)*100)):0;pb.style.width=pct.toFixed(1)+'%'}
+window.addEventListener('scroll',updProg,{passive:true});
+if('IntersectionObserver' in window&&arts.length){var io=new IntersectionObserver(function(es){if(md==='single')return;es.forEach(function(e){if(e.isIntersecting)mark(e.target.id)})},{rootMargin:'-15% 0px -70% 0px'});arts.forEach(function(a){io.observe(a)})}
+var go=document.getElementById('goon');
+if(go&&curId&&arts.length>1&&curId!==arts[0].id&&document.getElementById(curId)){go.setAttribute('href','#'+curId);go.style.display='inline-flex'}
+var itoc=document.getElementById('toc');if(itoc&&isMob&&arts.length)itoc.removeAttribute('open');
+setTh(th);setFt(ft);setFs(fs);setLh(lh);setWd(wd);setMd(md);updProg();
 })();</script></body></html>
