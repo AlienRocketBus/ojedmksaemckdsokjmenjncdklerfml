@@ -1,0 +1,188 @@
+# 纯云端正文发布流水线（1211 阶段 B）：
+#   由暂存枝（备份/云稿/*）拉取正文稿、核查稿、可选封版录、可选 patch.json（或 patch_*.txt）与 notes.json；
+#   在 GitHub Actions 云端顺序执行：应用正文与书脑补丁 → 工具/改稿.py --记 / --自记 / --同步 / --验 →
+#   工具/小说.py → 工具/脉络.py → 工具/总站.py → 提交并推 治-<sha12> → 清理暂存枝 → 派发 autopush.yml 闸并主枝。
+name: 云稿
+run-name: ${{ format('云稿·{0}', inputs.patch_branch) }}
+on:
+  workflow_dispatch:
+    inputs:
+      patch_branch:
+        description: 暂存枝名（须以 备份/云稿/ 开头，如 备份/云稿/ch001-005）
+        required: true
+        type: string
+      base_branch:
+        description: 基准枝（默认主枝）
+        required: false
+        default: claude/the-novel-review-4dtuit
+        type: string
+      commit_message:
+        description: 提交说明（若暂存枝含 patch.json 可留空自动取其 message/commit_message）
+        required: false
+        default: ''
+        type: string
+      dispatch_autopush:
+        description: 推成治枝后是否自动派发 autopush.yml
+        required: false
+        default: true
+        type: boolean
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: yungao
+  cancel-in-progress: false
+env:
+  MAIN: claude/the-novel-review-4dtuit
+jobs:
+  publish_prose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          ref: ${{ inputs.base_branch || 'claude/the-novel-review-4dtuit' }}
+          fetch-depth: 0
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+        with:
+          python-version: '3.12'
+      - name: 拉取暂存枝并落盘正文、核查与书脑补丁
+        shell: bash
+        env:
+          PB: ${{ inputs.patch_branch }}
+          BASE_BRANCH: ${{ inputs.base_branch || 'claude/the-novel-review-4dtuit' }}
+          CM_IN: ${{ inputs.commit_message }}
+        run: |
+          set -euo pipefail
+          case "$PB" in
+            备份/云稿/*) ;;
+            *) echo "::error::patch_branch 须以 备份/云稿/ 开头（今 $PB）"; exit 1 ;;
+          esac
+          git fetch -q origin "+refs/heads/$BASE_BRANCH:refs/remotes/origin/$BASE_BRANCH"
+          git fetch -q origin "+refs/heads/$PB:refs/remotes/origin/$PB"
+          git checkout -q --detach "origin/$BASE_BRANCH"
+          TMP="$RUNNER_TEMP/yungao_src"
+          mkdir -p "$TMP"
+          git archive "origin/$PB" | tar -x -C "$TMP"
+          python3 - "$TMP" "$CM_IN" "$RUNNER_TEMP/commit_msg.txt" <<'PY'
+          import json, os, shutil, sys
+          src, cm_in, msg_path = sys.argv[1:4]
+          allow_prefixes = (
+              '九鼎镇气/正文/第',
+              '九鼎镇气/正文/_脑/',
+              '九鼎镇气/正文/封版录.json',
+          )
+          copied = []
+          for root, _, files in os.walk(src):
+              for fn in sorted(files):
+                  full = os.path.join(root, fn)
+                  rel = os.path.relpath(full, src).replace('\\', '/')
+                  if any(rel.startswith(p) for p in allow_prefixes):
+                      os.makedirs(os.path.dirname(rel) or '.', exist_ok=True)
+                      shutil.copy2(full, rel)
+                      copied.append(rel)
+          print(f"COPIED_FILES ({len(copied)}): {copied}")
+
+          patch_raw = ''
+          pj = os.path.join(src, 'patch.json')
+          if os.path.isfile(pj):
+              patch_raw = open(pj, encoding='utf-8').read()
+          else:
+              parts = sorted(f for f in os.listdir(src) if f.startswith('patch_') and f.endswith('.txt'))
+              if parts:
+                  patch_raw = ''.join(open(os.path.join(src, f), encoding='utf-8').read() for f in parts)
+
+          cm = cm_in.strip()
+          if patch_raw.strip():
+              data = json.loads(patch_raw)
+              if not cm:
+                  cm = (data.get('message') or data.get('commit_message') or '').strip()
+              for idx, ed in enumerate(data.get('edits', []), 1):
+                  p = os.path.normpath(ed['path']).replace('\\', '/')
+                  if p.startswith('.github/workflows/') or p.startswith('封版/'):
+                      raise SystemExit(f"⛔ 路径越界：{p}")
+                  old = ed['old'].replace('\r\n', '\n')
+                  new = ed['new'].replace('\r\n', '\n')
+                  txt = open(p, encoding='utf-8').read().replace('\r\n', '\n')
+                  c = txt.count(old)
+                  if c != 1:
+                      raise SystemExit(f"⛔ patch edit #{idx} on {p}: expected 1 match, got {c}; head={old[:80]!r}")
+                  txt = txt.replace(old, new, 1)
+                  with open(p, 'w', encoding='utf-8', newline='\n') as f:
+                      f.write(txt)
+              print(f"APPLIED_PATCH_EDITS: {len(data.get('edits', []))}")
+
+          nj = os.path.join(src, 'notes.json')
+          if os.path.isfile(nj):
+              shutil.copy2(nj, os.path.join(os.environ['RUNNER_TEMP'], 'notes.json'))
+              print("STAGED notes.json")
+
+          if not cm:
+              cm = f"稿：云稿落盘（{os.environ['PB']}）"
+          with open(msg_path, 'w', encoding='utf-8', newline='\n') as f:
+              f.write(cm + '\n')
+          PY
+      - name: 改稿记版、同步封版 Word、重生小说站与书脑脉络总站
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -f "$RUNNER_TEMP/notes.json" ]; then
+            python3 - "$RUNNER_TEMP/notes.json" <<'PY'
+            import json, subprocess, sys
+            notes = json.load(open(sys.argv[1], encoding='utf-8'))
+            for k in sorted(notes.keys(), key=lambda x: int(x)):
+                note = notes[k].strip()
+                print(f"==> 改稿.py --记 {k} {note}")
+                r = subprocess.run([sys.executable, '工具/改稿.py', '--记', str(k), note])
+                if r.returncode != 0:
+                    raise SystemExit(r.returncode)
+            PY
+          fi
+          python3 工具/改稿.py --自记
+          python3 工具/改稿.py --同步
+          python3 工具/改稿.py --验
+          python3 工具/小说.py
+          python3 工具/脉络.py
+          python3 工具/脉络.py --核
+          python3 工具/脉络.py --验
+          python3 工具/总站.py
+      - name: 提交并推 治-<sha12>、清理暂存枝并派发 autopush 闸并主枝
+        shell: bash
+        env:
+          PB: ${{ inputs.patch_branch }}
+          DISPATCH_AP: ${{ inputs.dispatch_autopush }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git config user.name "云稿"
+          git config user.email "yungao@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "· 无改动可提交"
+            exit 0
+          fi
+          mkdir -p "$RUNNER_TEMP/无钩"
+          git -c core.hooksPath="$RUNNER_TEMP/无钩" commit -F "$RUNNER_TEMP/commit_msg.txt"
+          SHA="$(git rev-parse HEAD)"
+          SHA12="${SHA:0:12}"
+          ZHI="治-$SHA12"
+          git -c core.hooksPath="$RUNNER_TEMP/无钩" push origin "HEAD:refs/heads/$ZHI"
+          echo "✓ 已推治枝：$ZHI（$SHA）"
+          git -c core.hooksPath="$RUNNER_TEMP/无钩" push origin ":refs/heads/$PB" || echo "⚠ 清理暂存枝未果：$PB"
+          {
+            echo "### 云稿完成"
+            echo "- 治枝：\`$ZHI\`"
+            echo "- 提交：\`$SHA\`"
+            echo '```'
+            git show --stat --oneline "$SHA"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$DISPATCH_AP" = "true" ]; then
+            J="$(python3 -c 'import json,sys;print(json.dumps({"ref":sys.argv[1]}))' "$ZHI")"
+            if curl -fsS -X POST -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+                 "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions/workflows/autopush.yml/dispatches" -d "$J"; then
+              echo "✓ 已自动派发 autopush.yml → $ZHI"
+            else
+              echo "⚠ 自动派发 autopush.yml 未成功，请外部派发 ref=$ZHI"
+            fi
+          fi
