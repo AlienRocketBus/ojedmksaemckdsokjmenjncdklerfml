@@ -1,7 +1,7 @@
 # 纯云端正文发布流水线（1211 阶段 B）：
 #   由暂存枝（备份/云稿/*）仅拉取相对基准枝新增/修改的正文稿、核查稿、单元/卷审录、可选封版录，以及 patch.json（或 patch_*.txt）与 notes.json；
 #   在 GitHub Actions 云端顺序执行：应用正文与书脑补丁 → 工具/改稿.py --记 / --自记 / --同步 / --验 →
-#   工具/小说.py → 工具/脉络.py → 工具/总站.py → 提交并推 治-<sha12> → 清理暂存枝 → 派发 autopush.yml 闸并主枝。
+#   工具/往来.py --出 / --验 → 工具/小说.py → 工具/脉络.py → 工具/总站.py → 提交并推 治-<sha12> → 清理暂存枝 → 派发 autopush.yml 闸并主枝。
 name: 云稿
 run-name: ${{ format('云稿·{0}', inputs.patch_branch) }}
 on:
@@ -124,7 +124,7 @@ jobs:
           with open(msg_path, 'w', encoding='utf-8', newline='\n') as f:
               f.write(cm + '\n')
           PY
-      - name: 改稿记版、同步封版 Word、重生小说站与书脑脉络总站
+      - name: 改稿记版、同步封版 Word、往来同步、重生小说站与书脑脉络总站
         shell: bash
         run: |
           set -euo pipefail
@@ -143,6 +143,8 @@ jobs:
           python3 工具/改稿.py --自记
           python3 工具/改稿.py --同步
           python3 工具/改稿.py --验
+          python3 工具/往来.py --出
+          python3 工具/往来.py --验
           python3 工具/小说.py
           python3 工具/脉络.py
           python3 工具/脉络.py --核
