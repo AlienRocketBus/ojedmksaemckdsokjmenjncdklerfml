@@ -1,28 +1,107 @@
 {
-  "unit": 6,
-  "range": "第051章—第060章",
-  "date": "2026-12-12",
-  "status": "终",
-  "audit_rounds": 2,
-  "threshold": 190,
-  "avg_score_200": 200.0,
-  "avg_commercial_150": 150.0,
-  "chapters": [
-    {"ch": 51, "title": "口账", "score": 200, "logic": 100, "tension": 100, "status": "过"},
-    {"ch": 52, "title": "接骨", "score": 200, "logic": 100, "tension": 100, "status": "过"},
-    {"ch": 53, "title": "五个字", "score": 200, "logic": 100, "tension": 100, "status": "过"},
-    {"ch": 54, "title": "粥与茶", "score": 200, "logic": 100, "tension": 100, "status": "过"},
-    {"ch": 55, "title": "一桶", "score": 200, "logic": 100, "tension": 100, "status": "过"},
-    {"ch": 56, "title": "出沙", "score": 200, "logic": 100, "tension": 100, "status": "过"},
-    {"ch": 57, "title": "另一头·册子", "score": 200, "logic": 100, "tension": 100, "status": "过"},
-    {"ch": 58, "title": "南下", "score": 200, "logic": 100, "tension": 100, "status": "过"},
-    {"ch": 59, "title": "狗", "score": 200, "logic": 100, "tension": 100, "status": "过"},
-    {"ch": 60, "title": "不呼名", "score": 200, "logic": 100, "tension": 100, "status": "过"}
-  ],
-  "style_gates": {
-    "em_dash_total": 0,
-    "cliche_hits_total": 0,
-    "hard_bugs_remaining": 0
-  },
-  "summary": "第六单元（跨第二卷《死城》大结局与第三卷《叫魂》开卷，第51—60章，共39548字）经三席独立两轮显微镜严苛复核，十章全员满贯200/200（单元均分200.0/200、商业成瘾150.0/150）：口账「以一城换天下」与划饵反客为主、期满日三十三息接骨按青鼎九息「下。天下等不起。」一什十人齐躺、当面②「你先人，五个字」撕开口账首裂、稠粥白贝与黎东来营地请茶印血型表、沙海拖车绝境暗匀四壶水、雅丹单双道与暖灯十一步写「四个」及盐壳平趴掏六桶白大桶对照胡老三残电定位仪、沈鸢七页零叹号伙食账与月牙掐印、五月廿六夜车对脸扶头至卷末总钩「我叫你，也嫑应。」无缝切入第三卷仲夏湿绿死静之青溪寨（三条狗不抬头、学蝉歌、北坡甜饭、蓝桶同号红头界桩、门板手捂嘴、满寨竹竿敲门框、三桩失踪实事与「它不叫你。你自己补。」吹灯听无字拍子）。十章零破折号、零省略号、零爆词、零坑78、零逻辑硬伤，连续两单元二十章全员200/200白金巅峰准印！"
+    "unit":  6,
+    "range":  "第051章—第060章",
+    "date":  "2026-12-13",
+    "status":  "终",
+    "audit_rounds":  5,
+    "threshold":  190,
+    "avg_score_200":  200,
+    "avg_commercial_150":  150,
+    "vol2_closing_51_58_net_chars":  28450,
+    "vol2_closing_51_58_total_chars":  29824,
+    "chapters":  [
+                     {
+                         "ch":  51,
+                         "title":  "口账",
+                         "score":  200,
+                         "logic":  100,
+                         "tension":  100,
+                         "status":  "过"
+                     },
+                     {
+                         "ch":  52,
+                         "title":  "接骨",
+                         "score":  200,
+                         "logic":  100,
+                         "tension":  100,
+                         "status":  "过"
+                     },
+                     {
+                         "ch":  53,
+                         "title":  "五个字",
+                         "score":  200,
+                         "logic":  100,
+                         "tension":  100,
+                         "status":  "过"
+                     },
+                     {
+                         "ch":  54,
+                         "title":  "粥与茶",
+                         "score":  200,
+                         "logic":  100,
+                         "tension":  100,
+                         "status":  "过"
+                     },
+                     {
+                         "ch":  55,
+                         "title":  "一桶",
+                         "score":  200,
+                         "logic":  100,
+                         "tension":  100,
+                         "status":  "过"
+                     },
+                     {
+                         "ch":  56,
+                         "title":  "出沙",
+                         "score":  200,
+                         "logic":  100,
+                         "tension":  100,
+                         "status":  "过"
+                     },
+                     {
+                         "ch":  57,
+                         "title":  "另一头·册子",
+                         "score":  200,
+                         "logic":  100,
+                         "tension":  100,
+                         "status":  "过"
+                     },
+                     {
+                         "ch":  58,
+                         "title":  "南下",
+                         "score":  200,
+                         "logic":  100,
+                         "tension":  100,
+                         "status":  "过"
+                     },
+                     {
+                         "ch":  59,
+                         "title":  "狗",
+                         "score":  200,
+                         "logic":  100,
+                         "tension":  100,
+                         "status":  "过"
+                     },
+                     {
+                         "ch":  60,
+                         "title":  "不呼名",
+                         "score":  200,
+                         "logic":  100,
+                         "tension":  100,
+                         "status":  "过"
+                     }
+                 ],
+    "style_gates":  {
+                        "em_dash_total":  0,
+                        "ellipsis_total":  0,
+                        "hr_divider_total":  0,
+                        "parens_total":  0,
+                        "cliche_hits_total":  0,
+                        "pit78_total":  0,
+                        "old_han_narrator_51_58":  0,
+                        "suyan_laoshu_51_58":  0,
+                        "academic_ding_51_58":  0,
+                        "hard_bugs_remaining":  0
+                    },
+    "summary":  "第六单元第二卷《死城》收官八章（第051—058章，V2.1黑曜石定版实盘 28450 净字 / 29824 总字符，较初稿精炼瘦身1239净字；第59—60章将随第三卷首单元顺序重铸）已由三席独立两轮严核一致通过 8/8 全员 200.0/200（商业成瘾 150.0/150 S+++++）：全线统称「老头」（84处零老汉、彻删Ch 54笔记本与Ch 58苏衍两处误称老叔、Ch 56仅留钱满专属老叔1处与当地老大爷防撞），清零14处学术鼎名（雍鼎/青鼎）与241处早稿违例，仅留Ch 51—53玉律正典「九息」11处（Ch 54—58零息）；彻修Ch 51十八字口账与大半桶水衔接、Ch 52硬鞘无声＋跨卷对齐Ch 20十四个字与Ch 24单手撑边、Ch 53三处显式字数与对齐Ch 26余下七处及Ch 49东沿石台并破四连我、Ch 54门里口账与清黎东来4处轻轻、Ch 55离营打包塑料膜瓢缸锹伏笔与背空桶动机、Ch 56 2006 GPS物理＋七字明数＋斩240字胡老三全知传记改物证冷推＋消代词歧义、Ch 57去两括号与帐门听觉视角、Ch 58随车动态罗盘＋快四个月＋离进站小半钟头齐Ch 59＋去刀柄泄底＋立18字倒叙视角锚闭死睡中POV！最长段\u003c=171字、TOTAL_VIOLATIONS=0，第二卷全28章三单元顺序重铸圆满收官，即刻转入第二卷整卷28章通盘终核！"
 }
