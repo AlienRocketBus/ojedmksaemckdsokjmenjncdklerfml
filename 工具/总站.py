@@ -53,6 +53,7 @@ h3{font-size:21px;margin:24px 0 8px}h4{font-size:18px;margin:18px 0 6px}h5{font-
 .read p,.read li{margin:0 0 8px}.read ul,.read ol{padding-left:1.4em;margin:0 0 10px}
 blockquote{margin:0 0 12px;padding:6px 14px;border-left:3px solid var(--line);color:var(--mute)}
 code{font-size:.9em;background:var(--brs);padding:0 4px;border-radius:3px}
+img.fig{display:block;max-width:100%;height:auto;margin:6px 0 14px;border:1px solid var(--line);border-radius:6px}
 .scroll{overflow-x:auto;margin:0 0 14px}
 table{border-collapse:collapse;width:100%;font-size:14.5px}
 th,td{text-align:left;vertical-align:top;padding:7px 9px;border-bottom:1px solid var(--line)}
@@ -143,6 +144,8 @@ class 链:
 
     def 行内(s, txt):
         x = e(txt)
+        # 图：书脑里写 ![名](图/…png)（路相对於 九鼎镇气/）；页在仓根，故前加「九鼎镇气/」（1215 作者令：图存进书脑）
+        x = re.sub(r'!\[([^\]\n]*)\]\(([^)\s]+)\)', lambda m: '<a href="九鼎镇气/%s"><img class="fig" src="九鼎镇气/%s" alt="%s" loading="lazy"></a>' % (m.group(2), m.group(2), m.group(1)), x)
         x = re.sub(r'\*\*(.+?)\*\*', r'<b>\1</b>', x)
         x = re.sub(r'`([^`]+)`', r'<code>\1</code>', x)
         def 换(m):

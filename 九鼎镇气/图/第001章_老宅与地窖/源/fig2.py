@@ -71,11 +71,11 @@ b.rect(8.95, z(0.6), EASTCUT - 0.15, z(0), fill='#eadcc0', stroke='#a8926b', sw=
 # ---------- 地下：先人的黑漆棺材 ----------
 b.rect(5.3, z(-4.75), 7.5, z(-5.6), fill='#1c1c1c', stroke='#000', sw=3)
 b.rect(5.4, z(-4.86), 7.4, z(-5.5), fill='#3b3b3b', rx=6)
-b.rect(5.85, z(-5.02), 7.3, z(-5.3), fill='#26221f', stroke='#8a7a66', sw=1.5, rx=10)   # 身子（秦衣）
-b.circle(5.68, z(-5.16), 15, fill='#e8d3b0', stroke='#8a7a66', sw=1.5)                    # 头
-b.circle(5.68, z(-5.07), 3.2, fill='#111')                                               # 睁着的眼
+b.rect(5.5, z(-5.02), 6.95, z(-5.3), fill='#26221f', stroke='#8a7a66', sw=1.5, rx=10)   # 身子（秦衣）；头在东
+b.circle(7.12, z(-5.16), 15, fill='#e8d3b0', stroke='#8a7a66', sw=1.5)                    # 头（东头）
+b.circle(7.12, z(-5.07), 3.2, fill='#111')                                               # 睁着的眼
 # 视线：从底下那双眼睛直直望到上头
-b.line(5.68, z(-4.7), 5.68, z(0.28), stroke='#7a1f1f', sw=2.6, dash='4 8', marker='arK')
+b.line(7.12, z(-4.7), 7.12, z(0.28), stroke='#7a1f1f', sw=2.6, dash='4 8', marker='arK')
 # 一丈多厚的土
 b.line(7.95, z(-0.08), 7.95, z(-3.62), stroke=INK, sw=2.2, marker='arK')
 b.line(7.95, z(-3.62), 7.95, z(-0.08), stroke=INK, sw=2.2, marker='arK')
@@ -107,7 +107,7 @@ b.text(8.45, z(-4.2), '梯底的入口\n（开在窖的北壁上，\n画成了�
 b.leader(8.42, z(-4.3), 7.3, z(-4.3), stroke=BLUE)
 b.text(8.45, z(-5.2), '先人的黑漆棺材（没有盖）：\n他仰面躺着，睁着眼', size=22)
 b.leader(8.42, z(-5.25), 7.5, z(-5.25))
-b.text(5.82, z(-1.7), '底下这一双眼睛，\n一直望着头顶', size=23, fill='#7a1f1f')
+b.text(7.0, z(-1.05), '底下这一双眼睛，\n一直望着头顶', size=23, fill='#7a1f1f', anchor='end')
 b.text(8.1, z(-1.75), '隔着一丈多\n厚的土', size=23)
 b.text(8.45, z(-3.0), '上头一口棺材，底下一口棺材，\n上下正对着', size=23, fill='#6b5a48')
 

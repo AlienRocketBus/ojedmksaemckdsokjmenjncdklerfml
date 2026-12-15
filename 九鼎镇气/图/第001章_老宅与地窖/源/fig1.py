@@ -92,8 +92,11 @@ b.rect(5.95, 3.05, 6.85, 3.6, fill='url(#straw)', stroke='#8f7a35', sw=2.5, rx=5
 b.circle(5.2, 3.58, 20, fill='#5a4a40', stroke='#2b2118', sw=2); b.circle(5.2, 3.58, 9, fill='#d35400')   # 火盆（在草垫子西边）
 b.rect(4.78, 3.98, 5.62, 4.1, fill='#b98a4d', stroke='#6b4a2a', sw=1.5, rx=3)   # 条凳
 b.rect(4.5, 3.4, 4.62, 4.0, fill='#b98a4d', stroke='#6b4a2a', sw=1.5, rx=3)     # 条凳
-# 堂屋门：带上了，留着一道缝
-b.line(5.8, 5.6, 6.95, 5.52, stroke='#7a5a2e', sw=7)
+# 堂屋门：两扇，带上了，当中留着两指宽的一道缝
+b.line(5.8, 5.6, 6.36, 5.6, stroke='#7a5a2e', sw=7, cap='butt')
+b.line(7.0, 5.6, 6.44, 5.57, stroke='#7a5a2e', sw=7, cap='butt')
+# 从门缝漏进屋的那一道灯光（灵棚的灯泡在门外正南）
+b.line(6.4, 5.42, 6.4, 4.2, stroke='#e6b422', sw=5, cap='butt', op=0.9)
 # 西间的门、东间的门（开着）
 b.line(4.15, 2.6, 3.55, 3.05, stroke='#7a5a2e', sw=6)
 b.line(8.65, 2.6, 9.2, 3.05, stroke='#7a5a2e', sw=6)
@@ -124,7 +127,7 @@ b.num(7.0, 0.82, '8')
 # ---------- 房间名 ----------
 b.text(2.95, 3.75, '西间', size=38, anchor='middle', weight='bold')
 b.text(2.95, 4.15, '堆柴火、放农具', size=24, anchor='middle', fill='#6b5a48')
-b.text(6.4, 5.05, '堂屋（灵堂）', size=38, anchor='middle', weight='bold')
+b.text(7.5, 5.02, '堂屋（灵堂）', size=36, anchor='middle', weight='bold')
 b.text(9.95, 3.6, '东间', size=38, anchor='middle', weight='bold')
 b.text(9.95, 1.42, '爷爷的炕', size=24, anchor='middle', fill='#6b5a48')
 b.text(6.4, 8.05, '灵棚（吊着一只灯泡）', size=25, anchor='middle', fill='#6b5a48')
@@ -138,7 +141,8 @@ b.text(5.32, 2.7, '供桌', size=23, anchor='middle')
 b.text(7.03, 2.7, '遗像、白蜡', size=21)
 b.text(7.0, 3.28, '草垫子：我跪了\n三天，脸朝北', size=22)
 b.text(4.4, 4.42, '火盆和条凳：这三天，\n老汉们围着它打牌', size=21)
-b.text(6.4, 6.05, '堂屋门：带上了，留着两指宽的缝', size=23, anchor='middle')
+b.text(6.4, 6.05, '堂屋门（两扇）：带上了，当中留着两指宽的缝', size=23, anchor='middle')
+b.text(6.56, 4.42, '门缝漏进来的灯光', size=20, fill='#8a6508')
 b.text(0.52, 2.72, '二八大杠', size=22)
 b.text(2.25, 5.08, '锄头、镢头、井绳', size=22)
 b.text(0.55, 1.78, '柴垛', size=23)
