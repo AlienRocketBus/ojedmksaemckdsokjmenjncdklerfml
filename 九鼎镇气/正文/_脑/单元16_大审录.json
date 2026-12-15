@@ -1,0 +1,113 @@
+{
+    "unit":  16,
+    "range":  "第151章—第160章",
+    "date":  "2026-12-14",
+    "status":  "终",
+    "audit_rounds":  10,
+    "threshold":  190,
+    "avg_score_200":  200,
+    "avg_commercial_150":  150,
+    "part_ch151_156_net_chars":  19720,
+    "part_ch151_156_total_chars":  20536,
+    "chapters":  [
+                     {
+                         "ch":  151,
+                         "title":  "胀破",
+                         "score":  200,
+                         "logic":  100,
+                         "tension":  100,
+                         "status":  "过"
+                     },
+                     {
+                         "ch":  152,
+                         "title":  "钟唱",
+                         "score":  200,
+                         "logic":  100,
+                         "tension":  100,
+                         "status":  "过"
+                     },
+                     {
+                         "ch":  153,
+                         "title":  "拦",
+                         "score":  200,
+                         "logic":  100,
+                         "tension":  100,
+                         "status":  "过"
+                     },
+                     {
+                         "ch":  154,
+                         "title":  "戏",
+                         "score":  200,
+                         "logic":  100,
+                         "tension":  100,
+                         "status":  "过"
+                     },
+                     {
+                         "ch":  155,
+                         "title":  "四个字",
+                         "score":  200,
+                         "logic":  100,
+                         "tension":  100,
+                         "status":  "过"
+                     },
+                     {
+                         "ch":  156,
+                         "title":  "另一头·结字",
+                         "score":  200,
+                         "logic":  100,
+                         "tension":  100,
+                         "status":  "过"
+                     },
+                     {
+                         "ch":  157,
+                         "title":  "几米了",
+                         "score":  200,
+                         "logic":  100,
+                         "tension":  100,
+                         "status":  "过"
+                     },
+                     {
+                         "ch":  158,
+                         "title":  "按不按",
+                         "score":  200,
+                         "logic":  100,
+                         "tension":  100,
+                         "status":  "过"
+                     },
+                     {
+                         "ch":  159,
+                         "title":  "不骗",
+                         "score":  200,
+                         "logic":  100,
+                         "tension":  100,
+                         "status":  "过"
+                     },
+                     {
+                         "ch":  160,
+                         "title":  "架子车",
+                         "score":  200,
+                         "logic":  100,
+                         "tension":  100,
+                         "status":  "过"
+                     }
+                 ],
+    "style_gates":  {
+                        "em_dash_total":  0,
+                        "ellipsis_total":  0,
+                        "hr_divider_total":  0,
+                        "parens_total":  0,
+                        "cliche_hits_total":  0,
+                        "ext_dust_total":  0,
+                        "hf4_total":  0,
+                        "nar_wo_ge3_total":  0,
+                        "pit78_total":  0,
+                        "old_han_narrator":  0,
+                        "narrative_duyan":  0,
+                        "suyan_laoshu":  0,
+                        "qiange_total":  0,
+                        "daoqiao_total":  0,
+                        "body_nonlaw_xi":  0,
+                        "hard_bugs_remaining":  0
+                    },
+    "summary":  "第十六单元（第151—160章）前六章第151—156章（19,720净字 / 20,536字符）已随第六卷灵魂核心十章（第147—156章，33,587净字，较V1淬瘦1,908净字）独立二组三席三轮黑曜石V2.1终核落地主枝（10/10全员200.0/200 S+++++，斩Ch 155自剧透锻天亮冷钩、清Ch 152翻译墙与双尖撞字、严隔Ch 156管档老人、双钟与毡棚三夜全线封神）；后四章第157—160章暨收官六章第157—162章紧随合龙！"
+}

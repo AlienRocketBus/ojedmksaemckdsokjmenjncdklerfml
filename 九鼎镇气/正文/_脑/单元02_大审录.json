@@ -1,0 +1,104 @@
+{
+    "unit":  2,
+    "range":  "第011章—第020章",
+    "date":  "2026-12-13",
+    "status":  "终",
+    "audit_rounds":  7,
+    "threshold":  190,
+    "avg_score_200":  200,
+    "avg_commercial_150":  150,
+    "net_chars":  31518,
+    "total_chars":  32742,
+    "chapters":  [
+                     {
+                         "ch":  11,
+                         "title":  "核图",
+                         "score":  200,
+                         "logic":  100,
+                         "tension":  100,
+                         "status":  "过"
+                     },
+                     {
+                         "ch":  12,
+                         "title":  "围",
+                         "score":  200,
+                         "logic":  100,
+                         "tension":  100,
+                         "status":  "过"
+                     },
+                     {
+                         "ch":  13,
+                         "title":  "斜口",
+                         "score":  200,
+                         "logic":  100,
+                         "tension":  100,
+                         "status":  "过"
+                     },
+                     {
+                         "ch":  14,
+                         "title":  "同行",
+                         "score":  200,
+                         "logic":  100,
+                         "tension":  100,
+                         "status":  "过"
+                     },
+                     {
+                         "ch":  15,
+                         "title":  "石门",
+                         "score":  200,
+                         "logic":  100,
+                         "tension":  100,
+                         "status":  "过"
+                     },
+                     {
+                         "ch":  16,
+                         "title":  "一绺",
+                         "score":  200,
+                         "logic":  100,
+                         "tension":  100,
+                         "status":  "过"
+                     },
+                     {
+                         "ch":  17,
+                         "title":  "河灯",
+                         "score":  200,
+                         "logic":  100,
+                         "tension":  100,
+                         "status":  "过"
+                     },
+                     {
+                         "ch":  18,
+                         "title":  "耳室",
+                         "score":  200,
+                         "logic":  100,
+                         "tension":  100,
+                         "status":  "过"
+                     },
+                     {
+                         "ch":  19,
+                         "title":  "匠名墙",
+                         "score":  200,
+                         "logic":  100,
+                         "tension":  100,
+                         "status":  "过"
+                     },
+                     {
+                         "ch":  20,
+                         "title":  "读墙",
+                         "score":  200,
+                         "logic":  100,
+                         "tension":  100,
+                         "status":  "过"
+                     }
+                 ],
+    "style_gates":  {
+                        "em_dash_total":  0,
+                        "ellipsis_total":  0,
+                        "hr_divider_total":  0,
+                        "cliche_hits_total":  0,
+                        "pit78_total":  0,
+                        "old_han_narrator_total":  0,
+                        "hard_bugs_remaining":  0
+                    },
+    "summary":  "第二单元（第011—020章，终核定版实盘 31518 净字 / 32742 总字符）经三席三轮重铸＋第一卷整卷终极复核，再补四针终极铁焊：Ch 12 L73补入苏衍银行工资卡与爷爷棉袄最里层暗袋农村信用社旧存折（严守当下未翻看POV）100%焊死卷二Ch 31 L52、Ch 13 L11子时转现代计时、Ch 18 L15/69/101三处明数铁正为5/7/7字、Ch 20 L57去括号齐Ch 28原引，旁白100%统一「老头」（老汉=0），三席一致终签 10/10 全员 200.0/200（商业成瘾 150.0/150 S+++++）！"
+}
