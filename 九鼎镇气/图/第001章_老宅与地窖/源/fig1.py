@@ -1,0 +1,184 @@
+# -*- coding: utf-8 -*-
+"""图一：苏家老宅与地窖·俯视图（上北下南）。米制坐标：x 向东，y 向南，原点在房子西北外角。"""
+import sys, os
+sys.path.insert(0, os.path.dirname(__file__))
+from svgkit import Board, INK, RED, BLUE, PAPER
+
+W, H, S, OX, OY = 1700, 1640, 110, 250, 400
+b = Board(W, H, S, OX, OY)
+WALL = '#5a4534'
+FLOOR = '#f6efdf'
+T = 0.1463            # 每节台阶的水平进深（27 节走 3.95 米）
+XS, XE = 2.65, 6.60   # 台阶起止
+EASTCUT = 11.0        # 东间只画一截
+
+# ---------- 标题 ----------
+b.text(W / 2, 62, '图一　苏家老宅与地窖 · 俯视图', size=46, anchor='middle', weight='bold', px=True, halo=False)
+b.text(W / 2, 112, '第1章《守灵》方位示意（上北下南，非精确比例）', size=27, anchor='middle', fill='#6b5a48', px=True, halo=False)
+
+# ---------- 屋后土塄 ----------
+b.rect(-0.45, -1.75, 5.0, 0.0, fill='url(#earth)', stroke='#b39f78', sw=1.5)
+b.text(-0.35, -1.92, '屋后：一人多高的土塄（实土）', size=25, fill='#6b5a48')
+b.text(8.0, -1.52, '屋后地面（梯道在它底下）', size=23, fill='#6b5a48')
+
+# ---------- 屋内地面 ----------
+b.rect(0.4, 0.4, 4.0, 5.4, fill=FLOOR)
+b.rect(4.3, 0.4, 8.5, 5.4, fill=FLOOR)
+b.rect(8.8, 0.4, EASTCUT, 5.4, fill=FLOOR)
+
+# ---------- 地下：门后土台、梯道、入口、土窖（淡蓝底）----------
+UG = 'rgba(31,95,168,0.13)'
+under = [(1.75, -0.95), (7.4, -0.95), (7.4, 0.3), (8.2, 0.3), (8.2, 3.8), (4.7, 3.8), (4.7, 0.3),
+         (6.6, 0.3), (6.6, -0.15), (2.65, -0.15), (2.65, 0.0), (1.75, 0.0)]
+b.path(under, fill=UG, stroke='none', close=True)
+# 台阶踏步线
+for i in range(1, 28):
+    x = XS + i * T
+    b.line(x, -0.95, x, -0.15, stroke=BLUE, sw=1.4, op=0.75)
+# 第十五节（塌了半边）
+x15 = XS + 14 * T
+b.rect(x15, -0.55, x15 + T, -0.15, fill=RED, op=0.85)
+
+# ---------- 地下：先人的黑漆棺材（在爷爷棺材正下方，画在下层）----------
+b.rect(5.3, 1.45, 7.5, 2.15, fill='rgba(20,20,20,0.30)', stroke='none')
+
+# ---------- 墙 ----------
+def wall(x0, y0, x1, y1): b.rect(x0, y0, x1, y1, fill=WALL)
+wall(0, 0, 1.75, 0.4); wall(2.65, 0, EASTCUT, 0.4)            # 北墙（后墙），留出暗门
+wall(0, 0, 0.4, 5.8)                                            # 西山墙
+wall(0, 5.4, 5.8, 5.8); wall(7.0, 5.4, EASTCUT, 5.8)           # 南墙，留出堂屋门
+wall(4.0, 0.4, 4.3, 2.6); wall(4.0, 3.5, 4.3, 5.4)             # 西隔墙，留出西间的门
+wall(8.5, 0.4, 8.8, 2.6); wall(8.5, 3.5, 8.8, 5.4)             # 东隔墙
+# 东间截断的折线
+zz = [(EASTCUT, -0.1), (EASTCUT + 0.12, 0.6), (EASTCUT - 0.12, 1.4), (EASTCUT + 0.12, 2.2), (EASTCUT - 0.12, 3.0),
+      (EASTCUT + 0.12, 3.8), (EASTCUT - 0.12, 4.6), (EASTCUT + 0.12, 5.3), (EASTCUT, 5.9)]
+b.path(zz, stroke='#8a7a66', sw=2.5)
+
+# ---------- 暗门（在后墙里，糊着泥皮）----------
+b.rect(1.75, 0.0, 2.65, 0.4, fill='#c9ad7a', stroke=WALL, sw=1.5)
+# 门扇推开后的样子：轴在左（西），右边往里（北）转
+b.line(1.75, 0.03, 1.98, -0.84, stroke='#7a5a2e', sw=7)
+b.raw(f'<path d="M{b.X(2.65)},{b.Y(0.03)} A{0.9 * S},{0.9 * S} 0 0 0 {b.X(1.98)},{b.Y(-0.84)}" fill="none" stroke="#7a5a2e" stroke-width="2" stroke-dasharray="6 6"/>')
+# 钥匙（左）与铜轮（右）
+b.circle(1.58, 0.4, 9, fill='#b03a2e', stroke='#fff', sw=2)
+b.circle(2.82, 0.4, 9, fill='#b8860b', stroke='#fff', sw=2)
+# 门后土壁上的空钉
+b.circle(2.2, -0.95, 6, fill='#444')
+
+# ---------- 地下轮廓（蓝色虚线，画在墙上面）----------
+b.path(under, stroke=BLUE, sw=3.2, dash='12 8', close=True)
+
+# ---------- 西间陈设 ----------
+b.rect(0.55, 0.4, 1.5, 1.45, fill='url(#wood)', stroke='#7a5a2e', sw=2)      # 柴垛（西半）
+b.rect(2.9, 0.4, 3.9, 1.45, fill='url(#wood)', stroke='#7a5a2e', sw=2)       # 柴垛（东半）
+for (cx, cy, rot) in [(2.05, 1.95, -24), (2.75, 2.2, 18), (2.3, 2.7, 62)]:  # 扒下来的几捆柴
+    x, y = b.X(cx), b.Y(cy)
+    b.raw(f'<rect x="{x - 42}" y="{y - 13}" width="84" height="26" rx="6" fill="url(#wood)" stroke="#7a5a2e" stroke-width="2" transform="rotate({rot} {x} {y})"/>')
+# 二八大杠（靠西山墙）
+b.line(0.62, 3.0, 0.62, 4.7, stroke='#444', sw=6)
+b.line(0.5, 3.2, 0.78, 3.2, stroke='#444', sw=5)
+b.circle(0.62, 3.0, 9, fill='none', stroke='#444', sw=3); b.circle(0.62, 4.7, 9, fill='none', stroke='#444', sw=3)
+# 农具
+b.line(1.25, 4.6, 1.25, 5.25, stroke='#6b4a2a', sw=5); b.line(1.5, 4.6, 1.5, 5.25, stroke='#6b4a2a', sw=5)
+b.circle(1.95, 5.0, 15, fill='none', stroke='#8a6a3a', sw=4); b.circle(1.95, 5.0, 8, fill='none', stroke='#8a6a3a', sw=3)
+
+# ---------- 堂屋（灵堂）陈设 ----------
+b.rect(5.35, 1.45, 7.45, 2.15, fill='#a8733a', stroke='#4a2f14', sw=3, rx=6)                # 爷爷的柏木棺材
+b.rect(5.3, 1.45, 7.5, 2.15, stroke='#111', sw=2.6, dash='9 6')                              # 地下棺材的轮廓（虚线）
+b.rect(5.85, 2.35, 6.95, 2.85, fill='#c79a5e', stroke='#6b4a2a', sw=2.5)                     # 供桌
+b.rect(6.24, 2.37, 6.56, 2.5, fill='#fff', stroke='#111', sw=4)                              # 遗像
+b.circle(5.98, 2.6, 7, fill='#fff', stroke='#c0392b', sw=3); b.circle(6.82, 2.6, 7, fill='#fff', stroke='#c0392b', sw=3)  # 两根白蜡
+b.rect(5.95, 3.05, 6.85, 3.6, fill='url(#straw)', stroke='#8f7a35', sw=2.5, rx=5)            # 草垫子
+b.circle(7.75, 3.45, 20, fill='#5a4a40', stroke='#2b2118', sw=2); b.circle(7.75, 3.45, 9, fill='#d35400')   # 火盆
+# 堂屋门：带上了，留着一道缝
+b.line(5.8, 5.6, 6.95, 5.52, stroke='#7a5a2e', sw=7)
+# 西间的门、东间的门（开着）
+b.line(4.15, 2.6, 3.55, 3.05, stroke='#7a5a2e', sw=6)
+b.line(8.65, 2.6, 9.2, 3.05, stroke='#7a5a2e', sw=6)
+# 东间：炕
+b.rect(8.95, 0.55, EASTCUT - 0.15, 2.1, fill='#eadcc0', stroke='#a8926b', sw=2)
+
+# ---------- 院子：灵棚 ----------
+b.rect(4.7, 6.15, 8.1, 8.45, stroke='#8a7a66', sw=2.5, dash='10 7')
+b.circle(6.4, 6.9, 11, fill='#f4d03f', stroke='#b7950b', sw=2)
+import random
+random.seed(7)
+for _ in range(70):
+    x, y = random.uniform(-0.3, EASTCUT), random.uniform(5.95, 8.75)
+    b.circle(x, y, 2.6, fill='#b9c4cf')
+
+# ---------- 这一夜走的路（红线）----------
+route = [(6.4, 3.3), (4.45, 3.05), (3.5, 2.9), (2.25, 1.85), (2.2, 0.2), (2.25, -0.55), (7.0, -0.55), (7.0, 1.28)]
+b.path(route, stroke=RED, sw=5, marker='arR')
+b.num(6.4, 3.32, '1')
+b.num(5.25, 3.16, '2')
+b.num(4.15, 3.03, '3')
+b.num(2.22, 1.3, '4')
+b.num(2.3, -0.55, '5')
+b.num(4.55, -0.55, '6')
+b.num(7.0, -0.55, '7')
+b.num(7.0, 0.82, '8')
+
+# ---------- 房间名 ----------
+b.text(2.95, 3.75, '西间', size=38, anchor='middle', weight='bold')
+b.text(2.95, 4.15, '堆柴火、放农具', size=24, anchor='middle', fill='#6b5a48')
+b.text(6.4, 5.05, '堂屋（灵堂）', size=38, anchor='middle', weight='bold')
+b.text(9.95, 3.6, '东间', size=38, anchor='middle', weight='bold')
+b.text(9.95, 1.42, '爷爷的炕', size=24, anchor='middle', fill='#6b5a48')
+b.text(6.4, 8.05, '灵棚（吊着一只灯泡）', size=25, anchor='middle', fill='#6b5a48')
+b.text(1.6, 7.2, '院子（落着雪）', size=27, anchor='middle', fill='#6b5a48')
+b.text(9.9, 8.3, '↓ 往南是院门', size=24, anchor='middle', fill='#6b5a48')
+
+# ---------- 物件标注 ----------
+b.text(6.4, 1.89, '爷爷的柏木棺材', size=25, anchor='middle', fill='#fff', halo=False, weight='bold')
+b.text(4.8, 0.74, '土窖在灵堂正底下：\n先人的黑漆棺材，\n正对着上头这一口', size=22, fill=BLUE)
+b.text(5.32, 2.7, '供桌', size=23, anchor='middle')
+b.text(7.03, 2.7, '遗像、白蜡', size=21)
+b.text(4.42, 4.3, '草垫子：我跪了三天，脸朝北', size=23)
+b.leader(5.75, 4.08, 6.1, 3.56)
+b.text(7.5, 4.02, '火盆', size=23)
+b.text(6.4, 6.05, '堂屋门：带上了，留着两指宽的缝', size=23, anchor='middle')
+b.text(0.52, 2.72, '二八大杠', size=22)
+b.text(2.25, 5.08, '锄头、镢头、井绳', size=22)
+b.text(0.55, 1.78, '柴垛', size=23)
+b.text(3.05, 1.78, '柴垛', size=23)
+b.text(0.55, 2.3, '扒下来的柴', size=22)
+# 暗门标注（放到左边空白处）
+b.text(-2.1, 0.32, '暗门（糊着黄泥）\n红点：钥匙，在左\n黄点：铜轮，在右\n细部见图三', size=23)
+b.leader(-0.25, 0.42, 1.5, 0.4, stroke='#555')
+b.text(-2.1, -1.05, '门后一步：迎面\n是土墙，墙上\n一枚空钉', size=23)
+b.leader(-0.6, -0.95, 2.14, -0.95, stroke='#555')
+b.text(2.7, -1.2, '二十七节土台阶（朝东、往下）', size=24, fill=BLUE)
+b.text(5.95, -1.2, '红块：第十五节塌了半边', size=22, fill=RED)
+b.leader(5.92, -1.25, 4.78, -0.5, stroke=RED)
+b.text(7.62, -0.42, '梯底：往右（南）一拐就是土窖', size=24, fill=BLUE)
+
+# ---------- 指北针 ----------
+cx, cy = 1560, 250
+b.raw(f'<circle cx="{cx}" cy="{cy}" r="58" fill="#fff" stroke="{INK}" stroke-width="2.5"/>'
+      f'<path d="M{cx},{cy - 50} L{cx + 15},{cy + 8} L{cx},{cy - 4} L{cx - 15},{cy + 8} Z" fill="{RED}"/>'
+      f'<path d="M{cx},{cy + 50} L{cx + 15},{cy - 8} L{cx},{cy + 4} L{cx - 15},{cy - 8} Z" fill="#bbb"/>')
+b.text(cx, cy - 68, '北', size=30, anchor='middle', weight='bold', px=True)
+b.text(cx, cy + 96, '南', size=24, anchor='middle', px=True)
+b.text(cx - 84, cy + 9, '西', size=24, anchor='middle', px=True)
+b.text(cx + 84, cy + 9, '东', size=24, anchor='middle', px=True)
+b.text(1470, 700, '东边隔壁 →\n那座黑着的院子\n（独眼的那一家）', size=23, fill='#6b5a48', px=True)
+
+# ---------- 下方：路线说明与图例 ----------
+y0 = 1415
+b.raw(f'<rect x="40" y="{y0 - 45}" width="{W - 80}" height="250" rx="14" fill="#fff" stroke="#cdbfa5" stroke-width="2"/>')
+b.text(70, y0, '这一夜我走的路（红线）', size=28, weight='bold', px=True, halo=False)
+steps = ['① 草垫子：跪着，面前是供桌和棺材，背后是门，左手边是西', '② 往西走到第三步：玉烫了',
+         '③ 西间门口', '④ 柴垛缺口后头的墙：左钥匙、右铜轮，当中是门',
+         '⑤ 门后一步的土台', '⑥ 二十七节台阶，一直往东、往下',
+         '⑦ 梯底，往右（南）一拐', '⑧ 黑漆棺材跟前：正在灵堂底下']
+for i, t in enumerate(steps):
+    col, row = i % 2, i // 2
+    b.text(70 + col * 800, y0 + 46 + row * 40, t, size=24, px=True, halo=False)
+b.raw(f'<line x1="900" y1="{y0 - 12}" x2="980" y2="{y0 - 12}" stroke="{BLUE}" stroke-width="3.2" stroke-dasharray="12 8"/>')
+b.text(992, y0 - 3, '蓝色虚线：地面以下', size=24, fill=BLUE, px=True, halo=False)
+b.raw(f'<rect x="1270" y="{y0 - 26}" width="46" height="26" fill="{WALL}"/>')
+b.text(1328, y0 - 3, '深色：墙', size=24, px=True, halo=False)
+
+open(os.path.join(os.path.dirname(__file__), 'out', '图一_老宅与地窖_俯视图.svg'), 'w', encoding='utf-8').write(b.svg())
+print('fig1 ok')
