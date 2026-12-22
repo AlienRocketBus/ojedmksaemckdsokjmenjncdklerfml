@@ -89,8 +89,72 @@ def _盘坏(档, 语, rc=1):
         return False
 
 
+在补 = '_在补'                     # 仓根一目，.gitignore 之（主枝⛔脏）；`存底.常带之档` 每回强塞入存底枝
+
+
+def 收在补(仓=None, 沙=None, 转=None, 今=None, 日=3):
+    """1222 作者令「弄好的东西一定要及时存在 GitHub 上面防止丢失」：助手补漏洞之稿写在沙盒临时之目、各席交回之果写在会话之账，
+    俱不在仓里，旧之存底看不见，机收即全没。每五分照抄一份入 `_在补/`，随存底上云。只抄、只覆同名、⛔删；
+    所收：补法（*/补/**/定稿.txt、*统稿.txt）、总账（*/总账/*）、助手交回（workflows/wf_*/journal.jsonl 逐席一档）；只收 日 日内动过者。
+    私隐与型号之字一律抹去。返新写之档数。"""
+    import re
+    仓, 今 = 仓 or ROOT, 今 or time.time()
+    沙 = 沙 or '/tmp/claude-*/*/*/scratchpad'
+    转 = 转 or os.path.expanduser('~/.claude/projects/*/*/subagents/workflows')
+    抹 = re.compile(r'[\w.+-]+@[\w-]+\.[\w.]+|claude-(?:opus|fable|sonnet|haiku)[\w.\[\]-]*')
+    n = 0
+
+    def 鲜(p):
+        try:
+            return 今 - os.path.getmtime(p) < 日 * 86400
+        except OSError:
+            return False
+
+    def 写(路, 文):
+        q = os.path.join(仓, 在补, 路)
+        文 = 抹.sub('（抹）', 文)
+        try:
+            if open(q, encoding='utf-8').read() == 文:
+                return 0
+        except OSError:
+            pass
+        os.makedirs(os.path.dirname(q), exist_ok=True)
+        with open(q + '.半', 'w', encoding='utf-8') as g:
+            g.write(文)
+        os.replace(q + '.半', q)
+        return 1
+    for 式, 类 in (('*/补/*/定稿.txt', '补法'), ('*/补/*统稿.txt', '补法'), ('*/总账/*', '总账')):
+        for p in glob.glob(os.path.join(沙, 式)):
+            if os.path.isfile(p) and 鲜(p):
+                尾 = p.split('/scratchpad/', 1)[-1] if '/scratchpad/' in p else os.path.relpath(p, 沙)
+                n += 写(os.path.join(类, 尾), open(p, encoding='utf-8', errors='replace').read())
+    for p in glob.glob(os.path.join(转, 'wf_*', 'journal.jsonl')):
+        if not 鲜(p):
+            continue
+        名, 流 = {}, os.path.basename(os.path.dirname(p))
+        for l in open(p, encoding='utf-8', errors='replace'):
+            try:
+                o = json.loads(l)
+            except ValueError:
+                continue                            # 末行正写到一半，下回再收
+            if o.get('type') == 'started':
+                名[o.get('key')] = o.get('label') or ''
+            elif o.get('type') == 'result' and o.get('result') is not None:
+                k = str(o.get('key') or '')
+                题 = re.sub(r'[^\w·\-]+', '_', 名.get(o.get('key')) or '席')[:60]
+                果 = o['result']
+                文 = 果 if isinstance(果, str) else json.dumps(果, ensure_ascii=False, indent=1)
+                n += 写(os.path.join('助手交回', 流, '%s_%s.json' % (题, k[-8:])), 文)
+    return n
+
+
 def 一回():
     import 存底, 心跳
+    try:
+        收 = 收在补()
+    except Exception as e:                          # 收不成⛔碍存底
+        收 = 0
+        _记('⚠ 收在补：%s' % e)
     try:
         rc, m = 存底.存('存底守·定时', 续心跳=False, 跳同=True)
     except OSError as e:   # EIO 之读档（版本/ 诸档）直抛於此
@@ -104,7 +168,7 @@ def 一回():
     if 该续(鲜, 锁坐, 章, 心跳.坐(), 在写(), _後台()):
         rc2, err = 心跳._写({'章': int(章), '时': int(time.time()), '坐': 锁坐})
         续 = '｜续锁第%s章' % 章 if rc2 == 0 else '｜⛔续锁未成：%s' % err
-    _记('%s %s%s' % ('✓' if rc == 0 else '⛔', m, 续))
+    _记('%s %s%s%s' % ('✓' if rc == 0 else '⛔', m, '｜收在补 %d 档' % 收 if 收 else '', 续))
     return rc
 
 
@@ -256,6 +320,21 @@ def 自测():
         T('⑤会话开头之钩起存底守（每会话即时生效）', any('存底守.py --起' in c for c in cmds))
     except Exception as e:
         T('⑤settings 读不出：%s' % e, False)
+    with tempfile.TemporaryDirectory() as d:        # ⑨1222：在补之稿入云（旧：沙盒之稿存底看不见）
+        沙, 转, 仓 = (os.path.join(d, x) for x in ('t/scratchpad', 'wf', '仓'))
+        for q, x in (('fo1/补/卷2组1/定稿.txt', '稿 a@b.com'), ('fo1/补/卷2统稿.txt', '统'), ('fo1/补/卷2组1/改后_第031章.md', '大'), ('fo1/总账/第1遍.md', '账')):
+            os.makedirs(os.path.dirname(os.path.join(沙, q)), exist_ok=True)
+            open(os.path.join(沙, q), 'w', encoding='utf-8').write(x)
+        os.makedirs(os.path.join(转, 'wf_1'))
+        open(os.path.join(转, 'wf_1', 'journal.jsonl'), 'w', encoding='utf-8').write(
+            '{"type":"started","key":"k1","label":"组1·合议"}\n{"type":"result","key":"k1","result":{"甲":1}}\n{"type":"resu')
+        n1, n2 = 收在补(仓, 沙, 转), 收在补(仓, 沙, 转)
+        有 = sorted(os.path.relpath(os.path.join(a, x), os.path.join(仓, 在补)) for a, _, b in os.walk(os.path.join(仓, 在补)) for x in b)
+        T('⑨补法、统稿、总账、助手交回俱收入 _在补，半行⛔碍，未变⛔重写', n1 == 4 and n2 == 0 and 有 == sorted([
+            '补法/fo1/补/卷2组1/定稿.txt', '补法/fo1/补/卷2统稿.txt', '总账/fo1/总账/第1遍.md', '助手交回/wf_1/组1·合议_k1.json']))
+        T('⑨之二 邮址抹去', '@' not in open(os.path.join(仓, 在补, '补法/fo1/补/卷2组1/定稿.txt'), encoding='utf-8').read())
+        T('⑨之三 三日前之稿⛔收', 收在补(os.path.join(d, '仓2'), 沙, 转, 今=time.time() + 4 * 86400) == 0)
+    T('⑨之四 一回先收在补再存', '收 = 收在补()' in 段一回 and 段一回.index('收在补()') < 段一回.index('存底.存('))
     ok = sum(r)
     print('── 负测·存底守 %d/%d %s ──' % (ok, len(r), '全通' if ok == len(r) else '未过'))
     return ok == len(r)

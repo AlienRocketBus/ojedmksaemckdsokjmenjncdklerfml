@@ -184,6 +184,9 @@ def 存旧(sha, 信=''):
 # 强塞之档：.gitignore 之诸账（主枝⛔脏），存底须带之。1027 A2：设定/自进化环.log（自走每跑落一行·旧随踪而树恒脏、每回一提交）入此
 强塞之档 = ('_跑账.json', '_器之账.json', '_器之迹.jsonl', '设定/自进化环.log')   # 〔1129·X195 #10〕_任务流.json 随续跑汰而去
 
+# 常带之档（1222）：同在 .gitignore，而其变即须推——补漏洞之稿（存底守.收在补 每五分抄入）；故先入索引、计入跳同之比
+常带之档 = ('_在补',)
+
 
 def _址正():
     """〔W919·X146〕推前验 origin 之址（工具/_仓.py·正址唯一之源）：环境改回旧仓即改回、印一行 stderr；GitHub 之机、本地之路⛔动；崩只 ⚠。"""
@@ -206,6 +209,9 @@ def 存(说明='', 续心跳=True, 跳同=False):
     try:
         env = {'GIT_INDEX_FILE': idx}
         r = _跑('git', 'add', '-A', env=env)
+        for _档 in 常带之档:
+            if os.path.exists(os.path.join(ROOT, _档)):
+                _跑('git', 'add', '-f', _档, env=env)
         # 跳同只比诸账之外之树：存底一跑，跑账即添一行——以全树比，则五分一回之存底守回回自见「有改」而空推（1021）
         t0 = _跑('git', 'write-tree', env=env).stdout.strip()
         # ★诸账在 .gitignore 里（免得主枝永远是脏的），故须**强塞**进这一份临时索引——
@@ -542,6 +548,8 @@ def 自测():
         忽 = open(os.path.join(ROOT, '.gitignore'), encoding='utf-8').read().split('\n')
     except Exception:
         忽 = []
+    T('⑧之三 _在补 已入 .gitignore，存底带之、且计入跳同之比（1222：稿变即推）', '_在补' in 常带之档 and '_在补/' in 忽
+      and s.index('for _档 in 常带之档:') < s.index("t0 = _跑('git', 'write-tree'"))
     T('⑧之二 设定/自进化环.log 已入 .gitignore 而强塞入存底（1027 A2：旧随踪，自走每跑一行、树恒脏）',
       '设定/自进化环.log' in 强塞之档 and '设定/自进化环.log' in 忽 and 'for _档 in 强塞之档:' in s)
     段存 = s.split('def 存(')[1].split('\ndef ')[0]
