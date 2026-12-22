@@ -37,4 +37,11 @@ rep("  if (!(r === (A.from || 1) && A.start === 'merge')) { rd = await round(S, 
   else if (!(first && A.start === 'merge')) { rd = await round(S, r, holes, all); if (rd.err) return { v, err: rd.err, S, logs }; if (rd.res.some(x => !x || x.err)) return { v, err: '有的组没有拆完', S, r, rd, holes, logs } }""")
 rep("  const h = await reread(next, m, r)\n","  const h = await reread(next, m, r)\n  if (h.err) return { v, err: h.err, S: next, r, h, logs }\n")
 rep("    const e = await round(S, r + 1, holes, all); const nx","    const e = await round(S, r + 1, holes, all); if (e.err || e.res.some(x => !x || x.err)) return { v, err: '末一轮没有拆完', S, r: r + 1, e, holes, logs }\n    const nx")
+# ④一回没交卷就再叫，最多三回；⑤一组拆两遍就去合卷，剩下的交给整卷重读；⑥十卷同时补，先看别卷改成什么样
+rep("agent(`","ag(`",s.count("agent(`"))
+rep("const v = A.v,","const ag = async (p, o) => { for (let i = 0; i < 3; i++) { let x = null; try { x = await agent(p, i ? { ...o, label: o.label + '·再' + i } : o) } catch (e) { x = null } if (x) return x } return null }\nconst QMAX = A.qmax || 2\nconst v = A.v,")
+rep("for (let q = 0; q < 6; q++) {","for (let q = 0; q < QMAX; q++) {")
+rep("你的最后输出是给程序读的数据，照给定的格式交。`\nconst FMT","""8. 十卷正在同时补，别的卷由别的人管。要引、要改别卷说过的事，先搜 ${ROOT}/fo1/补/ 底下各卷各组的 改动.md（grep -l 就能找到，那是别卷眼下的改法，还没有定），照它的新说法写，不要两边各改一个样；别卷的文件只许看，不许动。
+你的最后输出是给程序读的数据，照给定的格式交。`
+const FMT""")
 open(Q+'fix-once2.js','w',encoding='utf8').write(s); print(len(s))

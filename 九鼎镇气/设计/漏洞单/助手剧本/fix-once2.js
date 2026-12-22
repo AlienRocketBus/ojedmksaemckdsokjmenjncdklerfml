@@ -5,6 +5,8 @@ export const meta = {
 }
 /*DATA*/const DATA = {}
 const A = Object.assign({}, DATA, typeof args === 'string' ? JSON.parse(args) : args)
+const ag = async (p, o) => { for (let i = 0; i < 3; i++) { let x = null; try { x = await agent(p, i ? { ...o, label: o.label + '·再' + i } : o) } catch (e) { x = null } if (x) return x } return null }
+const QMAX = A.qmax || 2
 const v = A.v, ROOT = A.root, RMAX = A.rmax || 4
 const RULE = S => `你在替一部中文长篇冒险小说《九鼎镇气》补漏洞。作者的原话：「尽可能地直接一次性把它补到最好，不要再去留下什么，再改第二遍第三遍。」「如果说漏洞实在大，那我们就毁掉重造，造出更好的剧情，没有任何逻辑漏洞，没有任何剧情漏洞。」「再去修改的时候，千万不要再出现新的问题，这是最可怕的事情。」
 
@@ -23,6 +25,7 @@ ${v === 1 ? '- 第001章_不死药.md、第002章_提灯人.md：已经写成的
 5. 最好的补法是让洞自己变成戏：对手的算计、人的私心、当场的险、一句说到痛处的话。不要写成一句解释，也不要为了补一个小洞把好好的一场戏压平。
 6. 人说话要像那个人：老头关中话，短、硬、不解释；钱满河南话，嘴碎算账；沈鸢话少；苏衍是「我」，二十三岁的记者。字句平实，一看就懂。
 7. 剧情案里带「原作」「原案」「旧」的是历史记录，标着「四查」「三查」「照这一份」的为准。括号里（1222 …）（好3 …）是改稿的记号，不是正文，可以照留。〔改·…〕诸节是查漏洞的账，〔录·…〕是旧稿的记录，都不出补丁。第1、2章不出补丁。
+8. 十卷正在同时补，别的卷由别的人管。要引、要改别卷说过的事，先搜 ${ROOT}/fo1/补/ 底下各卷各组的 改动.md（grep -l 就能找到，那是别卷眼下的改法，还没有定），照它的新说法写，不要两边各改一个样；别卷的文件只许看，不许动。
 你的最后输出是给程序读的数据，照给定的格式交。`
 const FMT = (S, k) => `【怎么写补丁】全部写进一个文件：${S}/补/卷${v}组${k}/定稿.txt（目录没有就先 mkdir -p）。每一条照这个样子，几条之间空一行：
 === 补 ch=64 holes=3,7
@@ -65,7 +68,7 @@ const holeText = (S, holes, ids) => holes ? `这一组的漏洞（全文）：\n
 async function round(S, r, holes, all) {
   // 归病根
   let gs = null
-  const g0 = await agent(`${RULE(S)}
+  const g0 = await ag(`${RULE(S)}
 
 【你的差事：归病根】${holes ? `下面是这一卷换人重读以后，复核过的真漏洞：\n${JSON.stringify(holes)}` : `读 ${S}/卷${v}_真漏洞_简.md：这一卷复核过的真漏洞，一条一条都在。`}
 先把整卷的精简本读完，再把每一条漏洞归到它的病根上：同一件东西、同一个人的一个念头、同一条规矩、同一场戏。然后给每个病根定大小：
@@ -84,8 +87,8 @@ async function round(S, r, holes, all) {
     ['前后', '你这一路只想一件事：前后几十章接不接得上。每一个补法都拿到全书里去搜、去走：前头哪一句已经把它堵死了，后头哪一章正等着它，哪几处要跟着改。定了「重造」的，先跑 牵.py，把旧场身上牵着的埋、兑、物、日子列成清单，再造一场每一样都接得住的。'],
   ]
   const res = await pipeline(gs.map((g, i) => ({ ...g, k: i + 1 })),
-    async g => (await parallel(ANG.map(([k, a]) => () => agent(`${RULE(S)}\n\n【你的差事】${a}\n这一组管的是：${g.title}。病根与大小（定大小的人的看法，你可以改）：${JSON.stringify(g.roots)}\n${holeText(S, holes, g.holes)}\n给每一个病根拿出补法，漏洞一条都不许漏；你要是认定哪一条不是洞，也写明凭据。`, { label: `${r}轮组${g.k}·${k}`, phase: '各想补法', schema: PLAN }).then(x => ({ k, ...x }))))).filter(x => x && x.fixes),
-    async (plans, g) => agent(`${RULE(S)}
+    async g => (await parallel(ANG.map(([k, a]) => () => ag(`${RULE(S)}\n\n【你的差事】${a}\n这一组管的是：${g.title}。病根与大小（定大小的人的看法，你可以改）：${JSON.stringify(g.roots)}\n${holeText(S, holes, g.holes)}\n给每一个病根拿出补法，漏洞一条都不许漏；你要是认定哪一条不是洞，也写明凭据。`, { label: `${r}轮组${g.k}·${k}`, phase: '各想补法', schema: PLAN }).then(x => ({ k, ...x }))))).filter(x => x && x.fixes),
+    async (plans, g) => ag(`${RULE(S)}
 
 【你的差事：合议】这一组管的是：${g.title}。三个人各自交了补法，都在下面。一个病根一个病根地比，挑最好的那一种，也可以取两家之长，写成定稿。
 ${holeText(S, holes, g.holes)}
@@ -98,15 +101,15 @@ ${FMT(S, g.k)}
     async (d, g) => {
       const dir = `${S}/补/卷${v}组${g.k}`; let left = []; const hist = []
       if (!d) return { k: g.k, err: '合议没有交回' }
-      for (let q = 0; q < 6; q++) {
+      for (let q = 0; q < QMAX; q++) {
         const L = [['读者', `你是最挑剔的读者，花钱买的书。把 ${dir}/改后_第NNN章.md 一章一章连着读，前一章、后一章用 章.py 打出来接着读。专找补丁自己带进来的新毛病：人不可能知道、东西凭空出来、时辰对不上、旁人该有反应没有、更省事的路又冒出来、把一场好戏压平了、话不像那个人说的。整场重造的，拿旧场（章.py 打得出）跟新场比：新场不如旧场好看，也算「必须改」。`], ['账房', `你是最较真的账房。照 ${dir}/改动.md 一条一条，把新立的事实（人、物、时间、数目、谁知道）拿到全书里去搜，找相反的说法、找该跟着改而没有改的地方；旧场里的埋、兑、物，用 牵.py 对着看有没有丢；再看每一条漏洞是不是真的堵上了。`], ['常人', `你坐在每一个人的位子上走一遍：主角这几个人、对手、旁边看热闹的人，每一个都是脑子清楚的常人。看 ${dir}/改后_第NNN章.md，每走一步就问：换了我，最省事的一步是什么？他为什么没有那么做，页上说没说？对手此刻知道什么、最稳当的一步是什么？老头这一句，后头有没有哪一章证明它是假的（他可以说一半、可以不答，不能说假话）？这几句话是不是这个人说得出来的？`]]
-        const got = await parallel(L.map(([k, p]) => () => agent(`${RULE(S)}\n\n【你的差事：来拆】${p}\n这一组管的是：${g.title}。\n${holeText(S, holes, g.holes)}\n补丁已经换进章案：改了什么在 ${dir}/改动.md，换好的整章在 ${dir}/ 底下 改后_第NNN章.md，设定诸节在 改后_设定.md。${q ? `前头已经拆过 ${q} 轮，你是没有看过的人，从头看。` : ''}你的本事就是拆它，拆不动才算过关。只报真毛病，每一条拿出凭据；真拆不动就交一张空表，不要硬凑。`, { label: `${r}轮组${g.k}·拆${q + 1}${k}`, phase: '来拆', schema: ATT })))
+        const got = await parallel(L.map(([k, p]) => () => ag(`${RULE(S)}\n\n【你的差事：来拆】${p}\n这一组管的是：${g.title}。\n${holeText(S, holes, g.holes)}\n补丁已经换进章案：改了什么在 ${dir}/改动.md，换好的整章在 ${dir}/ 底下 改后_第NNN章.md，设定诸节在 改后_设定.md。${q ? `前头已经拆过 ${q} 轮，你是没有看过的人，从头看。` : ''}你的本事就是拆它，拆不动才算过关。只报真毛病，每一条拿出凭据；真拆不动就交一张空表，不要硬凑。`, { label: `${r}轮组${g.k}·拆${q + 1}${k}`, phase: '来拆', schema: ATT })))
         const gone = got.filter(x => !x).length; if (gone) return { k: g.k, hist, pend: got.filter(Boolean).flatMap(x => x.problems), err: `第${q + 1}遍拆有 ${gone} 路没有交卷，不算过关` }
         const a = got.flatMap(x => x.problems)
         hist.push(a.length); left = a
         if (!a.length) break
         const hard = a.some(x => x.severity === '必须改')
-        const z = await agent(`${RULE(S)}
+        const z = await ag(`${RULE(S)}
 
 【你的差事：退回重想】补丁叫人拆出了毛病，都在下面。大的小的都要治好；你认定拆的人看错了的，在那一条的「好在」里写明凭据。换一种补法也行，退回原文只删不添也行。${q >= 1 ? '同一处已经拆过不止一回还站不住的，不要再打补丁，把那一场推倒重造。' : ''}
 ${holeText(S, holes, g.holes)}
@@ -122,7 +125,7 @@ ${holeText(S, holes, g.holes)}
     })
   return { gs: gs.map(g => ({ title: g.title, n: g.holes.length, big: g.roots.filter(x => x.size === '重造').map(x => x.name) })), res }
 }
-const mend = (S, r, P) => parallel(P.map(p => () => agent(`${RULE(S)}
+const mend = (S, r, P) => parallel(P.map(p => () => ag(`${RULE(S)}
 
 【你的差事：退回重想】这一组管的是：${p.title}。补丁叫人拆出了毛病，都在下面。大的小的都要治好；你认定拆的人看错了的，在那一条的「好在」里写明凭据。换一种补法也行，退回原文只删不添也行。同一处已经拆过不止一回还站不住的，不要再打补丁，把那一场推倒重造。
 ${holeText(S, p.full, p.holes)}
@@ -131,7 +134,7 @@ ${holeText(S, p.full, p.holes)}
 跑出 ✓ 以后，把动过的那几章 改后_第NNN章.md 从头读一遍，前后接得上才交。
 
 拆出来的毛病：${JSON.stringify(p.problems)}`, { label: `${r}轮组${p.k}·接着重想`, phase: '来拆', schema: DONE })))
-const merge = (S, r, next) => agent(`${RULE(S)}
+const merge = (S, r, next) => ag(`${RULE(S)}
 
 【你的差事：合成一卷】几组人同时补了第${v}卷，各自的定稿在 ${S}/补/卷${v}组1、组2……底下。跑：python3 ${S}/合贴.py ${v} ${next}
 它会报哪几条叠在一起、哪几条贴不上。然后把 ${S}/补/卷${v}_改动合.md 从头读到尾（各组的改动照章排好了），找两样：一样是叠在一起的，一样是没有叠、可是两组说法打架的（同一件东西两个去处、同一句话两种说法、同一个钟点两个数、这一组删掉的那一组还在用）。
@@ -170,13 +173,13 @@ async function reread(S, m, r) {
   cg.forEach((f, i) => J.push([`专查改动${i + 1}`, `【你这一路：专拆这一回的改动】读 ${f}，每一条都有原句和改后的句子。逐条拿到章案里，连着上一场末尾、下一场开头读，问五问：①它立了什么新事实？②全书别处（用 查.py 搜）有没有相反的说法、有没有该跟着改而没有改的地方？③说话的人凭什么知道？④在场的旁人会怎样，最省事的那条路堵上没有？⑤从上一章末尾走到这一章，再走到下一章开头，还顺不顺？通不过任何一问的都报。整场换过的，看旧场埋下的东西新场接住了没有。`]))
   J.push(['接头', `【你这一路：跟前后两卷的接头】${v > 1 ? `先读 卷${v - 1}_场次.md 的最后四章，再读 卷${v}_场次.md 的头四章` : `先读第1、2章正文，再读 卷1_场次.md 的头四章`}；${v < 10 ? `然后读 卷${v}_场次.md 的最后四章，接着读 卷${v + 1}_场次.md 的头四章` : `然后把 卷10_场次.md 的最后四章跟第1、2章正文对着读`}。把跨过接头的每一样列成一张账：人在哪儿、身上的伤、手里的东西、剩多少钱、谁知道什么、谁跟谁正闹着什么、日子差几天、上一卷末尾许下的那一问下一卷头上接没接。再把这一卷改过的事实（${cg.join('、')}）里牵到别的卷的，一样一样到那一章去读，看那一章还站不站得住。`])
   J.push(['设定对账', `【你这一路：章案跟设定对账】把 ${cg.join('、')} 里每一处改过的事实（谁在哪儿、什么东西什么时候交给谁、谁知道了什么、哪句话换了说法、哪样东西删掉了、哪一场换了）拿关键的词到书脑快照里全书搜，凡是现行的设定节、别的章的章案里还留着旧说法的，一处一处报出来，写清在第几行、原句是什么、应改成什么。`])
-  const hunt1 = (JJ, t) => parallel(JJ.map(([k, p]) => () => agent(`${HUNT(S)}\n\n${p}`, { label: `重读${r}·${k}${t}`, phase: '整卷重读', schema: F }).then(x => x && ({ k, ...x }))))
+  const hunt1 = (JJ, t) => parallel(JJ.map(([k, p]) => () => ag(`${HUNT(S)}\n\n${p}`, { label: `重读${r}·${k}${t}`, phase: '整卷重读', schema: F }).then(x => x && ({ k, ...x }))))
   let raw = (await hunt1(J, '')).filter(x => x && x.findings)
   const again = J.filter(j => !raw.some(x => x.k === j[0])); if (again.length) raw = raw.concat((await hunt1(again, '·再')).filter(x => x && x.findings))
   const lost = J.map(j => j[0]).filter(k => !raw.some(x => x.k === k)); if (lost.length) log('重读没有交回的路：' + lost.join('、'))
   let fs = raw.flatMap(x => x.findings.map(f => ({ by: x.k, ...f }))); fs.sort((a, b) => a.ch - b.ch); fs = fs.map((f, i) => ({ id: i + 1, ...f }))
   const n = Math.ceil(fs.length / 22), bs = Array.from({ length: n }, (_, i) => fs.slice(i * 22, (i + 1) * 22))
-  const vers = await parallel(bs.map((b, i) => () => agent(`${HUNT(S)}
+  const vers = await parallel(bs.map((b, i) => () => ag(`${HUNT(S)}
 
 【你这一路：复核】下面是别人报上来的漏洞。你的差事是一条一条去推翻它：回到章案原文看它引的对不对，再到书脑快照里搜。
 - 书里已有清楚交代，读者读到那一章时已经知道，或者随后就会知道的，判「已有交代」，把那一句抄出来。交代只写在设定里、读者在页上看不到的，不算交代。
