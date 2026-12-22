@@ -8,9 +8,8 @@
   一、正版只在一处：`九鼎镇气/正文/第NNN章_*.md` 就是这一章的最新稿。改稿只改它；⛔另起「放开稿」放在别处
       （`正文/_候/` 里只许放旧稿与改前之存，档名须带「旧定稿」「改前」「封版前」之类；见 _候_活稿式）。
   二、每一版都存：每改一回，这一版整章另存一份到 `正文/_旧稿/第NNN章/v<版次>_<月日>_<指纹>.md`，⛔删、⛔改。
-  四、封版文件夹：仓之最上层 `封版/` 只放每章之最终版（与正版逐字同）并一页 README（章、版、日、指纹、审定否）；
-      器自同步，全测核：多一个字、少一章、多一章，俱红。（1210 作者令「封版的那个文件夹，我们都要存我们那个最终版本」）
-      每章另有一份最终版 Word（`封版/第NNN章_*.docx`），由正版自动生成、改一次稿自动重出；全测逐件核其内容与正版相合。
+  四、封版文件夹：仓之最上层 `封版/` 只放每章最终版的 Word（`封版/第NNN章_*.docx`），由正版自动生成、改一次稿自动重出，
+      页首印第几版与指纹；全测逐件核其内容与正版相合，少一章、多一章俱红。（1222 令80：正稿只在 正文/ 一处，此处不另放一份 md）
       （1210 作者令「我们要最终版的那个word文档」；只用标准库生成，不靠外装之包）
   五、每存一版即上云：`--记` 存毕即跑 `工具/存底.py --存`，把此刻一切推上 GitHub 之 `备份/存底`（不等正式提交）。
   三、每一版都记：`正文/改稿录.json`（器读）与 `正文/改稿录.md`（人读）逐版记：第几版、哪天、指纹、改了什么、存在哪。
@@ -20,7 +19,7 @@
   python3 工具/改稿.py --记 3 "改了什么"   # 改完一章即跑：存这一版、记一笔、重生改稿录.md
   python3 工具/改稿.py --自记             # 提交时钩子跑：凡正版与末一版不同者，自存自记（注「提交时自动存档」）
   python3 工具/改稿.py --验               # 诸条规矩逐条验（0 绿｜1 红）
-  python3 工具/改稿.py --同步             # 把正版逐字同步进 封版/（--记、--自记 已自带）
+  python3 工具/改稿.py --同步             # 照正版重出 封版/ 里的 Word（--记、--自记 已自带）
   python3 工具/改稿.py --补史 [3="注"…]   # 一次性：自 git 历史把各章过去每一版补进旧稿库与改稿录（当前未提交之正版可给注）
   python3 工具/改稿.py --自测
 """
@@ -31,7 +30,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 旧库 = os.path.join(正文, '_旧稿')
 录J = os.path.join(正文, '改稿录.json')
 录M = os.path.join(正文, '改稿录.md')
-封版 = os.path.join(ROOT, '封版')   # 仓之最上层：只放每章之最终版（正版之逐字副本，器自同步、全测核）
+封版 = os.path.join(ROOT, '封版')   # 仓之最上层：只放每章最终版之 Word（器自出、全测核）
 章式 = re.compile(r'^第(\d{3})章_[^/]+\.md$')
 章式W = re.compile(r'^第(\d{3})章_[^/]+\.docx$')
 _候_活稿式 = re.compile(r'^第\d{3}章_[^_/]+_放开稿\.md$')   # 「活」的另一份稿：⛔（正版只在 正文/）
@@ -124,21 +123,6 @@ def _封版录(根):
     return {int(x['号']): x.get('封', '') for x in json.load(open(p, encoding='utf-8')).get('章', [])}
 
 
-def 生封版README(根, d):
-    封们 = _封版录(根)
-    L = ['# 封版（《九鼎镇气》每章之最终版）', '',
-         '> 这个文件夹只放每一章的**最终版**（正版、最新稿），跟 `九鼎镇气/正文/` 里的正版**逐字相同**，由 `工具/改稿.py` 自动同步；',
-         '> 全测「正版与改稿录」逐字核对：这里多一个字、少一章、多一章，都推不上去。',
-         '> 逐版的修改记录在 `九鼎镇气/正文/改稿录.md`；网页版在仓库最上层 `九鼎镇气_小说.html`。', '',
-         '> 每章的**最终版 Word** 也在这里（`第NNN章_*.docx`），由正版自动生成、内容与正版相同；改一次稿，Word 自动重出。', '',
-         '| 章 | 正版 | 最终版 Word | 第几版 | 改于 | 指纹 | 作者审定 |', '|---|---|---|---|---|---|---|']
-    for n, f in 诸章(根).items():
-        vs = d['章'].get(str(n), [])
-        v = vs[-1] if vs else None
-        L.append('| 第%d章 | `%s` | `%s` | %s | %s | `%s` | %s |' % (n, f, _Word名(f), v['版'] if v else '—', v['日'] if v else '—', v['指'][:12] if v else '—', ('已审定（%s）' % 封们[n]) if n in 封们 else '待审定'))
-    return '\n'.join(L) + '\n'
-
-
 # ── 最终版 Word（1210 作者令「我们要最终版的那个word文档」）──────────────────────────────
 # 每章一份，随正版自动重出；只用标准库，同稿同版必出同样之部件（全测逐件复核）。析章与网页同一法（工具/小说.py 之 析章）。
 _W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main'
@@ -197,7 +181,7 @@ def Word部件(章路, 条=None, 档名=None):
     体 = []
     if 条:
         体.append(_p('Meta', '最终版 · 第%d版 · 改于%s · 指纹 %s' % (条['版'], 条['日'], 条['指'][:12])))
-        体.append(_p('Meta', '与 GitHub 仓库「封版/%s」逐字相同；改一次稿，这份 Word 自动重出' % 档名))
+        体.append(_p('Meta', '与 GitHub 仓库「九鼎镇气/正文/%s」逐字相同；改一次稿，这份 Word 自动重出' % 档名))
     体.append(_p('Heading1', 题))
     if 头:
         体.append(_p('Dateline', 头))
@@ -274,15 +258,11 @@ def _末条(d, n):
 
 
 def 同步封版(根=None, 封根=None):
-    """把正版逐字复制进 封版/；删 封版/ 里已不是正版之章档；重写 README。→ 改了几档"""
+    """照正版重出 封版/ 里的 Word；删 封版/ 里已不是正版之件。→ 改了几档"""
     根 = 根 or 正文; 封根 = 封根 or 封版
     os.makedirs(封根, exist_ok=True)
     改 = 0
     章们 = 诸章(根)
-    for n, f in 章们.items():
-        src = os.path.join(根, f); dst = os.path.join(封根, f)
-        if not os.path.exists(dst) or open(src, 'rb').read() != open(dst, 'rb').read():
-            shutil.copyfile(src, dst); 改 += 1
     d = 读录(os.path.join(根, '改稿录.json'))
     for n, f in 章们.items():   # 最终版 Word：内容不合即重出
         件 = Word部件(os.path.join(根, f), _末条(d, n)); wp = os.path.join(封根, _Word名(f))
@@ -290,12 +270,8 @@ def 同步封版(根=None, 封根=None):
         if not os.path.exists(wp) or open(wp, 'rb').read() != 字:
             open(wp, 'wb').write(字); 改 += 1
     for f in os.listdir(封根):
-        if (章式.match(f) and f not in 章们.values()) or (章式W.match(f) and f not in [_Word名(x) for x in 章们.values()]):
+        if f not in [_Word名(x) for x in 章们.values()]:
             os.remove(os.path.join(封根, f)); 改 += 1
-    r = 生封版README(根, d)
-    rp = os.path.join(封根, 'README.md')
-    if not os.path.exists(rp) or open(rp, encoding='utf-8').read() != r:
-        open(rp, 'w', encoding='utf-8').write(r); 改 += 1
     return 改
 
 
@@ -305,12 +281,6 @@ def 验封版(根=None, 封根=None):
     if not os.path.isdir(封根):
         return ['无 封版/ 文件夹（python3 工具/改稿.py --同步）']
     章们 = 诸章(根)
-    for n, f in 章们.items():
-        dst = os.path.join(封根, f)
-        if not os.path.exists(dst):
-            红.append('封版/ 缺第%d章（%s）' % (n, f))
-        elif open(dst, 'rb').read() != open(os.path.join(根, f), 'rb').read():
-            红.append('封版/ 之第%d章与正版不是同一版（python3 工具/改稿.py --同步）' % n)
     d = 读录(os.path.join(根, '改稿录.json'))
     for n, f in 章们.items():
         wp = os.path.join(封根, _Word名(f))
@@ -319,11 +289,8 @@ def 验封版(根=None, 封根=None):
         elif not Word合否(wp, Word部件(os.path.join(根, f), _末条(d, n))):
             红.append('封版/ 之第%d章 Word 与正版不合（python3 工具/改稿.py --同步）' % n)
     for f in os.listdir(封根):
-        if (章式.match(f) and f not in 章们.values()) or (章式W.match(f) and f not in [_Word名(x) for x in 章们.values()]):
+        if f not in [_Word名(x) for x in 章们.values()]:
             红.append('封版/ 里多了一档：%s（不是正版）' % f)
-    rp = os.path.join(封根, 'README.md')
-    if not os.path.exists(rp) or open(rp, encoding='utf-8').read() != 生封版README(根, 读录(os.path.join(根, '改稿录.json'))):
-        红.append('封版/README.md 与正版、改稿录不合（python3 工具/改稿.py --同步）')
     return 红
 
 
@@ -452,9 +419,9 @@ def 自测():
         fb = os.path.join(t, '封版'); os.makedirs(fb)
         R.append(('封版缺章即红', any('缺第1章' in x for x in 验封版(t, fb))))
         同步封版(t, fb)
-        R.append(('同步後封版即绿、逐字同', 验封版(t, fb) == [] and open(os.path.join(fb, '第001章_试.md'), encoding='utf-8').read() == '二稿'))
-        open(os.path.join(fb, '第001章_试.md'), 'w', encoding='utf-8').write('二稿改了一字')
-        R.append(('封版与正版差一字即红', any('不是同一版' in x for x in 验封版(t, fb))))
+        R.append(('同步後封版即绿', 验封版(t, fb) == []))
+        open(os.path.join(fb, '第001章_试.md'), 'w', encoding='utf-8').write('二稿')
+        R.append(('封版多出别的档即红', any('多了一档' in x for x in 验封版(t, fb))))
         同步封版(t, fb)
         import zipfile
         with zipfile.ZipFile(os.path.join(fb, '第001章_试.docx')) as zf:
