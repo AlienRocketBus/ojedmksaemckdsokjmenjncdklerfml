@@ -119,7 +119,7 @@ def 章案(root=ROOT):
 
 
 def 伏之脉(案, 界=None):
-    """→ [{标,句,埋,去,跨,档,章}]：逐条之埋，自章案之「埋」栏扒，⛔自手抄之总账扒。"""
+    """→ [{标,句,埋,去,跨,档,章}]：逐条之埋，自章案之「埋」栏扒（书里只此一处，⛔另抄总账）。"""
     出 = []
     for n in sorted(案):
         文 = 案[n]['埋文']
@@ -143,24 +143,6 @@ def 伏之脉(案, 界=None):
             else:
                 档 = '乙'
             出.append({'标': 标, '句': 句, '埋': n, '去': 去, '回': 回, '跨': 跨, '档': 档})
-    return 出
-
-
-def 总账(root=ROOT):
-    """手抄之〔联·伏笔埋兑总账〕——只作对照，⛔作脉络之本。"""
-    L = 读(root)
-    a = next((i for i, l in enumerate(L) if l.startswith('### 伏笔埋兑总账')), None)
-    b = next((i for i, l in enumerate(L) if l.startswith('### 卷内兑之账')), len(L))
-    出 = []
-    if a is None:
-        return 出
-    for l in L[a:b]:
-        if not l.startswith('|'):
-            continue
-        c = [x.strip() for x in l.strip('|').split('|')]
-        if len(c) < 5 or set(c[0]) <= set('-:') or c[0] == '标':
-            continue
-        出.append(c)
     return 出
 
 
@@ -215,12 +197,11 @@ def 区间(ns):
 def 核(root=ROOT):
     """→ (红[拦推之病], 报[须治而不拦者])"""
     _界, _名 = 卷界之(root)
-    案 = 章案(root); 脉 = 伏之脉(案, _界); 账 = 总账(root)
+    案 = 章案(root); 脉 = 伏之脉(案, _界); 红, 报 = [], []
     # 〔1211〕常数与书脑之卷题行不同即报：旧常数曾硬写错而无人知，害得越卷之判全偏
     if _界 != 卷界:
         报.append('本器所存之卷界常数与书脑之卷题行不同（已照书脑为准跑）：常数 %s｜书脑 %s——请改常数'
                   % (卷界, _界))
-    红, 报 = [], []
     if len(案) != 总章数 or sorted(案) != list(range(1, 总章数 + 1)):
         红.append('章案不全或章号不连：%d 个' % len(案))
     越 = [x for x in 脉 if any(c > 总章数 or c < 1 for c in x['去'])]
@@ -239,16 +220,6 @@ def 核(root=ROOT):
     缺埋 = [n for n in sorted(案) if not 案[n]['埋文']]
     if 缺埋:
         报.append('章案缺「埋」一栏：%d 章——%s' % (len(缺埋), 区间(缺埋)))
-    标们 = {x['标'] for x in 脉}
-    账标 = {r[0].strip('〔〕') for r in 账}
-    只在账 = sorted(账标 - 标们)
-    if 只在账:
-        报.append('手抄总账有而章案之「埋」无此标：%d 条——%s（账与章案相抵，以章案为准）'
-                  % (len(只在账), '、'.join(只在账[:8])))
-    只在案 = 标们 - 账标
-    if 只在案 and 账标:
-        报.append('章案所埋而手抄总账未收：%d 条（总账只收 %d／章案共 %d，故总账之「未兑」之数不足为凭；'
-                  '脉络以章案为本）' % (len(只在案), len(账标), len(标们)))
     for 名, 义 in (('物', '本章用到之物与其去向'), ('能', '本章用到之能耐'),
                    ('长', '本章谁长了一级、认知增了什么'), ('章外之脉', '牵动哪一条设定、奇人奇物奇景、哪一个对头')):
         缺 = [n for n in sorted(案) if not 案[n].get(名)]
@@ -282,7 +253,6 @@ def 出页(root=ROOT):
     O.append('| 其中 乙·只要成立就行（同卷、跨度<20） | %d |' % 档数['乙'])
     O.append('| 其中 丙·一次即闭（⛔逼它交代） | %d |' % 档数['丙'])
     O.append('| 其中 档未定（无去向又无「一次即闭」之注） | %d |' % 档数['？'])
-    O.append('| 手抄总账所收 | %d |' % len({r[0].strip('〔〕') for r in 总账(root)}))
     O.append('| 缺「在场」之章 | %d |' % sum(1 for n in 案 if not 案[n]['在场']))
     O.append('')
     O.append('**闭环三档之义**（1210 作者令）：甲者兑时要读者「啊」一声；乙者用上了、不穿帮即闭，⛔再特意交代；'
