@@ -4,6 +4,7 @@
   python3 工具/同步核.py          列出对不上的
   python3 工具/同步核.py --验     与 九鼎镇气/同步核_账.json 比：账外新出一条即红（账只许减）
   python3 工具/同步核.py --记     把此刻对不上的记为账（治了一批之后跑；条数不许比旧账多）
+  python3 工具/同步核.py --备     书脑存一份备份：九鼎镇气/书脑备份/书脑_月日.md.xz（一日一份，留近三十份；全史另在 git）
   python3 工具/同步核.py --自测
 只看书脑两处是否一致，与怎么写书无涉。"""
 import re, sys, os, json, glob
@@ -63,7 +64,17 @@ def 自测():
     好 = 好 and not 核(文.replace('\n无\n', '\n山崩，钟应，你听见了\n'))
     print('自测', '✓' if 好 else '✗'); return 0 if 好 else 1
 
+def 备():
+    import lzma, datetime
+    夹 = os.path.join(根, '九鼎镇气', '书脑备份'); os.makedirs(夹, exist_ok=True)
+    料 = open(脑, 'rb').read(); 名 = os.path.join(夹, '书脑_%s.md.xz' % datetime.datetime.now().strftime('%Y%m%d'))
+    open(名, 'wb').write(lzma.compress(料, preset=6))
+    assert lzma.decompress(open(名, 'rb').read()) == 料
+    for 旧 in sorted(glob.glob(os.path.join(夹, '书脑_*.md.xz')))[:-30]: os.remove(旧)
+    print('备份', os.path.relpath(名, 根), os.path.getsize(名)); return 0
+
 def main(a):
+    if '--备' in a: return 备()
     if '--自测' in a: return 自测()
     r = 核(open(脑, encoding='utf8').read(), 读正文())
     旧 = json.load(open(账档, encoding='utf8')) if os.path.exists(账档) else None
