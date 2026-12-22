@@ -1,0 +1,21 @@
+{
+ "ref": "治-35c2761e4c58",
+ "sha": "35c2761e4c58a3889f9062491552eab732d47471",
+ "果": "败",
+ "红": [
+  "⛔备候不成（因 merge）——未入片闸；看 run_url"
+ ],
+ "main_after": "5b396a7241d7370cb3e0ad211fedf8683fd4fc11",
+ "时": "2026-12-22T13:34:23Z",
+ "run_url": "https://github.com/AlienRocketBus/ojedmksaemckdsokjmenjncdklerfml/actions/runs/51070501139",
+ "因": "merge",
+ "试": 0,
+ "器红": [],
+ "逾": [],
+ "候": "",
+ "冲突": [
+  "设定/00_作者常令_不停之律.md",
+  "设定/交接_续跑.md",
+  "设定/暂停令.json"
+ ]
+}
