@@ -1,5 +1,5 @@
 import json,sys
-sys.path.insert(0,'/tmp/w')
+sys.path.insert(0,'/tmp/claude-0/-home-user-ojedmksaemckdsokjmenjncdklerfml/9d500635-a9c5-5d5c-a575-d10b75c8a014/scratchpad/qi')
 import lib
 src,dst,js=sys.argv[1:4]
 lib.P=src

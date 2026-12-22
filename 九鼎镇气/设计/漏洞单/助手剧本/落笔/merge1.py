@@ -1,6 +1,6 @@
 import json,sys
-sys.path.insert(0,'/tmp/w')
-G={g['g'][1:]:g['final']['patches'] for g in json.load(open('/tmp/w/panel1.json'))}
+sys.path.insert(0,'/tmp/claude-0/-home-user-ojedmksaemckdsokjmenjncdklerfml/9d500635-a9c5-5d5c-a575-d10b75c8a014/scratchpad/qi')
+G={g['g'][1:]:g['final']['patches'] for g in json.load(open('/tmp/claude-0/-home-user-ojedmksaemckdsokjmenjncdklerfml/9d500635-a9c5-5d5c-a575-d10b75c8a014/scratchpad/qi/panel1.json'))}
 def P(k): g,i=k.split(':'); return G[g][int(i)]
 drop=set(); new=[]
 def cmb(keys,ch,o,r):
@@ -54,5 +54,5 @@ for g in '1234567':
         if k in drop: continue
         q=dict(p); q['src']=k; q['holes']=[(g,h) for h in p['holes']]; out.append(q)
 out+=new
-json.dump(out,open('/tmp/w/land1/merged.json','w'),ensure_ascii=False,indent=1)
+json.dump(out,open('/tmp/claude-0/-home-user-ojedmksaemckdsokjmenjncdklerfml/9d500635-a9c5-5d5c-a575-d10b75c8a014/scratchpad/qi/land1/merged.json','w'),ensure_ascii=False,indent=1)
 print(len(out),'并后', len(drop),'撤',len(new),'合')

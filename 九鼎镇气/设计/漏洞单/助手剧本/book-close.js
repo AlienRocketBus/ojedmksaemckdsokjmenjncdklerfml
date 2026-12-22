@@ -11,7 +11,7 @@ const V = { type: 'object', required: ['verdicts'], properties: { verdicts: { ty
   ids: { type: 'array', items: { type: 'integer' } }, ch: { type: 'integer' }, verdict: { type: 'string', enum: ['真·硬伤', '真·软伤', '已有交代', '不成立', '不值得动'] }, reason: { type: 'string' }, original: { type: 'string', description: '要改的那一句，照抄' }, replacement: { type: 'string', description: '最好的改法，直接能用的字句' }, checked: { type: 'string', description: '五问' } } } } } }
 const HUNT = S => `你在替一部中文长篇冒险小说《九鼎镇气》挑逻辑漏洞、剧情漏洞。作者的原话：「用最极度苛刻的眼光去寻找一切的逻辑问题、剧情漏洞……前后对不上的地方、让人细想就觉得不合理的地方，千万不要出现。」${A.known ? "十卷正在一卷一卷地补，这一路先站在整部书上看一遍" : "十卷都已经一卷一卷补过，现在是全书合拢：站在整部书上看"}，第1章到第288章前后对不对得上。你没有看过以前的稿子。
 
-【只读】不许改任何文件，不许用 git。只读这个目录：${S}
+【只读】除了我点名叫你写的那一个文件，不许改任何文件，不许用 git。非要写小脚本，先跑 mktemp -d 新建一个只归你用的目录，写在那里头；除了你自己这样新建的目录，任何文件、任何目录都不许删、不许挪、不许改名。只读这个目录：${S}
 - 必读.md：世界规律、鼎怎么运转、气、动机、日历。先读完（用 Read 分几次读）。
 ${true ? '- 第001章_不死药.md、第002章_提灯人.md：已经写成的正文（不能动）。\n- 已知待作者定.md：这几处已经列给作者，不要再报。\n' : ''}- 卷N_场次.md：那一卷的精简本。python3 ${S}/章.py 64-66 打出完整剧情案（一次最多三章）。python3 ${S}/查.py '正则' 60 40 全书搜。
 【先懂再挑】故事的前提（有气、有望气的眼、鼎是泵、玉能认血、秦代的人躺着没死）是设定，不算漏洞；同一条设定前后说得不一样、规矩用了又破，才是漏洞。括号里（1222 …）（好3 …）是改稿的记号。带「原作」「原案」「旧」的是历史记录，标着「四查」「三查」「照这一份」的为准；两处都还是活的说法而互相打架，算漏洞。〔改·…〕〔录·…〕诸节是账，不用查。正文还没有写，剧情案是写作的依据；「这一句怎么写还没写细」不是漏洞。
@@ -56,13 +56,16 @@ ${prev ? `前面几棒已经记到第${i - 1}卷末，账在 ${prev}，先读它
 }
 const JJ = J.filter(j => on(j[0])); if (A.lap % 2 === 0) JJ.reverse()
 const book = on('一本总账') ? parallel(LED.map(l => () => chain(l))) : Promise.resolve([])
-const raw0 = (await parallel(JJ.map(([ph, k, p]) => () => agent(`${HUNT(S)}\n\n${p}`, { label: `合拢${r}·${k}`, phase: ph, schema: F }).then(x => ({ k, ...x }))))).filter(x => x && x.findings)
+const hunt1 = (X, t) => parallel(X.map(([ph, k, p]) => () => agent(`${HUNT(S)}\n\n${p}`, { label: `合拢${r}·${k}${t}`, phase: ph, schema: F }).then(x => x && ({ k, ...x }))))
+let raw0 = (await hunt1(JJ, '')).filter(x => x && x.findings)
+const again = JJ.filter(j => !raw0.some(x => x.k === j[1])); if (again.length) raw0 = raw0.concat((await hunt1(again, '·再')).filter(x => x && x.findings))
 const raw = raw0.concat((await book).filter(Boolean).flat())
-const lost = JJ.map(j => j[1]).filter(k => !raw.some(x => x.k === k)); if (lost.length) log('没有交回的路：' + lost.join('、'))
+const LK = on('一本总账') ? LED.flatMap(l => Array.from({ length: 10 }, (_, i) => `总账·${l[0]}·卷${i + 1}`)) : []
+const lost = JJ.map(j => j[1]).concat(LK).filter(k => !raw.some(x => x.k === k)); if (lost.length) log('没有交回的路：' + lost.join('、'))
 let fs = raw.flatMap(x => x.findings.map(f => ({ by: x.k, ...f }))); fs.sort((a, b) => a.ch - b.ch); fs = fs.map((f, i) => ({ id: i + 1, ...f }))
 log(`全书合拢第${r}遍：${raw.length} 路报上来 ${fs.length} 条，交另一拨复核`)
 const bs = Array.from({ length: Math.ceil(fs.length / 22) }, (_, i) => fs.slice(i * 22, (i + 1) * 22))
-const ver = (await parallel(bs.map((b, i) => () => agent(`${HUNT(S)}
+const vers = await parallel(bs.map((b, i) => () => agent(`${HUNT(S)}
 
 【你这一路：复核】下面是别人报上来的漏洞。你的差事是一条一条去推翻它：回到章案原文看它引的对不对，再到书脑快照里搜。
 - 书里已有清楚交代，读者读到那一章时已经知道，或者随后就会知道的，判「已有交代」，把那一句抄出来。交代只写在设定里、读者在页上看不到的，不算交代。
@@ -72,8 +75,11 @@ const ver = (await parallel(bs.map((b, i) => () => agent(`${HUNT(S)}
 - 判「真」的给出最好的改法，直接写出能替换进章案的字句，再拿五问把自己的改法查一遍，写进 checked。
 每一个编号（id）都要有着落，一条不许漏。
 
-${JSON.stringify(b)}`, { label: `合拢${r}·复核${i + 1}`, phase: '复核', schema: V })))).filter(Boolean).flatMap(x => x.verdicts)
+${JSON.stringify(b)}`, { label: `合拢${r}·复核${i + 1}`, phase: '复核', schema: V })))
+const ver = vers.filter(Boolean).flatMap(x => x.verdicts), judged = new Set(ver.flatMap(x => x.ids)), unverified = fs.filter(f => !judged.has(f.id))
 const T = ver.filter(x => x.verdict.startsWith('真'))
 const hard = T.filter(x => x.verdict === '真·硬伤').length
 log(`全书合拢第${r}遍：真的 ${T.length} 条，硬伤 ${hard} 条`)
-return { lap: r, found: fs.length, lost, hard, T, ledger: on('一本总账') ? `${S}/总账/` : null }
+const whole = !lost.length && !unverified.length // 有一路没交卷、有一条没复核，这一遍就不作数
+if (!whole) log(`全书合拢第${r}遍没有走全：少 ${lost.length} 路、没有复核到的 ${unverified.length} 条，这一遍不作数`)
+return { lap: r, whole, clean: whole && !hard, found: fs.length, lost, unverified, hard, T, ledger: on('一本总账') ? `${S}/总账/` : null }

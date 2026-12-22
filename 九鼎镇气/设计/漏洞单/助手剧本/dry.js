@@ -16,8 +16,8 @@ const agent=async(p,o={})=>{n++;labs.push(`${o.phase}|${o.label}`);if(/undefined
   if(/归病根/.test(o.label)) r={groups:[{title:'t',holes:args.holes?args.holes.map((_,i)=>i+1):[1,2],roots:[{name:'x',holes:[1],size:'重造',chapters:[3],why:'w'}]}]}
   if(/拆\d/.test(o.label)) r={read:'x',problems:(++ver%7===0)?[{patch:0,severity:'必须改',problem:'x',evidence:'',suggest:''}]:[]}
   if(/合成一/.test(o.label)) r={ok:true,dir:'d',touched:[3,40,170,288],chapters:['a'],changes:['改动_1.md','改动_2.md'],rulings:''}
-  if(/复核/.test(o.label)) r={verdicts:[{ids:[1],ch:64,verdict:(ver++%3)?'真·软伤':'真·硬伤',reason:'',original:'',replacement:'',checked:''}]}
-  if(/总账/.test(o.label)&&process.env.DROP===o.label) throw new Error('drop')
+  if(/复核/.test(o.label)) r={verdicts:[{ids:[...p.matchAll(/"id":(\d+)/g)].map(m=>+m[1]),ch:64,verdict:(ver++%3)?'真·软伤':'真·硬伤',reason:'',original:'',replacement:'',checked:''}]}
+  if(process.env.DROP&&new RegExp(process.env.DROP).test(o.label)) return null
   return r}
 const parallel=async t=>Promise.all(t.map(async x=>{try{return await x()}catch(e){return null}}))
 const pipeline=async(it,...st)=>Promise.all(it.map(async(x,i)=>{let r=x;for(const s of st)r=await s(r,x,i);return r}))

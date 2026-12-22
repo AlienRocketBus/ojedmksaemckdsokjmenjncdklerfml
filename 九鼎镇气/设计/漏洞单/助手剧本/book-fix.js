@@ -9,7 +9,7 @@ const VR = [[1, 30], [31, 58], [59, 94], [95, 124], [125, 136], [137, 162], [163
 const vol = c => VR.findIndex(([a, b]) => c >= a && c <= b) + 1
 const RULE = S => `你在替一部中文长篇冒险小说《九鼎镇气》补漏洞。作者的原话：「尽可能地直接一次性把它补到最好，不要再去留下什么，再改第二遍第三遍。」「如果说漏洞实在大，那我们就毁掉重造，造出更好的剧情，没有任何逻辑漏洞，没有任何剧情漏洞。」「再去修改的时候，千万不要再出现新的问题，这是最可怕的事情。」
 
-【地方】只读这个目录：${S}。不许用 git，不许碰仓库；除了我点名叫你写的那一个文件，什么都不写。
+【地方】只读这个目录：${S}。不许用 git，不许碰仓库；除了我点名叫你写的那一个文件，什么都不写。非要写小脚本，先跑 mktemp -d 新建一个只归你用的目录，写在那里头；除了你自己这样新建的目录，任何文件、任何目录都不许删、不许挪、不许改名。
 - 必读.md：世界规律、鼎怎么运转、气、动机、日历。先读。
 - 卷1_场次.md … 卷10_场次.md：十卷的精简本（一卷一份，用 Read 分几次读）。洞牵着哪几卷，那几卷就从头读完。${A.ledger ? `\n- ${A.ledger} 底下是全书总账（人与话、东西与日子，记到每一卷末）：动一件事之前先看账上它在哪儿。` : ''}
 - python3 ${S}/章.py 64-66　打出这几章的完整剧情案，一次最多三章（以它为准）。
@@ -102,11 +102,13 @@ ${FMT(S, g.k)}
       if (!d) return { k: g.k, err: '合议没有交回' }
       for (let q = 0; q < 6; q++) {
         const L = [['读者', `你是最挑剔的读者，花钱买的书。把 ${dir}/改后_第NNN章.md 一章一章连着读，前一章、后一章用 章.py 打出来接着读。一个洞的两头隔着几卷的，先读前头那一处，再读后头那一处，像一个记性好的人那样把两处放在一起看。专找补丁自己带进来的新毛病：人不可能知道、东西凭空出来、时辰对不上、旁人该有反应没有、更省事的路又冒出来、把一场好戏压平了、话不像那个人说的。整场重造的，拿旧场（章.py 打得出）跟新场比：新场不如旧场好看，也算「必须改」。`], ['账房', `你是最较真的账房。照 ${dir}/改动.md 一条一条，把新立的事实（人、物、时间、数目、谁知道）拿到全书里去搜，找相反的说法、找该跟着改而没有改的地方（十卷都要搜到，漏一处就算「必须改」）；旧场里的埋、兑、物，用 牵.py 对着看有没有丢；再看每一条漏洞是不是真的堵上了。`], ['常人', `你坐在每一个人的位子上走一遍：主角这几个人、对手、旁边看热闹的人，每一个都是脑子清楚的常人。看 ${dir}/改后_第NNN章.md，每走一步就问：换了我，最省事的一步是什么？他为什么没有那么做，页上说没说？对手此刻知道什么、最稳当的一步是什么？老头这一句，后头有没有哪一章证明它是假的（他可以说一半、可以不答，不能说假话）？这几句话是不是这个人说得出来的？`]]
-        const a = (await parallel(L.map(([k, p]) => () => agent(`${RULE(S)}\n\n【你的差事：来拆】${p}\n这一组管的是：${g.title}。\n${holeText(S, holes, g.holes)}\n补丁已经换进章案：改了什么在 ${dir}/改动.md，换好的整章在 ${dir}/ 底下 改后_第NNN章.md，设定诸节在 改后_设定.md。${q ? `前头已经拆过 ${q} 轮，你是没有看过的人，从头看。` : ''}你的本事就是拆它，拆不动才算过关。只报真毛病，每一条拿出凭据；真拆不动就交一张空表，不要硬凑。`, { label: `${r}轮组${g.k}·拆${q + 1}${k}`, phase: '来拆', schema: ATT })))).filter(Boolean).flatMap(x => x.problems)
+        const got = await parallel(L.map(([k, p]) => () => agent(`${RULE(S)}\n\n【你的差事：来拆】${p}\n这一组管的是：${g.title}。\n${holeText(S, holes, g.holes)}\n补丁已经换进章案：改了什么在 ${dir}/改动.md，换好的整章在 ${dir}/ 底下 改后_第NNN章.md，设定诸节在 改后_设定.md。${q ? `前头已经拆过 ${q} 轮，你是没有看过的人，从头看。` : ''}你的本事就是拆它，拆不动才算过关。只报真毛病，每一条拿出凭据；真拆不动就交一张空表，不要硬凑。`, { label: `${r}轮组${g.k}·拆${q + 1}${k}`, phase: '来拆', schema: ATT })))
+        const gone = got.filter(x => !x).length; if (gone) return { k: g.k, hist, pend: got.filter(Boolean).flatMap(x => x.problems), err: `第${q + 1}遍拆有 ${gone} 路没有交卷，不算过关` }
+        const a = got.flatMap(x => x.problems)
         hist.push(a.length); left = a
         if (!a.length) break
         const hard = a.some(x => x.severity === '必须改')
-        await agent(`${RULE(S)}
+        const z = await agent(`${RULE(S)}
 
 【你的差事：退回重想】补丁叫人拆出了毛病，都在下面。大的小的都要治好；你认定拆的人看错了的，在那一条的「好在」里写明凭据。换一种补法也行，退回原文只删不添也行。${q >= 1 ? '同一处已经拆过不止一回还站不住的，不要再打补丁，把那一场推倒重造。' : ''}
 ${holeText(S, holes, g.holes)}
@@ -115,6 +117,7 @@ ${holeText(S, holes, g.holes)}
 跑出 ✓ 以后，把动过的那几章 改后_第NNN章.md 从头读一遍，前后接得上才交。
 
 拆出来的毛病：${JSON.stringify(a)}`, { label: `${r}轮组${g.k}·重想${q + 1}`, phase: '来拆', schema: DONE })
+        if (!z) return { k: g.k, hist, pend: a, err: `第${q + 1}遍重想没有交卷` }
         if (!hard && q >= 1) { left = []; break }
       }
       return { k: g.k, hist, left: left.length }
@@ -145,7 +148,7 @@ const merge = (S, r, next) => agent(`${RULE(S)}
 
 const HUNT = S => `你在替一部中文长篇冒险小说《九鼎镇气》挑逻辑漏洞、剧情漏洞。作者的原话：「用最极度苛刻的眼光去寻找一切的逻辑问题、剧情漏洞……前后对不上的地方、让人细想就觉得不合理的地方，千万不要出现。」整部书刚补过一遍，你没有看过以前的稿子。
 
-【只读】不许改任何文件，不许用 git。只读这个目录：${S}
+【只读】不许改任何文件，不许用 git。非要写小脚本，先跑 mktemp -d 新建一个只归你用的目录，写在那里头；除了你自己这样新建的目录，任何文件、任何目录都不许删、不许挪、不许改名。只读这个目录：${S}
 - 必读.md：世界规律、鼎怎么运转、气、动机、日历。先读完（用 Read 分几次读）。
 - 第001章_不死药.md、第002章_提灯人.md：已经写成的正文（不能动）。
 - 已知待作者定.md：这几处已经列给作者，不要再报。
@@ -164,11 +167,13 @@ async function reread(S, m, r) {
   cg.forEach((f, i) => J.push([`专查改动${i + 1}`, `【你这一路：专拆这一回的改动】读 ${f}，每一条都有原句和改后的句子。逐条拿到章案里，连着上一场末尾、下一场开头读，问五问：①它立了什么新事实？②全书十卷（用 查.py 搜）有没有相反的说法、有没有该跟着改而没有改的地方？③说话的人凭什么知道？④在场的旁人会怎样，最省事的那条路堵上没有？⑤从上一章末尾走到这一章，再走到下一章开头，还顺不顺？通不过任何一问的都报。整场换过的，看旧场埋下的东西新场接住了没有。`]))
   J.push(['两头对着读', `【你这一路：两头对着读】${cg.join('、')} 里凡是一件事改了两处以上、或者改了一处而别处也说到它的，把全书说到它的每一处找出来，从前往后连着读一遍：埋的那一句、中间提过的每一句、兑的那一句，是不是同一件事，读者记得的跟后头说的是不是一样，前头的话有没有把后头的惊喜先说破。`])
   J.push(['设定对账', `【你这一路：章案跟设定对账】把 ${cg.join('、')} 里每一处改过的事实（谁在哪儿、什么东西什么时候交给谁、谁知道了什么、哪句话换了说法、哪样东西删掉了、哪一场换了）拿关键的词到书脑快照里全书搜，凡是现行的设定节、别的章的章案里还留着旧说法的，一处一处报出来，写清在第几行、原句是什么、应改成什么。`])
-  const raw = (await parallel(J.map(([k, p]) => () => agent(`${HUNT(S)}\n\n${p}`, { label: `重读${r}·${k}`, phase: '改后重读', schema: F }).then(x => ({ k, ...x }))))).filter(x => x && x.findings)
+  const hunt1 = (JJ, t) => parallel(JJ.map(([k, p]) => () => agent(`${HUNT(S)}\n\n${p}`, { label: `重读${r}·${k}${t}`, phase: '改后重读', schema: F }).then(x => x && ({ k, ...x }))))
+  let raw = (await hunt1(J, '')).filter(x => x && x.findings)
+  const again = J.filter(j => !raw.some(x => x.k === j[0])); if (again.length) raw = raw.concat((await hunt1(again, '·再')).filter(x => x && x.findings))
   const lost = J.map(j => j[0]).filter(k => !raw.some(x => x.k === k)); if (lost.length) log('重读没有交回的路：' + lost.join('、'))
   let fs = raw.flatMap(x => x.findings.map(f => ({ by: x.k, ...f }))); fs.sort((a, b) => a.ch - b.ch); fs = fs.map((f, i) => ({ id: i + 1, ...f }))
   const n = Math.ceil(fs.length / 22), bs = Array.from({ length: n }, (_, i) => fs.slice(i * 22, (i + 1) * 22))
-  const ver = (await parallel(bs.map((b, i) => () => agent(`${HUNT(S)}
+  const vers = await parallel(bs.map((b, i) => () => agent(`${HUNT(S)}
 
 【你这一路：复核】下面是别人报上来的漏洞。你的差事是一条一条去推翻它：回到章案原文看它引的对不对，再到书脑快照里搜。
 - 书里已有清楚交代，读者读到那一章时已经知道，或者随后就会知道的，判「已有交代」，把那一句抄出来。交代只写在设定里、读者在页上看不到的，不算交代。
@@ -178,26 +183,29 @@ async function reread(S, m, r) {
 - 判「真」的给出最好的改法，直接写出能替换进章案的字句，再拿五问把自己的改法查一遍，写进 checked。
 每一个编号（id）都要有着落，一条不许漏。
 
-${JSON.stringify(b)}`, { label: `复核${r}·${i + 1}`, phase: '复核', schema: V })))).filter(Boolean).flatMap(x => x.verdicts)
+${JSON.stringify(b)}`, { label: `复核${r}·${i + 1}`, phase: '复核', schema: V })))
+  const ver = vers.filter(Boolean).flatMap(x => x.verdicts), judged = new Set(ver.flatMap(x => x.ids)), unv = fs.filter(f => !judged.has(f.id))
   const T = ver.filter(x => x.verdict.startsWith('真')).map((x, i) => ({ id: i + 1, ch: x.ch, verdict: x.verdict, reason: x.reason, original: x.original, replacement: x.replacement, checked: x.checked }))
-  return { found: fs.length, lost, T, hard: T.filter(x => x.verdict === '真·硬伤').length }
+  return { err: lost.length || unv.length ? `重读少 ${lost.length} 路、没有复核到的 ${unv.length} 条` : null, unverified: unv, found: fs.length, lost, T, hard: T.filter(x => x.verdict === '真·硬伤').length }
 }
 
 let S = A.base, holes = A.holes ? A.holes.map((x, i) => ({ ...x, id: i + 1 })) : null, all = holes ? holes.map(x => x.id) : Array.from({ length: A.n || 0 }, (_, i) => i + 1), logs = [], m = null
 for (let r = A.from || 1; r <= RMAX; r++) {
   const next = `${ROOT}/${A.tag}_${r + 1}`
   let rd = null
-  rd = await round(S, r, holes, all); if (rd.err) return { err: rd.err, S, logs }
+  rd = await round(S, r, holes, all); if (rd.err) return { err: rd.err, S, logs }; if (rd.res.some(x => !x || x.err)) return { err: '有的组没有拆完', S, r, rd, holes, logs }
   m = await merge(S, r, next)
   if (!m || !m.ok) return { err: '合成一卷没有成', S, r, m, rd, logs }
   const h = await reread(next, m, r)
+  if (h.err) return { err: h.err, S: next, r, h, logs }
   if (r === 1 && A.extra && A.extra.length) { h.T = h.T.concat(A.extra).map((x, i) => ({ ...x, id: i + 1 })); h.hard = h.T.filter(x => x.verdict === '真·硬伤').length; log(`并进全书线上另核实的 ${A.extra.length} 条`) }
   logs.push({ r, dir: next, groups: rd && rd.gs, tear: rd && rd.res, rulings: m.rulings, found: h.found, lost: h.lost, real: h.T.length, hard: h.hard })
   log(`全书第${r}轮合成以后换人重读：报 ${h.found} 条，真的 ${h.T.length} 条，硬伤 ${h.hard} 条`)
   S = next; holes = h.T; all = h.T.map(x => x.id)
   if (!holes.length) break
   if (!h.hard && r > (A.from || 1)) { // 只剩软伤：最后补一遍、拆过、合上就交
-    const e = await round(S, r + 1, holes, all); const nx = `${ROOT}/${A.tag}_${r + 2}`; const mm = await merge(S, r + 1, nx)
+    const e = await round(S, r + 1, holes, all); if (e.err || e.res.some(x => !x || x.err)) return { err: '末一轮没有拆完', S, r: r + 1, e, holes, logs }
+    const nx = `${ROOT}/${A.tag}_${r + 2}`; const mm = await merge(S, r + 1, nx)
     logs.push({ r: r + 1, dir: nx, groups: e.gs, tear: e.res, last: true }); if (mm && mm.ok) { S = nx; holes = [] }
     break
   }

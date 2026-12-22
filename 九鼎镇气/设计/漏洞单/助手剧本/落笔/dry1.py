@@ -1,6 +1,6 @@
 import json,re,sys
 src=open('/home/user/ojedmksaemckdsokjmenjncdklerfml/九鼎镇气/书脑.md').read()
-G=json.load(open('/tmp/w/panel1.json'))
+G=json.load(open('/tmp/claude-0/-home-user-ojedmksaemckdsokjmenjncdklerfml/9d500635-a9c5-5d5c-a575-d10b75c8a014/scratchpad/qi/panel1.json'))
 allp=[]
 for g in G:
     for i,p in enumerate(g['final']['patches']):
