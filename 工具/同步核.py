@@ -6,6 +6,7 @@
   python3 工具/同步核.py --记     把此刻对不上的记为账（治了一批之后跑；条数不许比旧账多）
   python3 工具/同步核.py --备     书脑存一份备份：九鼎镇气/书脑备份/书脑_月日.md.xz（一日一份，留近三十份；全史另在 git）
   python3 工具/同步核.py --自测
+另：书脑〔改·可回扣之原句〕表里的句子，须逐字在第1、2章正文里（正文改了，表要跟着改）。
 只看书脑两处是否一致，与怎么写书无涉。"""
 import re, sys, os, json, glob
 根 = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -58,10 +59,28 @@ def 读正文():
             if g: 出[n] = open(g[0], encoding='utf8').read()
     return 出
 
+def 核原句(文, 取=None):
+    """〔改·可回扣之原句〕表里每一句，须逐字在那一章的正文里。"""
+    m = re.search(r'^#{2,6} [^\n]*〔改·可回扣之原句〕\s*$', 文, re.M); 坏 = []
+    if not m: return 坏
+    段 = 文[m.end():]; e = re.search(r'^#{1,6} ', 段, re.M); 段 = 段[:e.start()] if e else 段
+    for l in 段.split('\n'):
+        a = re.match(r'\| (\d+) \| (.+?) \|', l)
+        if not a: continue
+        n = int(a[1])
+        if 取: t = 取(n)
+        else:
+            g = glob.glob(os.path.join(根, '九鼎镇气', '正文', '第%03d章*.md' % n)); t = open(g[0], encoding='utf8').read() if g else ''
+        for q in re.findall(r'「([^「」]+)」', a[2]):
+            if 净(q) not in 净(t): 坏.append((n, q))
+    return 坏
+
 def 自测():
     文 = '#### 甲 〔律·甲〕\n「山崩钟应你听见了」（第2章）\n「水后头是我不是水」（第1章）\n#### 第1章 子 〔章·001〕\n「水后头是我，不是水。」\n#### 第2章 丑 〔章·002〕\n无\n'
     r = 核(文); 好 = [x[0] for x in r] == ['2|山崩钟应你听见了']
     好 = 好 and not 核(文.replace('\n无\n', '\n山崩，钟应，你听见了\n'))
+    表 = '##### 附 〔改·可回扣之原句〕\n| 章 | 原句 | 扣 |\n|---|---|---|\n| 1 | 「水后头是我」「不是水」 | 2 |\n##### 下\n'
+    好 = 好 and not 核原句(表, lambda n: '水，后头是我。不是水。') and 核原句(表, lambda n: '水后头是你') == [(1, '水后头是我'), (1, '不是水')]
     print('自测', '✓' if 好 else '✗'); return 0 if 好 else 1
 
 def 备():
@@ -77,6 +96,8 @@ def main(a):
     if '--备' in a: return 备()
     if '--自测' in a: return 自测()
     r = 核(open(脑, encoding='utf8').read(), 读正文())
+    坏 = 核原句(open(脑, encoding='utf8').read())
+    for n, q in 坏: print('✗ 回扣之原句，第%d章正文里没有：「%s」' % (n, q))
     旧 = json.load(open(账档, encoding='utf8')) if os.path.exists(账档) else None
     if '--记' in a:
         if 旧 is not None and len(r) > len(旧): print('✗ 比旧账多：%d＞%d，先治' % (len(r), len(旧))); return 1
@@ -84,7 +105,7 @@ def main(a):
     if '--验' in a:
         新 = [x for x in r if x[0] not in set(旧 or [])]
         for k, ln, 节, q in 新: print('✗ 设定写了、那一章没有：第%s章「%s」（书脑:%d %s）' % (k.split('|')[0], q, ln, 节))
-        print('✓ 同步核：设定与章案相合（账上待落 %d 条）' % len(r) if not 新 else '✗ 同步核：账外 %d 条' % len(新)); return 1 if 新 else 0
+        print('✓ 同步核：设定与章案相合（账上待落 %d 条）' % len(r) if not 新 else '✗ 同步核：账外 %d 条' % len(新)); return 1 if 新 or 坏 else 0
     for k, ln, 节, q in r: print('第%s章「%s」｜书脑:%d %s' % (k.split('|')[0], q, ln, 节))
     print('共', len(r)); return 0
 if __name__ == '__main__': sys.exit(main(sys.argv[1:]))
