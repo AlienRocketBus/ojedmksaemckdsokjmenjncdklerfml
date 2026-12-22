@@ -1,0 +1,45 @@
+#!/bin/sh
+# 【1210】网页随稿（作者令「HTML 只收最终定稿版，一旦封版就自动更新，像书脑的 HTML 一样」）：
+#   本次提交若含定稿之章（九鼎镇气/正文/第NNN章_*.md）、封版录或 工具/小说.py → 重生 九鼎镇气_小说.html 并入本次提交；
+#   若含 九鼎镇气/书脑.md 或 工具/总站.py → 重生书脑之页并入本次提交。
+#   生不出只告、不拦提交（全测「网页随稿」之格会红，推不上去）。
+ROOT="$(git rev-parse --show-toplevel)" || exit 0
+cd "$ROOT" || exit 0
+STAGED="$(git -c core.quotePath=false diff --cached --name-only)"
+[ -n "$STAGED" ] || exit 0
+# 【1210·往来】作者与我来回的每一份文件：先扫本机之作者上传与贴图（未入者入之），再把 往来/ 整个并入本次提交（一件不落）
+if [ -d 往来 ]; then
+  python3 工具/往来.py --扫 >/dev/null 2>&1 || echo "⚠ pre-commit：往来未能扫（python3 工具/往来.py --验 看因）" >&2
+  git add -- 往来
+fi
+# 【1210·作者令53】正版与旧稿：凡改了正版之章，先把这一版存进 正文/_旧稿/、记进改稿录、逐字同步进最上层 封版/（钩子是兜底；正路是改完即 python3 工具/改稿.py --记 N "改了什么"）
+if printf '%s\n' "$STAGED" | grep -Eq '^九鼎镇气/正文/第[0-9]{3}章_[^/]*\.md$|^九鼎镇气/正文/封版录\.json$|^工具/改稿\.py$'; then
+  if python3 工具/改稿.py --自记 >/dev/null 2>&1; then
+    git add -- 九鼎镇气/正文/_旧稿 九鼎镇气/正文/改稿录.json 九鼎镇气/正文/改稿录.md 封版
+  else
+    echo "⚠ pre-commit：改稿录未能自记（python3 工具/改稿.py --验 看因）——全测会红" >&2
+  fi
+fi
+if printf '%s\n' "$STAGED" | grep -Eq '^九鼎镇气/正文/第[0-9]{3}章_[^/]*\.md$|^九鼎镇气/正文/封版录\.json$|^九鼎镇气/正文/改稿录\.json$|^工具/小说\.py$'; then
+  if python3 工具/小说.py >/dev/null 2>&1; then
+    git add -- 九鼎镇气_小说.html
+  else
+    echo "⚠ pre-commit：小说网页生不出（python3 工具/小说.py 看因）——本次提交照常，全测会红" >&2
+  fi
+fi
+# 〔1210〕脉络（作者令「这个脉络本身就是逻辑闭环……一定要反复的核查」）：书脑或脉络.py 一改即重出 脉络.md
+if printf '%s\n' "$STAGED" | grep -Eq '^九鼎镇气/书脑\.md$|^工具/脉络\.py$'; then
+  if python3 工具/脉络.py >/dev/null 2>&1; then
+    git add -- 九鼎镇气/脉络.md
+  else
+    echo "⚠ pre-commit：脉络生不出或有红（python3 工具/脉络.py --核 看因）——本次提交照常，全测会红" >&2
+  fi
+fi
+if printf '%s\n' "$STAGED" | grep -Eq '^九鼎镇气/书脑\.md$|^工具/总站\.py$'; then
+  if python3 工具/总站.py >/dev/null 2>&1; then
+    git add -- 九鼎镇气_书脑.html
+  else
+    echo "⚠ pre-commit：书脑网页生不出（python3 工具/总站.py 看因）——本次提交照常，全测会红" >&2
+  fi
+fi
+exit 0
