@@ -147,7 +147,8 @@ b.text(10.55, 3.6, '东间', size=38, anchor='middle', weight='bold')
 b.text(10.5, 1.42, '爷爷的炕', size=24, anchor='middle', fill='#6b5a48')
 b.text(CX, 8.05, '灵棚（吊着一只大灯泡，白亮亮的）', size=25, anchor='middle', fill='#6b5a48')
 b.text(1.6, 7.2, '院子（落着雪）', size=27, anchor='middle', fill='#6b5a48')
-b.text(10.3, 8.3, '↓ 往南是院门', size=24, anchor='middle', fill='#6b5a48')
+b.text(10.3, 8.3, '↓ 往南：东厦房、院门', size=24, anchor='middle', fill='#6b5a48')
+b.text(1.6, 8.3, '↓ 往南：西厦房、茅房', size=24, anchor='middle', fill='#6b5a48')
 
 # ---------- 物件标注 ----------
 b.text(CX, 1.89, '爷爷的柏木棺材', size=25, anchor='middle', fill='#fff', halo=False, weight='bold')
