@@ -10,7 +10,7 @@
      旧时诸席禁 git 写、⛔报心跳，写书之中锁逾四十五分即「死」，别坐看来无人在跑。
   最坏只失五分之工。进程随机生灭：机在则守在，机收则同收。日志 `.git/存底守.log`。
 用法：
-  python3 工具/存底守.py --起     # 钩用：未起则起（已起即免），即返；守书之坐存底守亦照起（1119 作者令·及时备份）
+  python3 工具/存底守.py --起     # 钩用：未起则起（已起即免），即返；守书之坐⛔承账而存底守照起（1119 作者令·及时备份）
   python3 工具/存底守.py --一回   # 跑一回（人手或验用）
   python3 工具/存底守.py --状     # 在跑否、末回何时
   python3 工具/存底守.py --自测
@@ -18,7 +18,7 @@
 import os as _o, sys as _s
 _s.path.insert(0, _o.path.dirname(_o.path.abspath(__file__)))
 try:
-    import _账  # 自记
+    import _账  # 跑账·自记（工具/跑账.py）
 except Exception:
     pass
 import os, sys, time, json, glob, fcntl, subprocess
@@ -89,72 +89,8 @@ def _盘坏(档, 语, rc=1):
         return False
 
 
-在补 = '_在补'                     # 仓根一目，.gitignore 之（主枝⛔脏）；`存底.常带之档` 每回强塞入存底枝
-
-
-def 收在补(仓=None, 沙=None, 转=None, 今=None, 日=3):
-    """1222 作者令「弄好的东西一定要及时存在 GitHub 上面防止丢失」：助手补漏洞之稿写在沙盒临时之目、各席交回之果写在会话之账，
-    俱不在仓里，旧之存底看不见，机收即全没。每五分照抄一份入 `_在补/`，随存底上云。只抄、只覆同名、⛔删；
-    所收：补法（*/补/**/定稿.txt、*统稿.txt）、总账（*/总账/*）、助手交回（workflows/wf_*/journal.jsonl 逐席一档）；只收 日 日内动过者。
-    私隐与型号之字一律抹去。返新写之档数。"""
-    import re
-    仓, 今 = 仓 or ROOT, 今 or time.time()
-    沙 = 沙 or '/tmp/claude-*/*/*/scratchpad'
-    转 = 转 or os.path.expanduser('~/.claude/projects/*/*/subagents/workflows')
-    抹 = re.compile(r'[\w.+-]+@[\w-]+\.[\w.]+|claude-(?:opus|fable|sonnet|haiku)[\w.\[\]-]*')
-    n = 0
-
-    def 鲜(p):
-        try:
-            return 今 - os.path.getmtime(p) < 日 * 86400
-        except OSError:
-            return False
-
-    def 写(路, 文):
-        q = os.path.join(仓, 在补, 路)
-        文 = 抹.sub('（抹）', 文)
-        try:
-            if open(q, encoding='utf-8').read() == 文:
-                return 0
-        except OSError:
-            pass
-        os.makedirs(os.path.dirname(q), exist_ok=True)
-        with open(q + '.半', 'w', encoding='utf-8') as g:
-            g.write(文)
-        os.replace(q + '.半', q)
-        return 1
-    for 式, 类 in (('*/补/*/定稿.txt', '补法'), ('*/补/*统稿.txt', '补法'), ('*/总账/*', '总账')):
-        for p in glob.glob(os.path.join(沙, 式)):
-            if os.path.isfile(p) and 鲜(p):
-                尾 = p.split('/scratchpad/', 1)[-1] if '/scratchpad/' in p else os.path.relpath(p, 沙)
-                n += 写(os.path.join(类, 尾), open(p, encoding='utf-8', errors='replace').read())
-    for p in glob.glob(os.path.join(转, 'wf_*', 'journal.jsonl')):
-        if not 鲜(p):
-            continue
-        名, 流 = {}, os.path.basename(os.path.dirname(p))
-        for l in open(p, encoding='utf-8', errors='replace'):
-            try:
-                o = json.loads(l)
-            except ValueError:
-                continue                            # 末行正写到一半，下回再收
-            if o.get('type') == 'started':
-                名[o.get('key')] = o.get('label') or ''
-            elif o.get('type') == 'result' and o.get('result') is not None:
-                k = str(o.get('key') or '')
-                题 = re.sub(r'[^\w·\-]+', '_', 名.get(o.get('key')) or '席')[:60]
-                果 = o['result']
-                文 = 果 if isinstance(果, str) else json.dumps(果, ensure_ascii=False, indent=1)
-                n += 写(os.path.join('助手交回', 流, '%s_%s.json' % (题, k[-8:])), 文)
-    return n
-
-
 def 一回():
     import 存底, 心跳
-    try:
-        收 = 收在补()
-    except Exception as e:                          # 收不成⛔碍存底
-        收 = 0
-        _记('⚠ 收在补：%s' % e)
     try:
         rc, m = 存底.存('存底守·定时', 续心跳=False, 跳同=True)
     except OSError as e:   # EIO 之读档（版本/ 诸档）直抛於此
@@ -168,7 +104,7 @@ def 一回():
     if 该续(鲜, 锁坐, 章, 心跳.坐(), 在写(), _後台()):
         rc2, err = 心跳._写({'章': int(章), '时': int(time.time()), '坐': 锁坐})
         续 = '｜续锁第%s章' % 章 if rc2 == 0 else '｜⛔续锁未成：%s' % err
-    _记('%s %s%s%s' % ('✓' if rc == 0 else '⛔', m, '｜收在补 %d 档' % 收 if 收 else '', 续))
+    _记('%s %s%s' % ('✓' if rc == 0 else '⛔', m, 续))
     return rc
 
 
@@ -215,7 +151,7 @@ def 起(开=subprocess.Popen, 盘=None, 守书=None):
             print(l)
     except Exception:
         pass
-    # 1027 A2：守书之坐（只读之巡、⛔写书）——五分一存推「备份/存底-<守书之坐>」；〔1203 作者令〕会话开头之承账随其器去
+    # 1027 A2：守书之坐（只读之巡、⛔写书）⛔承账、⛔起守——旧其钩照起，跑账 --承 写 _跑账.json、五分一存推「备份/存底-<守书之坐>」
     try:
         if 守书 is None:
             import 席在跑吗
@@ -223,10 +159,18 @@ def 起(开=subprocess.Popen, 盘=None, 守书=None):
     except Exception:
         守书 = False
     # 1119 作者令「所有的东西都要及时备份……防止沙盒突然重启，东西就丢了」（法用#防失稿三锁）：守书之坐亦有其工（改器、改账、裁档）——
-    #   1119 实踩：守书之坐施工逾一时半、工作树五十一档未存底（A2 ⛔起守之隙）。故存底守照起：树未改即不推、
+    #   1119 实踩：守书之坐施工逾一时半、工作树五十一档未存底（A2 ⛔起守之隙）。故守书之坐⛔承账，而存底守照起：树未改即不推、
     #   他坐持写书之锁即推己之旁枝（备份/存底-<坐>）、锁⛔续（守书之坐⛔持写书之锁）——只存己之工，⛔扰写书之坐。
     if 守书:
-        print('· 守书之坐：存底守照起（己之工五分一存旁枝·1119）')
+        print('· 守书之坐：⛔承账；存底守照起（己之工五分一存旁枝·1119）')
+    else:
+        # 1022：会话开头先承云端诸存底之跑账（新机之账空，封版之跑账闸判「从没跑过」而停——404 实踩）；後台、⛔候
+        try:
+            with open(日志, 'a') as lf:
+                开([sys.executable, os.path.join(ROOT, '工具', '跑账.py'), '--承'], cwd=ROOT, stdin=subprocess.DEVNULL,
+                   stdout=lf, stderr=subprocess.STDOUT, start_new_session=True, close_fds=True)
+        except Exception:
+            pass
     if 在跑():
         print('✓存底守在跑（每五分自存底·.git/存底守.log）')
         return 0
@@ -279,12 +223,12 @@ def 自测():
         f = open(锁档, 'a+')
         fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
         起(开=lambda *a, **k: 起们.append(a), 守书=False)
-        T('③已有一守在跑 → ⛔再起守（1203：承账随其器删）', len(起们) == 0 and 在跑())
+        T('③已有一守在跑 → ⛔再起守（唯承账一回）', len(起们) == 1 and '--承' in 起们[0][0] and 在跑())
         起们.clear()
         fcntl.flock(f, fcntl.LOCK_UN)
         f.close()
         起(开=lambda *a, **k: 起们.append(k), 守书=False)
-        T('③之二 无守 → 起一守，脱离（新 session）、⛔占钩之管', len(起们) == 1 and 起们[-1].get('start_new_session')
+        T('③之二 无守 → 承账一回＋起一守，俱脱离（新 session）、⛔占钩之管', len(起们) == 2 and 起们[-1].get('start_new_session')
           and 起们[-1].get('stdin') == subprocess.DEVNULL and 起们[-1].get('stdout') not in (None, subprocess.PIPE))
         import io, contextlib
         with contextlib.redirect_stdout(io.StringIO()) as 印:
@@ -296,8 +240,8 @@ def 自测():
         起们.clear()
         with contextlib.redirect_stdout(io.StringIO()) as 印:
             _rc = 起(开=lambda *a, **k: 起们.append(a), 盘=lambda: '⛔ 盘坏：试', 守书=True)
-        T('⑧守书之坐 → 盘坏之哨照印，而存底守照起（1119 作者令·及时备份；旧 1027 A2 ⛔起守之隙）', _rc == 0
-          and len(起们) == 1 and '--跑' in 起们[0][0]
+        T('⑧守书之坐 → 盘坏之哨照印、⛔承账，而存底守照起（1119 作者令·及时备份；旧 1027 A2 ⛔起守之隙）', _rc == 0
+          and len(起们) == 1 and '--跑' in 起们[0][0] and not any('跑账.py' in str(x) for x in 起们[0][0])
           and 印.getvalue().startswith('⛔ 盘坏：试') and '守书之坐' in 印.getvalue())
     锁档, 日志 = 旧锁, 旧志
     T('⑥锁与日志落 git 之公目（全测之工作副本里 .git 係一档亦通）', 锁档.startswith(_仓目()) and os.path.isdir(_仓目()))
@@ -320,21 +264,6 @@ def 自测():
         T('⑤会话开头之钩起存底守（每会话即时生效）', any('存底守.py --起' in c for c in cmds))
     except Exception as e:
         T('⑤settings 读不出：%s' % e, False)
-    with tempfile.TemporaryDirectory() as d:        # ⑨1222：在补之稿入云（旧：沙盒之稿存底看不见）
-        沙, 转, 仓 = (os.path.join(d, x) for x in ('t/scratchpad', 'wf', '仓'))
-        for q, x in (('fo1/补/卷2组1/定稿.txt', '稿 a@b.com'), ('fo1/补/卷2统稿.txt', '统'), ('fo1/补/卷2组1/改后_第031章.md', '大'), ('fo1/总账/第1遍.md', '账')):
-            os.makedirs(os.path.dirname(os.path.join(沙, q)), exist_ok=True)
-            open(os.path.join(沙, q), 'w', encoding='utf-8').write(x)
-        os.makedirs(os.path.join(转, 'wf_1'))
-        open(os.path.join(转, 'wf_1', 'journal.jsonl'), 'w', encoding='utf-8').write(
-            '{"type":"started","key":"k1","label":"组1·合议"}\n{"type":"result","key":"k1","result":{"甲":1}}\n{"type":"resu')
-        n1, n2 = 收在补(仓, 沙, 转), 收在补(仓, 沙, 转)
-        有 = sorted(os.path.relpath(os.path.join(a, x), os.path.join(仓, 在补)) for a, _, b in os.walk(os.path.join(仓, 在补)) for x in b)
-        T('⑨补法、统稿、总账、助手交回俱收入 _在补，半行⛔碍，未变⛔重写', n1 == 4 and n2 == 0 and 有 == sorted([
-            '补法/fo1/补/卷2组1/定稿.txt', '补法/fo1/补/卷2统稿.txt', '总账/fo1/总账/第1遍.md', '助手交回/wf_1/组1·合议_k1.json']))
-        T('⑨之二 邮址抹去', '@' not in open(os.path.join(仓, 在补, '补法/fo1/补/卷2组1/定稿.txt'), encoding='utf-8').read())
-        T('⑨之三 三日前之稿⛔收', 收在补(os.path.join(d, '仓2'), 沙, 转, 今=time.time() + 4 * 86400) == 0)
-    T('⑨之四 一回先收在补再存', '收 = 收在补()' in 段一回 and 段一回.index('收在补()') < 段一回.index('存底.存('))
     ok = sum(r)
     print('── 负测·存底守 %d/%d %s ──' % (ok, len(r), '全通' if ok == len(r) else '未过'))
     return ok == len(r)

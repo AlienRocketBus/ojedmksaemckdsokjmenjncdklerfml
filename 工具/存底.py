@@ -40,7 +40,7 @@
 import os as _o, sys as _s
 _s.path.insert(0, _o.path.dirname(_o.path.abspath(__file__)))
 try:
-    import _账  # 自记
+    import _账  # 跑账·自记（工具/跑账.py）
 except Exception:
     pass
 import os
@@ -76,7 +76,7 @@ def _档肿哨():
 
     ⛔**其所以接在这里，不接在别处**：**档肿哨之职逐字係「下一回再肿，是在存底之前看见，
       不是在远端拒收之後才猜」**——**而它立出来的那一日没有接进任何一个跑口**，
-      当场被判「造了没人跑」。★**一个写在流程里而从来没跑起来的器，正是作者点名要治的那一样。**
+      `囤灰闸` 当场判它「造了没人跑」。★**一个写在流程里而从来没跑起来的器，正是作者点名要治的那一样。**
     ★**其实证（0916 之事）**：`版本/第335章/_轮记.md` 一度肿到 113MB／424,670 行而唯一非空行只 1,385 行，
       **前二席之 `--存` 两跑皆被远端拒收（`remote: error: See https://gh.io/lfs`），而那两席都不知道自己为什麽推不上去。**
     ★★**其位只报不拦**：**肿了照旧让它试着推**——**拦住它，等於把一次本来能成的备份也断了**；
@@ -184,9 +184,6 @@ def 存旧(sha, 信=''):
 # 强塞之档：.gitignore 之诸账（主枝⛔脏），存底须带之。1027 A2：设定/自进化环.log（自走每跑落一行·旧随踪而树恒脏、每回一提交）入此
 强塞之档 = ('_跑账.json', '_器之账.json', '_器之迹.jsonl', '设定/自进化环.log')   # 〔1129·X195 #10〕_任务流.json 随续跑汰而去
 
-# 常带之档（1222）：同在 .gitignore，而其变即须推——补漏洞之稿（存底守.收在补 每五分抄入）；故先入索引、计入跳同之比
-常带之档 = ('_在补',)
-
 
 def _址正():
     """〔W919·X146〕推前验 origin 之址（工具/_仓.py·正址唯一之源）：环境改回旧仓即改回、印一行 stderr；GitHub 之机、本地之路⛔动；崩只 ⚠。"""
@@ -209,9 +206,6 @@ def 存(说明='', 续心跳=True, 跳同=False):
     try:
         env = {'GIT_INDEX_FILE': idx}
         r = _跑('git', 'add', '-A', env=env)
-        for _档 in 常带之档:
-            if os.path.exists(os.path.join(ROOT, _档)):
-                _跑('git', 'add', '-f', _档, env=env)
         # 跳同只比诸账之外之树：存底一跑，跑账即添一行——以全树比，则五分一回之存底守回回自见「有改」而空推（1021）
         t0 = _跑('git', 'write-tree', env=env).stdout.strip()
         # ★诸账在 .gitignore 里（免得主枝永远是脏的），故须**强塞**进这一份临时索引——
@@ -343,19 +337,19 @@ def 演(章=None):
         r = _跑('git', 'clone', '-q', '--depth', '1', '--branch', 底枝, url, d)
         if r.returncode != 0:
             return 2, '存底枝克隆不下来：' + (r.stderr or '').strip()[:120]
-        章们 = [x for x in os.listdir(os.path.join(d, '九鼎镇气', '正文')) if x.endswith('.md')]
-        本地 = [x for x in os.listdir(os.path.join(ROOT, '九鼎镇气', '正文')) if x.endswith('.md')]
+        章们 = [x for x in os.listdir(os.path.join(d, '正文')) if x.endswith('.md')]
+        本地 = [x for x in os.listdir(os.path.join(ROOT, '正文')) if x.endswith('.md')]
         if len(章们) < len(本地):
             坏.append('云端存底 %d 章，本地 %d 章——**少了**' % (len(章们), len(本地)))
         # ★逐档比大小：只比正文，且以本地为准（本地是那一刻的实）
         差 = []
         for x in 本地:
-            a = os.path.join(d, '九鼎镇气', '正文', x)
+            a = os.path.join(d, '正文', x)
             if not os.path.exists(a):
                 差.append(x + '（云端没有）')
-            elif os.path.getsize(a) != os.path.getsize(os.path.join(ROOT, '九鼎镇气', '正文', x)):
+            elif os.path.getsize(a) != os.path.getsize(os.path.join(ROOT, '正文', x)):
                 差.append('%s（%d≠%d）' % (x, os.path.getsize(a),
-                                           os.path.getsize(os.path.join(ROOT, '九鼎镇气', '正文', x))))
+                                           os.path.getsize(os.path.join(ROOT, '正文', x))))
         if 差:
             坏.append('正文有 %d 档对不上：%s' % (len(差), '、'.join(差[:3])))
         # 乙·章标（1027 坑54：每章之演归 GitHub autopush——章-* 之跑以同一 演章 真克隆其标、判入报之「演」）
@@ -371,7 +365,7 @@ def 演(章=None):
         shutil.rmtree(tmp, ignore_errors=True)
 
 
-可跑之档 = ('设定', '工具')
+可跑之档 = ('正文', '设定', '工具')
 
 
 def 仓缺(d):
@@ -548,8 +542,6 @@ def 自测():
         忽 = open(os.path.join(ROOT, '.gitignore'), encoding='utf-8').read().split('\n')
     except Exception:
         忽 = []
-    T('⑧之三 _在补 已入 .gitignore，存底带之、且计入跳同之比（1222：稿变即推）', '_在补' in 常带之档 and '_在补/' in 忽
-      and s.index('for _档 in 常带之档:') < s.index("t0 = _跑('git', 'write-tree'"))
     T('⑧之二 设定/自进化环.log 已入 .gitignore 而强塞入存底（1027 A2：旧随踪，自走每跑一行、树恒脏）',
       '设定/自进化环.log' in 强塞之档 and '设定/自进化环.log' in 忽 and 'for _档 in 强塞之档:' in s)
     段存 = s.split('def 存(')[1].split('\ndef ')[0]
