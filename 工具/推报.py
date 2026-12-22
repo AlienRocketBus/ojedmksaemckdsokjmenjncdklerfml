@@ -10,9 +10,10 @@
     `--写演` 出 报/演/<名>.json（名、ref、sha、果：过｜红、红、时、run_url，并 候、因、片）；`--落 目` 把目下诸档并入 备份/报（取而再推，至多五回）。
   ②读（沙盒）：`读(枝)`、`读演(名)` git show 云端之报——推.py --候、接棒守 --候主 俱经此；`坏(d)` 判坏果（败·重派 係在飞、⛔作坏）；`快进()`。
     `泊(名)`／`归()`（1117·法用#停钩空转）：推「章-N」／「治-<sha12>」成即本地泊於同名之枝（平台 Stop 钩以 origin/<当前枝> 量未推→0），快进先归主枝。
-    `诸报()` 一取而读 报/推、报/演 之全。
+    `诸报()` 一取而读 报/推、报/演 之全（法用之守：自走之首之 报之读、流程之法之 演录）。
+    `诸报之史()`（W908 环5）一回 git log＋一批 cat-file 读 备份/报 之史之诸版（运营卡之报史、卡之趋）——报之读唯在本器（坑53）。
   ⑤观（W908 环4）：`摘`（summary 之 md）、`注`（::error 注实因）、`片注`（片之红分等注之——分等调 全测.分等；只器之红 rc 0——判归并判、⛔改判）。
-    演之期红唯对并判之红：带因之红（器之红）期作过、原期存「期之原」（成演报·读者⛔「果＝期即消」）。钉之律唯 `钉式之缺`（⑲）。
+    演之期红唯对并判之红：带因之红（器之红）期作过、原期存「期之原」（成演报·读者⛔「果＝期即消」）。钉之律唯 `钉式之缺`（⑲ 与 运营卡 共之）。
   ③验：`验(诸文, 钩)` 静验二形——乙（分片：autopush 调 gate.yml，备候、N 片、并判、推候、器红账、演章、演练）照乙之律；
     甲（一 job·推时之钩即闸，97286329 之形）照甲之律；旧 yml（540c1c91·一树二跑）回灌须红。`验盘` 另索乙形（坑54）。⛔依 PyYAML（片之机无之）：本器自析其子集。
   ④演：以桩真跑诸 workflow（式之值、job 之序、矩阵、复用之流、上下传之件）於临时之裸库——成、已在、红、器红、逾限、拒、片崩、闸中主进而重派、
@@ -34,7 +35,7 @@
 import os as _o, sys as _s
 _s.path.insert(0, _o.path.dirname(_o.path.abspath(__file__)))
 try:
-    import _账  # 自记
+    import _账  # 跑账·自记（工具/跑账.py）
 except Exception:
     pass
 import os, sys, re, json, time, shutil, tempfile, subprocess
@@ -162,7 +163,7 @@ def 成演报(名, ref, sha, 果, 印, 跑='', 因='', 候='', 判=None, 时=Non
     if 果 == '红' and not 红:
         红 = 要行(印) or ['⛔%s' % (因 or '未判')]
     # 期红唯对并判之红（因空）；带因之红（merge／fetch／片／逾时／未判……）係器之红、未经并判——⛔作意中之红：期作过、原期存「期之原」，
-    #   读者（报之读：果＝期即消）与跑之色（演练.yml：期红而 YIN 非空即 exit 1）同判（旧 sha 之对照与今主并而冲突即此）
+    #   读者（法用之守 报之读：果＝期即消）与跑之色（演练.yml：期红而 YIN 非空即 exit 1）同判（旧 sha 之对照与今主并而冲突即此）
     器之红 = 期 == '红' and 果 == '红' and bool(因)
     if 器之红:
         期 = '过'
@@ -260,8 +261,8 @@ def 坏(d):
 
 def 诸报(root=ROOT, 取=True, 类=('推', '演'), 并=(), 引=None):
     """→ 云端 备份/报 里 报/<类>/*.json 之诸 dict（各添「路」「类」）；一取（并之枝同一回 fetch）；无枝、读不出即 []（⛔作绿·⛔抛）。
-    报之读与 演录（GitHub 之演）俱经此——⛔另造一把尺。
-    引（〔1119 执行之审·复核〕可缺）：读此引／笔（如 备份/报 之史笔）而⛔取——经闸之证（报之证·回放其时）经此，⛔另造读器。"""
+    法用之守之 报之读（自走之首）与 演录（GitHub 之演）俱经此——⛔另造一把尺。
+    引（〔1119 执行之审·复核〕可缺）：读此引／笔（如 备份/报 之史笔）而⛔取——法用之守之 经闸之证（报之证·回放其时）经此，⛔另造读器。"""
     远 = 引 or 'refs/remotes/origin/' + 报枝
     try:
         if 取 and not 引:
@@ -290,7 +291,7 @@ def 诸报(root=ROOT, 取=True, 类=('推', '演'), 并=(), 引=None):
 
 
 def _批取(root, 键们, 限=120):
-    """git cat-file --batch 一批取诸物（键＝<引>:<路>）→ [bytes｜None]（同序；物不在即 None）。诸报 用之（⛔各造）。"""
+    """git cat-file --batch 一批取诸物（键＝<引>:<路>）→ [bytes｜None]（同序；物不在即 None）。诸报、诸报之史 共之（⛔各造）。"""
     e = {k: v for k, v in os.environ.items() if k not in _定库之变}
     b = subprocess.run(['git', 'cat-file', '--batch'], input=''.join('%s\n' % k for k in 键们).encode('utf-8'),
                        cwd=root, capture_output=True, timeout=限, env=e).stdout
@@ -308,6 +309,48 @@ def _批取(root, 键们, 限=120):
         出.append(b[j + 1:j + 1 + n])
         i = j + 1 + n + 1
     return 出 + [None] * (len(键们) - len(出))
+
+
+def 诸报之史(root=ROOT, 引=None, 路们=('报/推', '报/演'), 至=None, 顶=None):
+    """→ 备份/报 之史里 路们（目即其下一层之 *.json；档即其档）每笔所改之版：[dict]（各添 路、类、笔、笔时；笔之时升序）；读不出即 []（⛔抛）。
+    〔W908 环5〕运营卡之报史（报每 ref 覆写，旧果取其旧版）与卡之趋经此。一回 git log＋一批 cat-file 取百余版——
+    诸报(引=笔) 一笔一读（每笔一 ls-tree 一批），逐笔取史则百余回而慢，故史之批读立於此、与 诸报 同器（⛔另造报之读）。"""
+    远 = 引 or 'refs/remotes/origin/' + 报枝
+
+    def 中(l):
+        for p in 路们:
+            if p.endswith('.json'):
+                if l == p:
+                    return True
+            elif l.startswith(p + '/') and '/' not in l[len(p) + 1:] and l.endswith('.json'):
+                return True
+        return False
+    try:
+        r = _git(['log', '--format=@@%H %ct', '--name-only'] + (['-%d' % 顶] if 顶 else []) + [远, '--'] + list(路们), root)
+        if r.returncode != 0:
+            return []
+        诸, 笔 = [], None
+        for l in r.stdout.split('\n'):
+            if l.startswith('@@'):
+                h, t = l[2:].split()
+                笔 = (h, int(t))
+            elif 笔 and 中(l) and (至 is None or 笔[1] <= 至):
+                诸.append((笔[0], 笔[1], l))
+        if not 诸:
+            return []
+        诸体 = _批取(root, ['%s:%s' % (h, p) for h, _, p in 诸])
+    except Exception:
+        return []
+    出 = []
+    for (h, t, p), 体 in zip(诸, 诸体):
+        try:
+            d = json.loads(体.decode('utf-8')) if 体 is not None else None
+        except Exception:
+            continue
+        if isinstance(d, dict):
+            d['路'], d['类'], d['笔'], d['笔时'] = p, (p.split('/')[1] if p.count('/') >= 2 else os.path.splitext(os.path.basename(p))[0]), h, t
+            出.append(d)
+    return sorted(出, key=lambda d: d['笔时'])
 
 
 def 报之语(d):
@@ -328,7 +371,8 @@ def 报之语(d):
 
 # ═══ 二之二、观（W908 环4·GitHub 运营满分：一跑一眼知其果与因）═══
 def 目之报(径):
-    """--摘／--注 之入：档即其报；目即 目/报/推、目/报/演 下诸 json（本跑所写）。→ [dict]（各添「类」「路」——路即其於 备份/报 之路）。"""
+    """--摘／--注 之入：档即其报；目即 目/报/推、目/报/演 下诸 json（本跑所写）。→ [dict]（各添「类」「路」——路即其於 备份/报 之路）。
+    运营卡（W908 环5）之本跑之报（尚未 --落）亦经此（⛔另造报之读）。"""
     诸 = []
     if os.path.isfile(径 or ''):
         诸 = [径]
@@ -839,7 +883,7 @@ def 诸uses(文):
 
 def 钉式之缺(文):
     """钉之律（W908 环4·供应链·唯此一处）：uses 须钉 40 位 sha 而注其版（「# vX…」）→ [(行号, 值, 由)]。
-    推报 ⑲（推闸之静验）调之——⛔各写。"""
+    推报 ⑲（推闸之静验）与 运营卡（安·钉，并验 Node24 之版）俱调之——⛔各写。"""
     缺 = []
     for i, u, 注 in 诸uses(文):
         if not re.search(r'@[0-9a-f]{40}$', u):
@@ -921,7 +965,7 @@ def 验乙(诸文, 钩):
     if 省步 and 'quan_qu()' not in QQ:
         缺.append('⑱省取：gate 之 env 须有 QUANQU（quan_qu：降级全取之函）')
     # ⑱之二 全取之取须再试（审·F 之治：旧 actions/checkout 之 fetch 经 RetryHelper 至多三回、回间随候 10—20 秒；降级之全取⛔劣於旧）——
-    #   网取之再试，⛔1027 所废「机内取并再试」（for i in 1 2 3 之并环）
+    #   网取之再试，⛔1027 所废「机内取并再试」（for i in 1 2 3 之并环·法用之守 ⑧ 之去证仍守其字）
     再试 = re.search(r'zai_shi\(\) \{(.*?)\n\}', QQ, re.S)
     if 省步 and not (再试 and re.search(r'for n in 1 2 3; do', 再试.group(1)) and re.search(r'\$\(\(10 \+ RANDOM % 11\)\)', 再试.group(1))
                     and re.search(r'sleep "\$s"', 再试.group(1))
@@ -1086,7 +1130,7 @@ def 读流(root=ROOT):
 
 
 def 验诸(诸, 钩):
-    """盘上之验（诸＝{档名: 文}）：静验之缺，并⑰——甲形（一 job 串跑）静验虽合，盘上⛔再许。"""
+    """盘上之验（诸＝{档名: 文}）：静验之缺，并⑰——甲形（一 job 串跑）静验虽合，盘上⛔再许（法用之守 废之去证「推报验」同取此一判）。"""
     缺 = 验(诸.get('autopush.yml') or '', 钩, 诸)
     if not 是乙(诸.get('autopush.yml') or ''):
         缺.append('⑰须分片（坑54）：盘上 autopush.yml 须调 gate.yml（甲形之一 job 串跑，闸十余分卡关键路）')
@@ -1393,7 +1437,7 @@ def 跑流(诸文, 档, 事, 裸, 目, 基env, 省败=False):
 
 _桩全测 = r'''#!/usr/bin/env python3
 # 桩之全测（推报·自测）：载真 全测（_真全测.py）而以桩格代其诸项——--片数、--片、--并果 之真码照跑。
-#   ZM_STUB：绿｜红（负测·存底·读者可见）｜器红（桩器乙）；ZM_STUB_CNT 记每格之跑；ZM_STUB_MOVE=<他之克隆>：首格之中把他之主枝推上（一回）；
+#   ZM_STUB：绿｜红（字数闸·读者可见）｜器红（桩器乙）；ZM_STUB_CNT 记每格之跑；ZM_STUB_MOVE=<他之克隆>：首格之中把他之主枝推上（一回）；
 #   ZM_STUB_CRASH=k：第 k 片未跑即崩（⛔落果）。ZM_STUB_LAN=k：第 k 片於省取之仓（promisor）懒取一回而败（形同 git 之 promisor fetch），
 #   其片诸格随之红（降级全取而重跑即绿——法用#闸取仓之速）。
 import os, sys, importlib.util, subprocess
@@ -1403,8 +1447,8 @@ sp = importlib.util.spec_from_file_location('全测', os.path.join(H, '_真全�
 m = importlib.util.module_from_spec(sp)
 sys.modules['全测'] = m
 sp.loader.exec_module(m)
-红 = {'红': {'负测·存底', '桩器乙'}, '器红': {'桩器乙'}}.get(os.environ.get('ZM_STUB', '绿'), set())
-名们 = ['负测·存底', '全书检'] + ['桩器' + x for x in '甲乙丙丁戊'] + ['桩格%02d' % i for i in range(40)]
+红 = {'红': {'字数闸', '桩器乙'}, '器红': {'桩器乙'}}.get(os.environ.get('ZM_STUB', '绿'), set())
+名们 = ['字数闸', '全书检'] + ['桩器' + x for x in '甲乙丙丁戊'] + ['桩格%02d' % i for i in range(40)]
 
 
 def 格(名):
@@ -1473,7 +1517,7 @@ def 演乙(诸文, 钩, 景, 目):
     工具 = os.path.dirname(os.path.abspath(__file__))
     档们 = {'工具/githooks/pre-push': 钩, '工具/全测.py': _桩全测, '设定/全测均秒.json': '{}\n',
            '正文/第四百二十章.md': '一\n', 'a.txt': '甲\n', 'b.txt': '乙\n'}
-    for n in ('全测并.py', '推报.py', '存底.py'):
+    for n in ('全测并.py', '推报.py', '存底.py', '运营卡.py'):          # 运营卡（W908 环5）：autopush 报步之调真跑（Actions 之迹不可取·只报与静析）
         档们['工具/' + n] = open(os.path.join(工具, n), encoding='utf-8').read()
     档们['工具/_真全测.py'] = open(os.path.join(工具, '全测.py'), encoding='utf-8').read()
     for n, t in 诸文.items():
@@ -1565,7 +1609,7 @@ def 演乙(诸文, 钩, 景, 目):
     读 = lambda p: (json.loads(_g(['show', 'refs/heads/%s:%s' % (报枝, p)], 裸, 必=False) or 'null')
                    if subprocess.run(['git', 'cat-file', '-e', 'refs/heads/%s:%s' % (报枝, p)], cwd=裸, env=env0, capture_output=True).returncode == 0 else None)
     in主 = lambda x: bool(x) and subprocess.run(['git', 'merge-base', '--is-ancestor', x, 主], cwd=裸, env=env0, capture_output=True).returncode == 0
-    return {'果': 果, '报': 读(报径(R)), '演报': 读(演径('试一')), '器红账': 读('报/器红账.json'), '均秒': 读('报/均秒.json'),
+    return {'果': 果, '报': 读(报径(R)), '演报': 读(演径('试一')), '器红账': 读('报/器红账.json'), '均秒': 读('报/均秒.json'), '卡': 读('报/卡.json'),
             '计': open(计, encoding='utf-8').read().split() if os.path.exists(计) else [], '主': 主, 'T': T, 'R': R, '枝们': 枝们,
             'T在主': in主(T), '他在主': in主(他sha), '派': open(派档, encoding='utf-8').read() if os.path.exists(派档) else '',
             '印': 印, '二': 二, '沙': 沙, '沙旧': 沙 + '旧', '泊': 泊果}
@@ -1753,11 +1797,11 @@ def 自测():
 
     # ①析与写
     印 = ('── 第 1 试 ──\n  ✓ 甲  ok\n  ✗ 负测·乙   坏\n  ✗ 质量三闸  红一处\n\n  ⛔全测未过：负测·乙、质量三闸\n'
-         '  ✓推闸·分等：放行——只器之红 2（负测·丙、档肿哨），只报不拦\n⛔ 全测未过,推送已拦停。\nerror: failed to push some refs\n'
-         '  ⛔推闸·器红逾限：档肿哨（首见第410章、限第413章）——到期\n  ⛔片闸·败：片缺或重\n')
+         '  ✓推闸·分等：放行——只器之红 2（负测·丙、跑账），只报不拦\n⛔ 全测未过,推送已拦停。\nerror: failed to push some refs\n'
+         '  ⛔推闸·器红逾限：跑账（首见第410章、限第413章）——到期\n  ⛔片闸·败：片缺或重\n')
     T('①析红：✗ 之行、全测总红之行、⛔推闸／⛔片闸 之行（去重存序）', 红行(印) == ['✗ 负测·乙   坏', '✗ 质量三闸  红一处', '⛔全测未过：负测·乙、质量三闸',
-                                                         '⛔推闸·器红逾限：档肿哨（首见第410章、限第413章）——到期', '⛔片闸·败：片缺或重'])
-    T('①之二 器红：取推闸·分等之名；判档给出即取判之器红、逾', 器红(印) == ['负测·丙', '档肿哨']
+                                                         '⛔推闸·器红逾限：跑账（首见第410章、限第413章）——到期', '⛔片闸·败：片缺或重'])
+    T('①之二 器红：取推闸·分等之名；判档给出即取判之器红、逾', 器红(印) == ['负测·丙', '跑账']
       and 成报('a', 'b', '成', 印, 判={'器红': ['x'], '逾': ['y'], '片秒': {'1': 9}})['器红'] == ['x']
       and 成报('a', 'b', '红', 印, 判={'逾': ['y'], '片秒': {'1': 9, '2': 8}})['片'] == {'数': 2, '秒': {'1': 9, '2': 8}})
     d = 成报('治-abc', 'f' * 40, '红', 印, 主='e' * 40, 跑='https://x/runs/1', 时='2026-10-27T00:00:00Z', 候='c' * 40, 演={'果': '过', '语': '✓'})
@@ -1783,7 +1827,7 @@ def 自测():
       all('推报.坏(' in s and '推报.坏果' not in s for s in 源们.values()))
     # W908 环4：冲突之档入报（gate 之 output chong·JSON 之列）；演之「期」；摘（summary）；注（::error 注实因）；片注（片之红分等）
     d冲 = 成报('章-473', 'f' * 40, '败', '⛔备候不成（因 merge）——未入片闸；看 run_url\n', 因='merge', 冲突=_冲突之参('["设定/费账.json","设定/方法账.md"]'))
-    e期 = 成演报('试', 'x', 'a' * 40, '红', '  ✗ 负测·存底  坏\n', 期='红')
+    e期 = 成演报('试', 'x', 'a' * 40, '红', '  ✗ 字数闸  坏\n', 期='红')
     摘文, 注文 = 摘([dict(d冲, 类='推'), dict(e期, 类='演'), dict(成报('治-a', 'b' * 40, '成', 印), 类='推')]), 注([dict(d冲, 类='推'), dict(e期, 类='演')])
     T('①之八〔W908 环4〕冲突之档入报（JSON 之列／「|」分俱解；⛔改红行）；演之期（缺即过）；摘书果因期、冲突之档、红行；注：坏报 ::error 首注实因（冲突之档）、果＝期之演⛔注',
       d冲.get('冲突') == ['设定/费账.json', '设定/方法账.md'] and _冲突之参('a.txt|b.txt') == ['a.txt', 'b.txt'] and _冲突之参('') == []
@@ -1795,14 +1839,14 @@ def 自测():
             f = os.path.join(t, 'shard%d.json' % len(os.listdir(t)))
             json.dump({'果': 果, '留字': list(留), '毕': 毕}, open(f, 'w', encoding='utf-8'), ensure_ascii=False)
             return f
-        器只 = 片注(_片([['负测·存底', True, 'ok', 1], ['档肿哨', False, '坏一处\n次行', 1]]), 1, '1/3')
-        读之 = 片注(_片([['负测·存底', False, '缺字', 1], ['档肿哨', False, '坏', 1]]), 1, '2/3')
-        留之 = 片注(_片([['档肿哨', False, '坏', 1]], 留=['设定/x.md']), 1, '3/3')
-        未毕 = 片注(_片([['档肿哨', False, '坏', 1]], 毕=False), 1, '3/3')
+        器只 = 片注(_片([['字数闸', True, 'ok', 1], ['跑账', False, '坏一处\n次行', 1]]), 1, '1/3')
+        读之 = 片注(_片([['字数闸', False, '缺字', 1], ['跑账', False, '坏', 1]]), 1, '2/3')
+        留之 = 片注(_片([['跑账', False, '坏', 1]], 留=['设定/x.md']), 1, '3/3')
+        未毕 = 片注(_片([['跑账', False, '坏', 1]], 毕=False), 1, '3/3')
         无档 = 片注(os.path.join(t, '无.json'), 1, '1/3')
     T('①之九〔W908 环4〕片注：只器之红 → ::warning 而 rc 0；读者可见之红、留字、未毕、片之果不在 → ::error 而 rc 照旧；rc 0 ⛔注（判归并判）',
-      器只 == (['::warning title=片 1/3·器红（只报·判归并判）::档肿哨：坏一处'], 0) and 读之[1] == 1 and 读之[0][0] == '::error title=片 2/3·读者可见之红::负测·存底：缺字'
-      and any(x.startswith('::warning') and '档肿哨' in x for x in 读之[0]) and 留之[1] == 1 and any('留字' in x for x in 留之[0])
+      器只 == (['::warning title=片 1/3·器红（只报·判归并判）::跑账：坏一处'], 0) and 读之[1] == 1 and 读之[0][0] == '::error title=片 2/3·读者可见之红::字数闸：缺字'
+      and any(x.startswith('::warning') and '跑账' in x for x in 读之[0]) and 留之[1] == 1 and any('留字' in x for x in 留之[0])
       and 未毕[1] == 1 and 无档[1] == 1 and 片注('/无', 0) == ([], 0))
     # W908 环4·复核：期红而器红（因非空：备候败、片崩、逾时、未判）⛔作意中之红；坑53：分等、钉律、报之读（本跑、史）唯一处
     e器 = 成演报('试', 'x', 'a' * 40, '红', '⛔备候不成（因 merge）——未入片闸；看 run_url\n', 因='merge', 期='红')
@@ -1813,7 +1857,7 @@ def 自测():
       and 注器 and 注器[0].startswith('::error title=演·试 红（因 merge）') and e期['期'] == '红' and '期之原' not in e期
       and 成演报('试', 'x', 'a', '过', '', 因='', 期='红')['期'] == '红')
     _片源 = re.search(r'(?ms)^def 片注\(.*?(?=^def )', open(os.path.abspath(__file__), encoding='utf-8').read())
-    T('①之十一〔W908 环5·坑53〕片注 之分等调 全测.分等（⛔自读 读者可见之闸 另分）；钉律唯 钉式之缺 一处（⑲）：tag、短 sha、未注版 俱缺，钉 sha 注版合、./ 免',
+    T('①之十一〔W908 环5·坑53〕片注 之分等调 全测.分等（⛔自读 读者可见之闸 另分）；钉律唯 钉式之缺 一处（⑲ 与 运营卡 共之）：tag、短 sha、未注版 俱缺，钉 sha 注版合、./ 免',
       bool(_片源) and '全测.分等(' in _片源.group(0) and '读者可见之闸)' not in _片源.group(0)
       and [x[2] for x in 钉式之缺('  - uses: actions/checkout@v5\n  - uses: actions/x@%s\n  - uses: a/b@%s # 版\n' % ('a' * 12, 'b' * 40))]
       == ['未钉 40 位 sha', '未钉 40 位 sha', '钉 sha 而未注其版']
@@ -1824,8 +1868,26 @@ def 自测():
         写(d冲, '', 目)
         写演(e器, '', 目)
         目报 = 目之报(目)
-    T('①之十二〔W908 环5〕目之报 带 类、路（〔1203〕诸报之史删）',
-      sorted((x['类'], x['路']) for x in 目报) == [('推', '报/推/章-473.json'), ('演', '报/演/试.json')])
+        库 = os.path.join(t, '库')
+        _g(['init', '-q', 库], t)
+        for k, (档们, 秒) in enumerate(((({'报/推/a.json': {'果': '红'}, '报/演/b.json': {'果': '过'}}), 1700001000),
+                                     (({'报/推/a.json': {'果': '成'}, '报/卡.json': {'算於': 'x'}}), 1700002000),
+                                     (({'报/推/深/c.json': {'果': '红'}, '报/器红账.json': {}, '报/推/a.txt': 'x'}), 1700003000))):
+            for p, v in 档们.items():
+                os.makedirs(os.path.dirname(os.path.join(库, p)), exist_ok=True)
+                open(os.path.join(库, p), 'w', encoding='utf-8').write(json.dumps(v, ensure_ascii=False) if isinstance(v, dict) else v)
+            _g(['add', '-A'], 库)
+            _g(['commit', '-qm', '笔%d' % k], 库, env=_净env(GIT_COMMITTER_DATE='@%d +0000' % 秒, GIT_AUTHOR_DATE='@%d +0000' % 秒))
+        史 = 诸报之史(库, 引='HEAD')
+        史至 = 诸报之史(库, 引='HEAD', 至=1700001500)
+        卡史 = 诸报之史(库, 引='HEAD', 路们=('报/卡.json',), 顶=9)
+        史无 = 诸报之史(库, 引='refs/无此引')
+    T('①之十二〔W908 环5·坑53〕诸报之史（运营卡之报史与卡之趋经此·⛔另造）：报/推、报/演 下一层之 json 每笔之版（笔时升序·带 路 类 笔 笔时；深层、txt、器红账免）；'
+      '至 截其时；路们 可指一档（报/卡.json）；引无 → []。目之报 带 类、路（运营卡之本报经此）',
+      [(d['路'], d['果'], d['笔时']) for d in 史] == [('报/推/a.json', '红', 1700001000), ('报/演/b.json', '过', 1700001000), ('报/推/a.json', '成', 1700002000)]
+      and all(d['类'] in ('推', '演') and re.fullmatch(r'[0-9a-f]{40}', d['笔']) for d in 史)
+      and [d['路'] for d in 史至] == ['报/推/a.json', '报/演/b.json'] and [(d['类'], d['算於']) for d in 卡史] == [('卡', 'x')] and 史无 == []
+      and sorted((x['类'], x['路']) for x in 目报) == [('推', '报/推/章-473.json'), ('演', '报/演/试.json')])
     # ②验：今盘（乙）绿；PyYAML 与本器之析同；旧 yml 回灌红；甲形（97286329）照甲律为合而盘上须乙；诸改坏各红
     诸 = 读流(ROOT)
     钩 = open(os.path.join(ROOT, '工具', 'githooks', 'pre-push'), encoding='utf-8').read()
@@ -1938,7 +2000,7 @@ def 自测():
                 _钩 = lambda d: (钩之未推(d), (真钩(d, _净env()) or (None,))[0])
                 r['钩前'] = (_钩(r['沙旧']), _钩(r['沙']))
                 r['当前'] = _git(['symbolic-ref', '-q', '--short', 'HEAD'], r['沙']).stdout.strip()
-            if 景 in ('成', '演'):           # 沙盒之读（推.py --候、接棒守 --候主）：读、诸报（一取）、快进——⛔另造一把尺
+            if 景 in ('成', '演'):           # 沙盒之读（推.py --候、接棒守 --候主、法用之守 之 报之读／演录）：读、诸报（一取）、快进——⛔另造一把尺
                 r['诸'] = 诸报(r['沙'], 取=True)
                 if 景 == '成':
                     r['读'] = 读(r['R'], r['沙'], 取=False)
@@ -1984,15 +2046,15 @@ def 自测():
       and _诸[0].get('路') == 报径(e.get('R', '')) and _诸[0].get('类') == '推' and _诸[0].get('果') == '成'
       and not [d for d in _诸 if d.get('类') == '演'])
     _引诸 = e.get('诸引') or ([], None)
-    T('④之一e〔1119 执行之审·复核〕诸报 之 引（备份/报 之笔）：读其笔之 报/推 与一取之读同（路、果）；引无 → []（经闸之证之回放经此·⛔另造读器）',
+    T('④之一e〔1119 执行之审·复核〕诸报 之 引（备份/报 之笔）：读其笔之 报/推 与一取之读同（路、果）；引无 → []（法用之守 经闸之证 之回放经此·⛔另造读器）',
       [(d.get('路'), d.get('类'), d.get('果')) for d in _引诸[0]] == [(d.get('路'), d.get('类'), d.get('果')) for d in _诸 if d.get('类') == '推']
       and len(_引诸[0]) == 1 and _引诸[1] == [])
     _诸 = 演['演'].get('诸') or []
-    T('④之一d 诸报 读 报/演：演练之录带路与类（演录之源）', [(d.get('路'), d.get('类'), d.get('果')) for d in _诸]
+    T('④之一d 诸报 读 报/演：演练之录带路与类（法用之守·演录之源）', [(d.get('路'), d.get('类'), d.get('果')) for d in _诸]
       == [(演径('试一'), '演', '过')])
     e = 演['红']
     T('④之三 读者可见之红 → 主枝不动、治枝留、报「红」带 ✗ 之行与全测总红之行%s' % 示(e), 恰一(e) and not e['T在主'] and e['R'] in e['枝们']
-      and 报合(e, '红') and any('✗' in x and '负测·存底' in x for x in e['报']['红']) and any(x.startswith('⛔全测未过：') for x in e['报']['红']))
+      and 报合(e, '红') and any('✗' in x and '字数闸' in x for x in e['报']['红']) and any(x.startswith('⛔全测未过：') for x in e['报']['红']))
     e = 演['逾']
     T('④之四 器红逾限（云端器红账首见 410、今 420）→ 红、报带「⛔推闸·器红逾限」、主枝不动%s' % 示(e), 报合(e, '红') and not e['T在主']
       and e['报'].get('逾') == ['桩器乙'] and any(x.startswith('⛔推闸·器红逾限') for x in e['报']['红']))
@@ -2042,21 +2104,22 @@ def 自测():
       恰一(e) and (e.get('演报') or {}).get('果') == '过' and e['演报'].get('名') == '试一' and not e['T在主'] and e['R'] in e['枝们']
       and e.get('器红账') is None and e.get('报') is None and e['演报'].get('sha') == e['T'])
     e = 演['演红']
-    T('④之十二 演练之红 → 报/演 果「红」带红行%s' % 示(e), (e.get('演报') or {}).get('果') == '红' and any('负测·存底' in x for x in e['演报'].get('红') or []))
+    T('④之十二 演练之红 → 报/演 果「红」带红行%s' % 示(e), (e.get('演报') or {}).get('果') == '红' and any('字数闸' in x for x in e['演报'].get('红') or []))
     e = 演['演推']
     T('④之十三 演练（推 备份/演/<名>）：名去前缀、所演即其树、果「过」%s' % 示(e), (e.get('演报') or {}).get('果') == '过'
       and e['演报'].get('ref') == 演之前缀 + '试一' and not e['T在主'])
-    # W908 环4：观（summary、注）、片注、冲突之档、演之期（〔1203〕运营之卡之步删）
+    # W908 环4：观（summary、注）、片注、冲突之档、演之期、运营之卡之调
     e = 演['成']
-    T('④之十七〔W908 环4〕成：报步 summary 书果（推报 --摘）；〔1203〕运营之卡⛔在（报步⛔调已删之器）%s' % 示(e),
-      '### ✓ 推 %s：成' % e.get('R') in e.get('印', '') and '### 运营' + '卡' not in e.get('印', ''))
+    T('④之十七〔W908 环4〕成：报步 summary 书果（推报 --摘）、运营之卡（工具/运营卡.py）随本跑之报同一 --落 入 备份/报（报/卡.json·流俱、算於）%s' % 示(e),
+      '### ✓ 推 %s：成' % e.get('R') in e.get('印', '') and set(('autopush', 'gate', '巡', '演练')) <= set((e.get('卡') or {}).get('流') or {})
+      and re.fullmatch(r'\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ', str((e.get('卡') or {}).get('算於'))) and '### 运营卡' in e.get('印', ''))
     e = 演['器红']
     T('④之十八〔W908 环4〕只器之红：片 ::warning 而 rc 0（片之 job 绿·gate 绿）、判仍成而报带器红（判归并判）%s' % 示(e),
       '::warning title=片' in e.get('印', '') and '::error title=片' not in e.get('印', '') and (e.get('果') or {}).get('gate', {}).get('result') == 'success'
       and 报合(e, '成') and e['报'].get('器红') == ['桩器乙'])
     e = 演['红']
-    T('④之十九〔W908 环4〕读者可见之红：片 ::error（负测·存底）而 job 红；报步 ::error 注实因（推·<枝> 红）%s' % 示(e),
-      '::error title=片' in e.get('印', '') and '负测·存底' in e.get('印', '') and (e.get('果') or {}).get('gate', {}).get('result') == 'failure'
+    T('④之十九〔W908 环4〕读者可见之红：片 ::error（字数闸）而 job 红；报步 ::error 注实因（推·<枝> 红）%s' % 示(e),
+      '::error title=片' in e.get('印', '') and '字数闸' in e.get('印', '') and (e.get('果') or {}).get('gate', {}).get('result') == 'failure'
       and ('::error title=推·%s 红' % e.get('R')) in e.get('印', ''))
     e = 演['冲突']
     T('④之二十〔W908 环4〕真冲突：备候出冲突之档（chong）→ 报「败·merge」带冲突（a.txt）、summary 与注书之；⛔降级全取（全取亦冲突）%s' % 示(e),
@@ -2117,9 +2180,10 @@ def 自测():
     T('⑤之六 泊後再提交：其钩照报（真未推⛔掩）；快进先归（主枝挪到 HEAD）而⛔快进、其钩於主枝照报、泊枝已删' + 崩,
       钩合(o.get('真未推'), 1, '⑤之六·泊後') and str(o.get('真未推当', '')).startswith('治-') and o.get('真进') and o['真进'][0] is False
       and '本地有未入主之提交' in o['真进'][1] and 钩合(o.get('真后'), 1, '⑤之六·归後') and o.get('真当') == 主枝 and o.get('真泊枝') is False)
-    _源 = {n: open(os.path.join(ROOT, '工具', n), encoding='utf-8').read() for n in ('推.py', '接棒守.py', '链之检.py')}
-    T('⑤之七 诸器之接：推.py 交成与已交即 泊之、枝正归主枝；候与候主之快进即 推报.快进（先归）；链之检之泊式同（1203：封版 已删）',
-      'print(泊之(名, root))' in _源['推.py'] and '推报.归(root)' in _源['推.py'] and '推报.泊(名, root)' in _源['推.py']
+    _源 = {n: open(os.path.join(ROOT, '工具', n), encoding='utf-8').read() for n in ('推.py', '封版.py', '接棒守.py', '链之检.py')}
+    T('⑤之七 诸器之接：封版 --後 推章-N 成即 泊章之语（推报.泊）；推.py 交成与已交即 泊之、枝正归主枝；候与候主之快进即 推报.快进（先归）；链之检之泊式同',
+      "推报.泊('章-%d' % int(n), root)" in _源['封版.py'] and 'print(泊章之语(n, root))' in _源['封版.py']
+      and 'print(泊之(名, root))' in _源['推.py'] and '推报.归(root)' in _源['推.py'] and '推报.泊(名, root)' in _源['推.py']
       and '推报.快进(ROOT)' in _源['接棒守.py'] and "泊式 = re.compile(r'%s')" % 泊式.pattern in _源['链之检.py'])
     挪 = o.get('挪') or {}
     新, 旧 = 挪.get('新') or {}, 挪.get('旧') or {}

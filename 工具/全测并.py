@@ -18,12 +18,12 @@
 用法：
   python3 工具/全测并.py [--快] [--片 N]      # 默 N＝核数−1（至少 1）
   python3 工具/全测并.py --自测
-上线之律：同一 HEAD 串并逐项过否全同、墙时 ≤ 串行 2/5、主仓库 sha256 跑前跑後同；不胜即退（钩照旧串行）。
+上线之律（设定/方案/W51.md）：同一 HEAD 串并逐项过否全同、墙时 ≤ 串行 2/5、主仓库 sha256 跑前跑後同；不胜即退（钩照旧串行）。
 """
 import os as _o, sys as _s
 _s.path.insert(0, _o.path.dirname(_o.path.abspath(__file__)))
 try:
-    import _账  # 自记
+    import _账  # 跑账·自记（工具/跑账.py）
 except Exception:
     pass
 import json
@@ -47,7 +47,7 @@ for _k in tuple(_钩境) + ('GIT_PREFIX',):
 片目 = os.path.join(ROOT, '.git', '全测片')
 # 活态之项：读主仓库之现场（忽略之状态档、.git 内之日志、心跳、存底枝、钩之挂载），副本里读不着或读到旧的——留主仓库跑。
 #   ★其名单由一处试定（W51 环3：串并逐项对表，凡不同者归此），⛔凭猜添。
-活态 = {'钩子挂载'}   # 〔1203 器之大汰〕接力、负测·自进化环 等删
+活态 = {'接力', '跑账', '负测·自进化环', '钩子挂载'}
 
 
 def _git(args, cwd=ROOT, check=True):
@@ -58,7 +58,7 @@ def _git(args, cwd=ROOT, check=True):
 
 
 def 忽略之状态档(root=ROOT):
-    """主仓库里被 .gitignore 而诸器要读之小档（_心跳.json、_器之账.json……）——拷进副本，副本方同主仓库之现场。"""
+    """主仓库里被 .gitignore 而诸器要读之小档（_心跳.json、_跑账.json、_器之账.json……）——拷进副本，副本方同主仓库之现场。"""
     out = _git(['ls-files', '-o', '-i', '--exclude-standard'], cwd=root, check=False)
     诸 = []
     for p in out.split('\n'):
@@ -220,7 +220,7 @@ def 判果(名们, 果, 留字红, quick, 账=None, 章=None, 器账=False, 印=
     if 留字红:
         印('  ✗ %-14s %s' % ('负测留字', 留字红))
         fails.append('负测留字')
-    if len(果) < (全测.最少件数 if not quick else 全测.快测最少件数):
+    if len(果) < (全测.最少件数 if not quick else 8):
         印('\n  ⛔空跑闸：本次只跑了 %d 件——并行之驱或项表有病。' % len(果))
         return 1, fails or ['空跑闸'], '', 账
     if not fails:
@@ -552,6 +552,18 @@ def 片之自测(名们):
     return R
 
 
+def _封版之活态之格():
+    """封版.py 之 `活态之格 = (...)`（封版 --後 之活态之报於沙盒所跑）——ast 取之（⛔import 封版：其载重）。"""
+    import ast
+    try:
+        for n in ast.parse(open(os.path.join(ROOT, '工具', '封版.py'), encoding='utf-8').read()).body:
+            if isinstance(n, ast.Assign) and any(getattr(t, 'id', '') == '活态之格' for t in n.targets):
+                return tuple(ast.literal_eval(n.value))
+    except Exception:
+        pass
+    return ()
+
+
 def 片去活态之自测(名们):
     """1117 GitHub 化之审·H（法用#片去活态）：GitHub 片闸免活态之格——名单之据、沙盒照跑、免之形、降级（开关、名单不合、表纹之容）、片跑往返。"""
     import 全测
@@ -559,15 +571,11 @@ def 片去活态之自测(名们):
     import io
     R = []
     格 = tuple(全测.活态之格)
-    if not 格:   # 〔1203 器之大汰〕接力（唯一之活态之格）随旧流水线删：片闸全跑、免之机留而不用
-        R.append(('⑬片去活态：无活态之格（1203 接力删）——GitHub 片闸⛔免一格（全表）、活态之语空',
-                  全测.活态之免(名们, True) == ((), []) and 全测.闸之诸项(False, True) == 全测.诸项(False) and 全测.活态之语(名们, True) == ''))
-        return R
     快 = [n for n, _ in 全测.诸项(True)]
-    R.append(('⑬片去活态·名单：活态之格 ⊆ 全测并.活态（W51 串并对表所定·⛔凭猜添）；沙盒照跑——俱在全测之全表与快表',
-              bool(格) and set(格) <= set(活态) and set(格) <= set(名们) and set(格) <= set(快)))
-    R.append(('⑬之二 ⛔免判树之活态：钩子挂载（pre-push 在盘·读者可见）——GitHub 上红得起',
-              not ({'钩子挂载'} & set(格)) and not (set(格) & 全测.读者可见之闸)))
+    R.append(('⑬片去活态·名单：活态之格 ⊆ 全测并.活态（W51 串并对表所定·⛔凭猜添）；沙盒照跑——俱在全测之全表与快表、俱在 封版.活态之格（--後 之活态之报）',
+              bool(格) and set(格) <= set(活态) and set(格) <= set(名们) and set(格) <= set(快) and set(格) <= set(_封版之活态之格())))
+    R.append(('⑬之二 ⛔免判树之活态：跑账（乙路·注没注上）、钩子挂载（pre-push 在盘·读者可见）、负测·自进化环（自测）——GitHub 上红得起',
+              not ({'跑账', '钩子挂载', '负测·自进化环'} & set(格)) and not (set(格) & 全测.读者可见之闸)))
     # ⛔诸格不随开关之位：开之诸验当场置开（finally 复原）——开关关（降级）时本测照绿，⛔令降级反红闸
     原境, 原关, 原格 = os.environ.get('GITHUB_ACTIONS'), 全测.活态免GitHub, 全测.活态之格
 

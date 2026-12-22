@@ -21,7 +21,7 @@
 import os as _o, sys as _s
 _s.path.insert(0, _o.path.dirname(_o.path.abspath(__file__)))
 try:
-    import _账  # 自记
+    import _账  # 跑账·自记（工具/跑账.py）
 except Exception:
     pass
 import os, sys, re, io, glob, subprocess, tempfile
@@ -33,9 +33,6 @@ CN = {'一': 1, '二': 2, '三': 3, '四': 4, '五': 5,
 
 
 def cn(p):
-    m = re.search(r'第(\d{3})章', os.path.basename(p))
-    if m:
-        return int(m.group(1))
     m = re.search(r'第([零〇一二三四五六七八九十百]+)章', os.path.basename(p))
     if not m:
         return -1
@@ -53,14 +50,14 @@ def cn(p):
 
 
 def 诸章():
-    return sorted([p for p in glob.glob(os.path.join(ROOT, '九鼎镇气', '正文', '第*章*.md')) if cn(p) > 0],
+    return sorted([p for p in glob.glob(os.path.join(ROOT, '正文', '*.md')) if cn(p) > 0],
                   key=cn)
 
 
 def 单档(到):
     """★①全本单档——⛔其所以排在头一样：**它是唯一一样不须任何工具就能读的**。"""
     fs =诸章()
-    out = ['《九鼎镇气》全本 · 第1—%d章\n共 %d 篇\n' % (cn(fs[-1]), len(fs)), '=' * 60 + '\n']
+    out = ['《镇冢秘术》全本 · 第1—%d章\n共 %d 篇\n' % (cn(fs[-1]), len(fs)), '=' * 60 + '\n']
     for p in fs:
         out.append('\n\n' + '=' * 60 + '\n')
         out.append(io.open(p, encoding='utf-8', errors='replace').read().rstrip() + '\n')
@@ -77,15 +74,15 @@ def 打(到处=None):
     末 = cn(诸章()[-1])
     出 = []
 
-    p1 = os.path.join(到处, '九鼎镇气_全本单档_第1至%d章_%s.txt' % (末, 日))
+    p1 = os.path.join(到处, '镇冢秘术_全本单档_第1至%d章_%s.txt' % (末, 日))
     字, 篇 = 单档(p1)
     出.append(('①全本单档（⭐点开就能读）', p1, '%d 篇｜%d 字' % (篇, 字)))
 
-    p2 = os.path.join(到处, '九鼎镇气_正文%d篇_%s.tar.gz' % (篇, 日))
-    subprocess.run(['tar', 'czf', p2, '九鼎镇气/正文'], cwd=ROOT, capture_output=True)
+    p2 = os.path.join(到处, '镇冢秘术_正文%d篇_%s.tar.gz' % (篇, 日))
+    subprocess.run(['tar', 'czf', p2, '正文'], cwd=ROOT, capture_output=True)
     出.append(('②正文逐章', p2, ''))
 
-    p3 = os.path.join(到处, '九鼎镇气_全仓存底_%s.bundle' % 日)
+    p3 = os.path.join(到处, '镇冢秘术_全仓存底_%s.bundle' % 日)
     subprocess.run(['git', 'bundle', 'create', p3, '--all'], cwd=ROOT, capture_output=True)
     v = subprocess.run(['git', 'bundle', 'verify', p3], cwd=ROOT,
                        capture_output=True, text=True).stdout
@@ -127,9 +124,9 @@ def _真跑之测():
     _定 = ('GIT_DIR', 'GIT_WORK_TREE', 'GIT_INDEX_FILE', 'GIT_COMMON_DIR', 'GIT_OBJECT_DIRECTORY', 'GIT_ALTERNATE_OBJECT_DIRECTORIES')
     旧 = (globals()['ROOT'], globals()['卷之限'], {k: os.environ.pop(k) for k in _定 if k in os.environ})   # 钩中跑（GIT_DIR 在）⛔打错仓
     try:
-        os.makedirs(os.path.join(t, '九鼎镇气', '正文'))
-        for n in ('001', '002', '003'):
-            io.open(os.path.join(t, '九鼎镇气', '正文', '第%s章_样.md' % n), 'w', encoding='utf-8').write(('第%s章之文。\n' % n) * 40)
+        os.makedirs(os.path.join(t, '正文'))
+        for n in ('一', '二', '三'):
+            io.open(os.path.join(t, '正文', '镇冢秘术_第%s章_样.md' % n), 'w', encoding='utf-8').write(('第%s章之文。\n' % n) * 40)
         g = lambda *a, **k: subprocess.run(['git'] + list(a), capture_output=True, text=True, **k)
         g('init', '-q', cwd=t)
         g('add', '-A', cwd=t)
@@ -145,10 +142,10 @@ def _真跑之测():
         R.append(('⑨真跑·单档三篇、头书其数', '共 3 篇' in io.open(单, encoding='utf-8').read(200)))
         with tarfile.open(包) as z:
             名们 = z.getnames()
-        R.append(('⑩真跑·tar 含逐章（3 篇）', sum(1 for x in 名们 if x.startswith('九鼎镇气/正文/') and x.endswith('.md')) == 3))
+        R.append(('⑩真跑·tar 含逐章（3 篇）', sum(1 for x in 名们 if x.startswith('正文/') and x.endswith('.md')) == 3))
         r = g('clone', '-q', 全, os.path.join(克, 'x'))
         R.append(('⑪真跑·bundle 验得 complete history、且 git clone 得还原其章',
-                  '✓complete history' in 印 and r.returncode == 0 and os.path.isfile(os.path.join(克, 'x', '九鼎镇气', '正文', '第003章_样.md'))))
+                  '✓complete history' in 印 and r.returncode == 0 and os.path.isfile(os.path.join(克, 'x', '正文', '镇冢秘术_第三章_样.md'))))
         拼 = b''.join(open(x, 'rb').read() for x in 卷)
         R.append(('⑫真跑·逾限即分卷（%d 卷·每卷 ≤ 限）、拼回与原 bundle 逐字同' % len(卷),
                   len(卷) >= 2 and all(os.path.getsize(x) <= 128 for x in 卷) and 拼 == open(全, 'rb').read()))
@@ -171,7 +168,7 @@ def 自测():
     d = tempfile.mkdtemp(prefix='存底包自测_')
     p = os.path.join(d, 't.txt')
     字, 篇 = 单档(p)
-    R.append(('③单档打得出，且有字（今 %d）' % 字, 字 > 1000))
+    R.append(('③单档打得出，且其字数逾百万（今 %d）' % 字, 字 > 1000000))
     R.append(('④单档所含之篇数＝正文之篇数（%d）' % 篇, 篇 == len(fs)))
     头 = io.open(p, encoding='utf-8').read(200)
     R.append(('⑤单档头一行写明其数（⛔一份存底须自己说清它有多少）',
