@@ -5,7 +5,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 from svgkit import Board, INK, RED, BLUE, PAPER
 from 坐标 import *
 
-W, H, S, OX, OY = 1780, 1640, 110, 250, 400
+W, H, S, OX, OY = 1780, 1850, 110, 250, 610
 b = Board(W, H, S, OX, OY)
 WALL = '#5a4534'
 FLOOR = '#f6efdf'
@@ -18,7 +18,17 @@ b.text(W / 2, 112, '第1章《不死药》方位示意（上北下南，非精�
 # ---------- 屋后土塄 ----------
 b.rect(BANK[0], BANK[2], BANK[1], BANK[3], fill='url(#earth)', stroke='#b39f78', sw=1.5)
 b.text(-0.35, -1.92, '屋后：一人多高的土塄（实土）', size=25, fill='#6b5a48')
-b.text(8.7, -1.52, '屋后地面（梯道在它底下）', size=23, fill='#6b5a48')
+# ---------- 后院：西边到土塄，北边一道土墙，没有门；靠沟塌矮了一段 ----------
+YW = '#a58a63'
+b.rect(YARD[0], YARD[1], EASTCUT, 0, fill='#f3ecdb', stroke='none')
+b.rect(YARD[0], YARD[1], YARD[0] + 0.18, BANK[2], fill=YW)
+b.rect(YARD[0], YARD[1] - 0.18, LOW[0], YARD[1], fill=YW)
+b.rect(LOW[1], YARD[1] - 0.18, EASTCUT, YARD[1], fill=YW)
+b.line(LOW[0], YARD[1] - 0.09, LOW[1], YARD[1] - 0.09, stroke=YW, sw=6, cap='butt', dash='5 7')
+b.text(5.75, -2.52, '后院：一圈土墙，没有门', size=25, fill='#6b5a48')
+b.text(5.75, -2.2, '（梯道在它底下）', size=22, fill='#6b5a48')
+b.text(8.95, -2.6, '这一段塌矮了，翻得过去', size=22, fill='#6b5a48')
+b.text((LOW[0] + LOW[1]) / 2, YARD[1] - 0.55, '↑ 后沟', size=30, anchor='middle', fill='#6b5a48', weight='bold')
 
 # ---------- 屋内地面 ----------
 b.rect(WEST[0], 0.4, WEST[1], 5.4, fill=FLOOR)
@@ -43,13 +53,13 @@ b.rect(BLK[0], 1.45, BLK[1], 2.15, fill='rgba(20,20,20,0.30)', stroke='none')
 
 # ---------- 墙 ----------
 def wall(x0, y0, x1, y1): b.rect(x0, y0, x1, y1, fill=WALL)
-wall(0, 0, DOOR[0], 0.4); wall(DOOR[1], 0, EASTCUT, 0.4)            # 北墙（后墙），留出暗门
+wall(0, 0, DOOR[0], 0.4); wall(DOOR[1], 0, BDOOR[0], 0.4); wall(BDOOR[1], 0, EASTCUT, 0.4)     # 北墙（后墙），留出暗门、后门
 wall(0, 0, 0.4, 5.8)                                            # 西山墙
 wall(0, 5.4, HDOOR[0], 5.8); wall(HDOOR[1], 5.4, EASTCUT, 5.8)           # 南墙，留出堂屋门
 wall(PART_W[0], 0.4, PART_W[1], 2.6); wall(PART_W[0], 3.5, PART_W[1], 5.4)             # 西隔墙，留出西间的门
 wall(PART_E[0], 0.4, PART_E[1], 2.6); wall(PART_E[0], 3.5, PART_E[1], 5.4)             # 东隔墙
 # 东间截断的折线
-zz = [(EASTCUT, -0.1), (EASTCUT + 0.12, 0.6), (EASTCUT - 0.12, 1.4), (EASTCUT + 0.12, 2.2), (EASTCUT - 0.12, 3.0),
+zz = [(EASTCUT, -3.3), (EASTCUT + 0.12, -2.6), (EASTCUT - 0.12, -1.8), (EASTCUT + 0.12, -1.0), (EASTCUT - 0.12, -0.2), (EASTCUT + 0.12, 0.6), (EASTCUT - 0.12, 1.4), (EASTCUT + 0.12, 2.2), (EASTCUT - 0.12, 3.0),
       (EASTCUT + 0.12, 3.8), (EASTCUT - 0.12, 4.6), (EASTCUT + 0.12, 5.3), (EASTCUT, 5.9)]
 b.path(zz, stroke='#8a7a66', sw=2.5)
 
@@ -94,6 +104,10 @@ b.rect(5.12, 3.62, 5.24, 4.2, fill='#b98a4d', stroke='#6b4a2a', sw=1.5, rx=3)   
 # 堂屋门：两扇，带上了，当中留着两指宽的一道缝
 b.line(HDOOR[0], 5.6, CX - 0.04, 5.6, stroke='#7a5a2e', sw=7, cap='butt')
 b.line(HDOOR[1], 5.6, CX + 0.04, 5.57, stroke='#7a5a2e', sw=7, cap='butt')
+# 后门：关着，从里头闩
+b.rect(BDOOR[0], 0, BDOOR[1], 0.4, fill='#f3ecdb', stroke=WALL, sw=1.5)
+b.line(BDOOR[0], 0.3, BDOOR[1], 0.3, stroke='#7a5a2e', sw=8, cap='butt')
+b.line(BDOOR[0] - 0.12, 0.43, BDOOR[1] + 0.06, 0.43, stroke='#3a2a18', sw=5, cap='butt')
 # 从门缝漏进屋的那一道灯光（灵棚的灯泡在门外正南）
 b.line(CX, 5.42, CX, 4.2, stroke='#e6b422', sw=5, cap='butt', op=0.9)
 # 西间的门、东间的门（开着）。西间的门轴在南边：这样站在暗门跟前回头，才隔着门洞望得见堂屋砖地上那道灯光
@@ -157,10 +171,11 @@ b.leader(-0.6, -0.95, 1.54, -0.95, stroke='#555')
 b.text(2.2, -1.2, '二十七节土台阶（朝东、往下）', size=24, fill=BLUE)
 b.text(5.95, -1.2, '红块：第十五节塌了半边', size=22, fill=RED)
 b.leader(5.92, -1.25, 4.8, -0.5, stroke=RED)
-b.text(8.3, -0.42, '梯底：往右（南）\n一拐就是地窖', size=24, fill=BLUE)
+b.text(8.15, -0.92, '梯底：往右（南）\n一拐就是地窖', size=24, fill=BLUE)
+b.text(9.05, -0.14, '后门：从里头闩', size=22)
 
 # ---------- 指北针 ----------
-cx, cy = 1640, 250
+cx, cy = 1655, 330
 b.raw(f'<circle cx="{cx}" cy="{cy}" r="58" fill="#fff" stroke="{INK}" stroke-width="2.5"/>'
       f'<path d="M{cx},{cy - 50} L{cx + 15},{cy + 8} L{cx},{cy - 4} L{cx - 15},{cy + 8} Z" fill="{RED}"/>'
       f'<path d="M{cx},{cy + 50} L{cx + 15},{cy - 8} L{cx},{cy + 4} L{cx - 15},{cy - 8} Z" fill="#bbb"/>')
@@ -168,10 +183,10 @@ b.text(cx, cy - 68, '北', size=30, anchor='middle', weight='bold', px=True)
 b.text(cx, cy + 96, '南', size=24, anchor='middle', px=True)
 b.text(cx - 84, cy + 9, '西', size=24, anchor='middle', px=True)
 b.text(cx + 84, cy + 9, '东', size=24, anchor='middle', px=True)
-b.text(1545, 700, '东边隔壁 →\n那座黑着的院子\n（独眼的那一家）', size=23, fill='#6b5a48', px=True)
+b.text(1545, 910, '东边隔壁 →\n那座黑着的院子\n（独眼的那一家）', size=23, fill='#6b5a48', px=True)
 
 # ---------- 下方：路线说明与图例 ----------
-y0 = 1415
+y0 = 1625
 b.raw(f'<rect x="40" y="{y0 - 45}" width="{W - 80}" height="250" rx="14" fill="#fff" stroke="#cdbfa5" stroke-width="2"/>')
 b.text(70, y0, '这一夜我走的路（红线）', size=28, weight='bold', px=True, halo=False)
 steps = ['① 草垫子：跪着，面前是供桌和棺材，背后是门，左手边是西', '② 绕过火盆，往西走到第三步：玉烫了',
