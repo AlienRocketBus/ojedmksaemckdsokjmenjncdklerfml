@@ -279,7 +279,7 @@ def 判(c, 当前=None, 目=ROOT):
     if 由:
         return 由
     剔 = _剔(c or '')
-    if re.search(r'set\s+-o\s+pipefail|set\s+-[a-z]*o\s+pipefail', 剔):   # ★1013：须在剔後之命令里认（旧认原文，heredoc 正文里写着 pipefail 即整条放行——W22 方案之文实逮）
+    if re.search(r'set\s+-o\s+pipefail|set\s+-[a-z]*o\s+pipefail', 剔):   # ★1013：须在剔後之命令里认（旧认原文，heredoc 正文里写着 pipefail 即整条放行）
         return None
     m = 形.search(剔)
     if not m:
@@ -297,19 +297,19 @@ def 自测():
         ok += r
         if not r:
             print('  ✗ %s：%s' % ('应拦' if 应拦 else '应放', c[:80]))
-    T('cd /x && python3 工具/封版.py 381 --後 2>&1 | tail -40 && python3 工具/推.py 2>&1 | tail -12', True)   # 1013 实踩之原命令
-    T('set -o pipefail; python3 工具/封版.py 381 --後 | tail -40 && python3 工具/推.py', False)
-    T('python3 工具/封版.py 381 --後 && python3 工具/推.py | tail -3', False)        # 管道在末，无下一步
+    T('cd /x && python3 工具/封章.py 381 --後 2>&1 | tail -40 && python3 工具/推.py 2>&1 | tail -12', True)   # 1013 实踩之原命令
+    T('set -o pipefail; python3 工具/封章.py 381 --後 | tail -40 && python3 工具/推.py', False)
+    T('python3 工具/封章.py 381 --後 && python3 工具/推.py | tail -3', False)        # 管道在末，无下一步
     T('python3 工具/全测.py --快 | grep 红 || echo 无', False)                        # || 非 &&
     T("python3 - <<'EOF'\nprint('python3 工具/推.py | tail && b')\nEOF", False)       # heredoc 之体⛔认
     T('git commit -m "python3 工具/推.py | tail && b"', False)                          # 引号中之字⛔认
     T('grep -n x a.md | head -3 && echo ok', False)                                    # 非工具之管道不拦
-    T('python3 /home/user/the-novel/工具/造式验.py 381 | tail -5 && git add a', True)
+    T('python3 /home/user/the-novel/工具/档肿哨.py 381 | tail -5 && git add a', True)
     T('set -eo pipefail; cd /x && python3 a.py', True)                                  # set -e 不生效，拦
     T('set -e\npython3 - <<EOF\nx\nEOF\ngit add a', True)
-    T('set -o pipefail; python3 工具/封版.py 1 --後 | tail && python3 工具/推.py', False)  # pipefail 生效，不拦
+    T('set -o pipefail; python3 工具/封章.py 1 --後 | tail && python3 工具/推.py', False)  # pipefail 生效，不拦
     T("python3 - <<'EOF'\nprint('set -e')\nEOF", False)                                # heredoc 之体⛔认
-    T("cat > a.md <<'EOF'\n用 set -o pipefail 相链\nEOF\npython3 工具/方案.py --验 W | tail -1 && python3 b.py", True)   # heredoc 里之 pipefail ⛔作数
+    T("cat > a.md <<'EOF'\n用 set -o pipefail 相链\nEOF\npython3 工具/方法坑账.py --验 | tail -1 && python3 b.py", True)   # heredoc 里之 pipefail ⛔作数
     # ★1027 坑⑤（三踩）：等推以 pgrep／ps|grep 猜进程 → 拦；话里、heredoc 里之字 → 放
     T('while pgrep -f "git push" >/dev/null; do sleep 30; done; echo 推毕', True)       # 1017 W51 主环之原命令（其形）
     T('pgrep -f 推.py || python3 工具/推.py', True)

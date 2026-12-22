@@ -10,7 +10,7 @@
 #     每 jian 秒（默 300＝五分）一巡、至多 fen 分（默 90·上限 90；槽与墙钟俱计；job 之限 120）；每巡先取 ref 之新（git fetch＋reset --hard FETCH_HEAD·钩关）：器之治即生效；
 #   ②早止：每巡後跑 `接棒守.py --早止 N`（主枝含章-N 且新坐已接——心跳之章 ≥N+1 而其坐异於章-N 之封者〔其提交之 Claude-Session〕，或暂停 → rc 0）——
 #     其 rc 0 且本巡 rc 0、印之首行「止」连三巡即止；交棒中、主未含、封版之坐未收（其先跳 N+1、後推章-N，至主含方收·复核要害）俱 rc 1、封者不可取 rc 3，俱⛔早止；
-#     「局」唯以印之首行（＝巡() 之判·云巡先印之；其 stderr 另档·⛔乱首行）定；首⛔行只作 summary 与 ::error 之文——活守、自决之红其後印（已唤者 rc 0）⛔阻早止、⛔致续；
+#     「局」唯以印之首行（＝巡() 之判·云巡先印之；其 stderr 另档·⛔乱首行）定；首⛔行只作 summary 与 ::error 之文——活守之红其後印（已唤者 rc 0）⛔阻早止、⛔致续；
 #   ③续（有事方续）：環末唯局悬——末巡之局非止（印之首行非「止」）、或末之 --早止 rc 1（交棒中／主未含／封版之坐未收）——且续之次 xu<4 方以 GITHUB_TOKEN 自派一短環
 #     （fen 60、jian 与 zhi 同、xu+1；败则再试至三回）；早止、局止（末巡止而末之早止之察 rc 0／2／3 或不随章）、xu≥4、巡.yml 被停（私停或手停）、cancel、
 #     本组已有章推之環在候（其守全局·派则顶之）俱⛔续——同局至多约六时（红随唤已达作者）；
@@ -18,7 +18,7 @@
 #   ⑤一巡之败⛔断環（set +e、记其 rc）；環中某巡 rc 1 即标 ::error、環末其跑红（红随唤）；
 #   ⑥cron 三十分只巡一回（GitHub 之定时不可恃·只作疏之补）、⛔起環；无 huan 无 shi 之手 dispatch 方察本组有无環在跑／在候（run-name「巡环」），无即派一環；
 #     沙盒兜底之巡见末封之章推逾十五分而巡印旧於其推（rc 5）→ run_workflow 巡.yml ref 主枝 inputs {"huan":"1","zhi":"N"} 补起（并降级每二十分）；
-#   ⑦两章之间之停写：子会话之败平台即告总编辑之坐（child-session-event），余交兜底之巡（≤三十分）——降占之价（设定/方案/W910.md「注」）。
+#   ⑦两章之间之停写：子会话之败平台即告总编辑之坐（child-session-event），余交兜底之巡（≤三十分）——降占之价。
 # W908 环4：①::error 之文取本巡之印之首⛔行（旧列四可能之因）；summary 唯列非止之巡（rc≠0、或印首非「止」——去重之巡 rc 0 亦见）、環末汇其数；
 #   ②permissions 移 job 级（最小之权）：actions（派環、读跑）、contents（落巡印）、issues 与 pull-requests 写（哨 PR 之言——PR 之 issue 评论须 pull-requests 之写：
 #     1120 备份/巡演 --试〔run 44655946521〕只读即「唤不成：HTTP Error 403」，故复其写·⛔再收）；
@@ -128,7 +128,7 @@ jobs:
             echo "· 第 $N 巡 $KE UTC rc=$RC"
             RCS="$RCS $RC"
             # TOU＝印之首行（巡() 之判·云巡先印之；唯 stdout）定局：非「止」即 MO=1（去重之巡 rc 0 而态未止者亦是）；
-            # SHOU＝印之首⛔行（无⛔即首行；stdout 空即 stderr 之末行；注之文之 % 转义）只作 summary 与 ::error 之文——活守、自决之红印於巡() 之後，⛔定局
+            # SHOU＝印之首⛔行（无⛔即首行；stdout 空即 stderr 之末行；注之文之 % 转义）只作 summary 与 ::error 之文——活守之红印於巡() 之後，⛔定局
             { IFS= read -r TOU; IFS= read -r SHOU; } < <(python3 -c 'import sys;r=lambda p:[x.strip() for x in open(p,encoding="utf-8",errors="replace").read().split("\n") if x.strip()];l=r(sys.argv[1]);e=r(sys.argv[2]);h=[x for x in l if "⛔" in x];print((l or ["（无印）"])[0][:160]);print((h or l or e[-1:] or ["（无印）"])[0][:160].replace("|","｜"))' "$RUNNER_TEMP/巡之印" "$RUNNER_TEMP/巡之误")
             MO=0; [ "$TOU" != 止 ] && MO=1
             if [ "$RC" -ne 0 ] || [ "$MO" -eq 1 ]; then FZ=$((FZ + 1)); echo "| $N | $KE | $QI | $RC | $SHOU |" >> "$GITHUB_STEP_SUMMARY"; fi

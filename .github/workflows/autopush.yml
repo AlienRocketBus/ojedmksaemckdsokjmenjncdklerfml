@@ -10,7 +10,7 @@
 #   ④章-N 之真克隆（代沙盒 存底 --演 之章标一半）：可跑之仓（正文、设定、工具）之判入报之「演」。
 # 诸果（成／已在／红／拒／败）俱写 备份/报 之 报/推/<枝>.json 与 .txt（always），会话 git fetch 读之（推.py --候、接棒守 --候主）。
 # W908 环4（GitHub 运营满分）：报步出 summary（推报 --摘·一跑一眼知果与因）与 ::error 注实因（推报 --注）；merge 之败带冲突之档（gate 之 output chong → --冲突）；
-#   已在係果⛔因（旧记「gate」）；--信 带因；运营之卡（工具/运营卡.py·环5）於 --写 之後、--落 之前算（timeout 60、败不碍落·卡留旧）；
+#   已在係果⛔因（旧记「gate」）；--信 带因；〔1203 作者令〕运营之卡之步删；
 #   uses 钉 40 位 sha（Node24 原生之版·注其版）；演章之 base64 头 ::add-mask::。
 name: autopush
 on:
@@ -174,7 +174,4 @@ jobs:
           fi
           if [ -f "$RUNNER_TEMP/器红账.新.json" ]; then cp "$RUNNER_TEMP/器红账.新.json" "$D/报/器红账.json"; fi
           if [ -f "$RUNNER_TEMP/均秒.新.json" ]; then cp "$RUNNER_TEMP/均秒.新.json" "$D/报/均秒.json"; fi
-          if [ -f 工具/运营卡.py ]; then                                  # 运营之卡（W908 环5）：只读只算、⛔拦推；败或逾六十秒即报照落、卡留旧
-            timeout 60 python3 工具/运营卡.py --算 --出 "$D" --摘 >> "$GITHUB_STEP_SUMMARY" || echo "卡·算败（报照落、卡留旧）" | tee -a "$GITHUB_STEP_SUMMARY"
-          fi
           python3 工具/推报.py --落 "$D" --信 "报：$R（${T:0:12}）→ ${GUO:-败}${YIN:+（因 $YIN）}"
