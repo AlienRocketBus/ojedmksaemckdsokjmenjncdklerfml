@@ -445,6 +445,15 @@ def chk_mailuo():
     return (not bad), ('；'.join(bad) if bad else '✓ 脉络.md 与书脑同、负测过、无红（须治而不拦者 %d 条，见〔脉·核〕）' % n报)
 
 
+def chk_tongbu():
+    """书脑同步（1222 作者令「书脑一定要做到及时更新……新弄出来的东西跟书脑不一致，那书脑就废了」·书脑令70）：
+    设定之部写着「某句（第N章）」的，第N章之章案须真有；账外新出一条即红（九鼎镇气/同步核_账.json 只许减）。见 工具/同步核.py。"""
+    import subprocess as _sp
+    a = _sp.run([sys.executable, '工具/同步核.py', '--自测'], cwd=ROOT, capture_output=True, text=True)
+    b = _sp.run([sys.executable, '工具/同步核.py', '--验'], cwd=ROOT, capture_output=True, text=True)
+    return a.returncode == 0 and b.returncode == 0, ('；'.join((b.stdout or b.stderr).strip().splitlines()[-4:]) or '无出')[:400]
+
+
 def chk_daiban():
     """待办之账（1210 作者令「所有做好的东西都要及时存在这个 GitHub 里面，及时跟书脑融合，
     千万不要丢」）：书脑〔改·待办之账〕须在，且其所引之仓中之路须件件真在仓里。
@@ -585,6 +594,7 @@ def _末章():
     '钩子挂载', '负测留字', '逻辑核查',   # 〔1215〕每章之逻辑核查录与书脑章录在否——红即拦（旧「写章之法」之格已删）
     '网页随稿',   # 〔1210〕作者令：小说网页只收定稿、随封版自动更新；书脑网页随书脑——红即拦
     '脉络',       # 〔1210〕作者令：脉络即逻辑闭环，须随书脑重出、反复核查——不同步或有红即拦
+    '书脑同步',   # 〔1222〕作者令70：设定与章案对不上即拦
     '待办之账',   # 〔1210〕作者令：做出来的东西须及时入仓、及时融书脑——账上之料不在仓即拦
     '正版与改稿录',   # 〔1210〕作者令53：正文即最新稿、每版俱存俱记——红即拦
     '负测·存底', '负测·会话之守', '负测·存底守',   # 1021·402 之失：稿之存亡係读者读得到与否——红即拦
@@ -846,6 +856,7 @@ def 诸项(quick):
         items.append(('网页随稿', chk_wangye))   # 〔1210〕
         items.append(('正版与改稿录', chk_zhengban))   # 〔1210〕作者令53
         items.append(('脉络', chk_mailuo))   # 〔1210〕作者令：脉络随书脑重出、反复核查
+        items.append(('书脑同步', chk_tongbu))   # 〔1222〕作者令70
         items.append(('待办之账', chk_daiban))   # 〔1210〕作者令：料须在仓、结论须融书脑
 
 
@@ -858,6 +869,7 @@ def 诸项(quick):
         items.append(('网页随稿', chk_wangye))     # 〔1210〕作者令：小说网页只收定稿、随封版自动更新
         items.append(('正版与改稿录', chk_zhengban))   # 〔1210〕作者令53：正文即最新稿、每版俱存俱记
         items.append(('脉络', chk_mailuo))             # 〔1210〕作者令：脉络即逻辑闭环，随书脑重出、反复核查
+        items.append(('书脑同步', chk_tongbu))         # 〔1222〕作者令70
         items.append(('待办之账', chk_daiban))         # 〔1210〕作者令：做出来的东西即时入仓、即时融书脑
         items.append(('手排之检', chk_shoupai))       # 〔W919·坑66〕器红
         items.append(('暂停令', chk_zanting))
