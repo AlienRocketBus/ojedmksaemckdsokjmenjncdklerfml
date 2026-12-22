@@ -343,19 +343,19 @@ def 演(章=None):
         r = _跑('git', 'clone', '-q', '--depth', '1', '--branch', 底枝, url, d)
         if r.returncode != 0:
             return 2, '存底枝克隆不下来：' + (r.stderr or '').strip()[:120]
-        章们 = [x for x in os.listdir(os.path.join(d, '正文')) if x.endswith('.md')]
-        本地 = [x for x in os.listdir(os.path.join(ROOT, '正文')) if x.endswith('.md')]
+        章们 = [x for x in os.listdir(os.path.join(d, '九鼎镇气', '正文')) if x.endswith('.md')]
+        本地 = [x for x in os.listdir(os.path.join(ROOT, '九鼎镇气', '正文')) if x.endswith('.md')]
         if len(章们) < len(本地):
             坏.append('云端存底 %d 章，本地 %d 章——**少了**' % (len(章们), len(本地)))
         # ★逐档比大小：只比正文，且以本地为准（本地是那一刻的实）
         差 = []
         for x in 本地:
-            a = os.path.join(d, '正文', x)
+            a = os.path.join(d, '九鼎镇气', '正文', x)
             if not os.path.exists(a):
                 差.append(x + '（云端没有）')
-            elif os.path.getsize(a) != os.path.getsize(os.path.join(ROOT, '正文', x)):
+            elif os.path.getsize(a) != os.path.getsize(os.path.join(ROOT, '九鼎镇气', '正文', x)):
                 差.append('%s（%d≠%d）' % (x, os.path.getsize(a),
-                                           os.path.getsize(os.path.join(ROOT, '正文', x))))
+                                           os.path.getsize(os.path.join(ROOT, '九鼎镇气', '正文', x))))
         if 差:
             坏.append('正文有 %d 档对不上：%s' % (len(差), '、'.join(差[:3])))
         # 乙·章标（1027 坑54：每章之演归 GitHub autopush——章-* 之跑以同一 演章 真克隆其标、判入报之「演」）
@@ -371,7 +371,7 @@ def 演(章=None):
         shutil.rmtree(tmp, ignore_errors=True)
 
 
-可跑之档 = ('正文', '设定', '工具')
+可跑之档 = ('设定', '工具')
 
 
 def 仓缺(d):

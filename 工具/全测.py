@@ -378,11 +378,6 @@ def chk_cundibao():
     常路不跑；旧之自测只及单档、且不入全测——真到要用时或已锈。今於临时小仓真跑 打()：tar、bundle create／verify／clone、分卷拼回（约 0.3 秒）。"""
     return _自测之项('存底包·自测', '工具/存底包.py')
 
-def chk_juanhou():
-    """卷後（1203 器之大汰立·替旧 封版 --後 之同步之口）：`工具/卷後.py --自测`——诸步之器俱在、参为其器所认、演只印、同步之红只 ⚠、验之红 rc 1。"""
-    return _自测之rc('卷後·自测', '工具/卷後.py')
-
-
 def chk_zhengban():
     """正版与改稿录（1210 作者令53「最新稿一定要作为小说的这个最新稿……旧稿都不能扔，都要保存着，都要有一个修改记录」）：
     正文/第NNN章 即最新稿、指纹等於改稿录末一版；每一版全文俱在 正文/_旧稿/ 且未被改；_候 不藏「活」稿；正文根下不放旧稿；
@@ -400,7 +395,7 @@ def chk_zhengban():
 
 def chk_wangye():
     """网页随稿（1210 作者令「HTML 只收最终定稿版……一旦封版就自动更新，像书脑的 HTML 一样」）：
-    九鼎镇气_小说.html 须与 工具/小说.py 照 正文/封版录.json 重生之果逐字同；书脑四页（总站、人物册、动机图、书脑）须与 工具/总站.py 照书脑重生之果同。
+    九鼎镇气_小说.html 须与 工具/小说.py 照 正文/封版录.json 重生之果逐字同；书脑之页须与 工具/总站.py 照书脑重生之果同。
     不同即红（提交时 工具/githooks/pre-commit 自会重生并入提交；红即是钩没挂上或手改了网页）。"""
     import subprocess as _sp, tempfile as _tf, shutil as _sh
     a = _sp.run([sys.executable, '工具/小说.py', '--自测'], cwd=ROOT, capture_output=True, text=True)
@@ -410,17 +405,17 @@ def chk_wangye():
     if b.returncode != 0: bad.append('小说网页未随定稿重生（python3 工具/小说.py）')
     t = _tf.mkdtemp()
     try:
-        c = _sp.run([sys.executable, '-c', 'import sys;sys.path.insert(0,"工具");import 总站 as Z;Z.生(Z.源默,Z.ROOT,sys.argv[1])', t], cwd=ROOT, capture_output=True, text=True)
+        c = _sp.run([sys.executable, '-c', 'import sys;sys.path.insert(0,"工具");import 总站 as Z;Z.生(Z.源默,sys.argv[1])', t], cwd=ROOT, capture_output=True, text=True)
         if c.returncode != 0:
             bad.append('总站.py 生不出')
         else:
-            for f in ('九鼎镇气_总站.html', '九鼎镇气_人物册.html', '九鼎镇气_动机图.html', '九鼎镇气_书脑.html'):
+            for f in ('九鼎镇气_书脑.html',):
                 x = os.path.join(t, f); y = os.path.join(ROOT, f)
                 if not os.path.exists(y) or open(x, encoding='utf-8').read() != open(y, encoding='utf-8').read():
                     bad.append('%s 未随书脑重生（python3 工具/总站.py）' % f)
     finally:
         _sh.rmtree(t, ignore_errors=True)
-    return (not bad), ('；'.join(bad) if bad else '✓ 小说网页与定稿同、书脑四页与书脑同')
+    return (not bad), ('；'.join(bad) if bad else '✓ 小说网页与定稿同、书脑之页与书脑同')
 
 
 def chk_mailuo():
@@ -584,7 +579,7 @@ def _末章():
                 t += (n or 1) * 100
                 n = 0
         best = max(best, t + n)
-    return best
+    return best or 510      # 〔1222 旧书移出仓〕正文/ 不在即取旧书终章 510（同 _章.旧书终章），器红账之尺不变
 
 
 # 【X55·1021 作者亲授】推闸分二等：读者可见之闸（稿之存亡、书停、守闸之闸）红即拦；〔1203 器之二汰〕一稿正文、书脑之诸检删；
@@ -606,7 +601,6 @@ def _末章():
     '负测·重取',   # 1024·盘坏：容器之盘坏块即稿与库读不出、存底亦死——红即拦
     '负测·autopush',   # 1027 坑51：主枝之进係读者读得到与否——守闸之闸，红即拦
     '负测·全测并',   # 1027 坑54：GitHub 分片之闸——守闸之闸，红即拦
-    '负测·账并',   # 1119 坑63（治6）：两写者之账之并器——红即拦
 }
 
 
@@ -781,16 +775,6 @@ def chk_autopush_neg():
     return _自测之项('负测·autopush', '工具/推报.py')
 
 
-def chk_zhangbing_neg():
-    """负测·账并（1119 执行之制 治6·坑63：章-472／473 入主之并俱败於两写者之账——费账、法用册、方法账——472 迟 56 分、473 手并）：
-    `工具/账并.py --自测`——键级三方并（两侧所增俱在且各一、一删一改／两侧改同字而异即败、union 之果须语义全、写器 dump1／拼、
-    内建之净并而值错置者以键级纠之）、md表之块并与行集之验；章-473（532afe332＋128eb20a0）三账、章-472（de2715a62＋f743735c6）费账之真冲突片段回放；
-    真 git merge 之装与退路（driver 未设即同内建；只设 driver 一键·半装即 fatal 之防；写不成即 rc 1；python3 缺、器崩即留冲突之标）；
-    两版俱留之漏（键字两改）、结构之不判照内建之净并；有史即全档回放（81e49e8c1、322f93409 逐字同）；
-    .gitattributes 与册同、推.py 每推前装、gate.yml 备候 git merge 前装（末章 ≥ 476 而未装即红·坑63）。"""
-    return _自测之项('负测·账并', '工具/账并.py')
-
-
 def chk_quance_bing_neg():
     """负测·全测并（1027 坑54：GitHub 分片之闸）：`工具/全测并.py --自测`——分片恰一（N＝1..4，定式）、择片数（三或四）、
     并判之四形（俱绿过｜只器红过而入账｜读者红拦｜器红逾三章拦）与败形（片缺、树非候、一格二片、片未毕、表纹不一）、
@@ -875,7 +859,6 @@ def 诸项(quick):
         items.append(('待办之账', chk_daiban))         # 〔1210〕作者令：做出来的东西即时入仓、即时融书脑
         items.append(('手排之检', chk_shoupai))       # 〔W919·坑66〕器红
         items.append(('暂停令', chk_zanting))
-        items.append(('卷後·自测', chk_juanhou))         # 〔1203〕十章单元写毕之後之口
         items.append(('档肿哨', chk_dangzhong))
         items.append(('负测·推闸', chk_push_gate))
         items.append(('负测·心跳', chk_xintiao_neg))
@@ -887,7 +870,6 @@ def 诸项(quick):
         items.append(('负测·重取', chk_chongqu_neg))       # ★1024 省 token·C：盘坏之哨
         items.append(('负测·推', chk_tui_neg))              # ★1022·坑㊺ 枝正
         items.append(('负测·autopush', chk_autopush_neg))   # ★1027·坑51 GitHub 推闸真并、备份/报
-        items.append(('负测·账并', chk_zhangbing_neg))      # ★1119·坑63 两写者之账之并器（GitHub 备候之并）
         items.append(('负测·全测并', chk_quance_bing_neg))  # ★1027·坑54 GitHub 分片之闸、器红账逾限即拦
         items.append(('负测·接棒守', chk_jiebang_neg))       # ★1022·书停：交棒後候接
         items.append(('存底包·自测', chk_cundibao))       # ★1129·X195 #9：罕路兜底之真跑（⛔只测单档）

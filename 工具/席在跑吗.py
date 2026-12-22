@@ -151,7 +151,7 @@ def 我之坐():
         return '未名'
 
 
-後台之器 = ('工具/卷後.py', '工具/推.py', '工具/全测.py', '工具/全测并.py', '工具/接棒守.py')   # 1022：⛔认裸 git push（存底守五分一推）
+後台之器 = ('工具/推.py', '工具/全测.py', '工具/全测并.py', '工具/接棒守.py')   # 1022：⛔认裸 git push（存底守五分一推）
 
 
 def 流在跑(根=None, 今=None, 界=30 * 60):
@@ -342,9 +342,9 @@ def 自测():
     报('⑱之三 锁在（章非空）→ ⛔交棒中', 交棒之状({'章': 404, '时': _今}, _今)[0], False)
     import tempfile as _t2
     _p = _t2.mkdtemp()
-    for _pid, _c in (('11', 'python3\0/x/工具/卷後.py\0--演'.encode('utf-8')), ('12', b'sleep\0' + b'9')):
+    for _pid, _c in (('11', 'python3\0/x/工具/全测并.py\0--并果'.encode('utf-8')), ('12', b'sleep\0' + b'9')):
         os.makedirs(os.path.join(_p, _pid)); open(os.path.join(_p, _pid, 'cmdline'), 'wb').write(_c)
-    报('⑯後台之活：/proc 之 cmdline 认得 卷後.py', 後台之活(_p), ['工具/卷後.py'])
+    报('⑯後台之活：/proc 之 cmdline 认得 全测并.py', 後台之活(_p), ['工具/全测并.py'])
     _sh.rmtree(_p)
     过 = sum(1 for _, ok, _, _ in 格 if ok)
     for 名, ok, 得, 期 in 格:

@@ -20,7 +20,6 @@ import os, re, sys, collections
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 书脑 = os.path.join('九鼎镇气', '书脑.md')
 出档 = os.path.join('九鼎镇气', '脉络.md')
-出网 = '九鼎镇气_脉络.html'
 总章数 = 288
 # 〔1211 验伤〕卷界之真本在书脑自己的卷题行（### 第N卷 名（第a—b章））——
 # 旧值硬写作 (1,16)(17,35)… 与书脑不合，自第17章起逐章分错了卷（作者令「脉络千万不要出错」）。
@@ -349,30 +348,6 @@ def 出页(root=ROOT):
     return '\n'.join(O) + '\n'
 
 
-def 出网页(root=ROOT, 文=None):
-    """借 总站.py 之 页()／md()／链() 出 九鼎镇气_脉络.html（⛔另写一套样式：一器一式）。
-    诸标（〔章·NNN〕〔律·…〕〔伏·…〕）一律链到书脑那一页之锚——「点进去就见其节」。"""
-    import importlib.util
-    sp = importlib.util.spec_from_file_location('_zz', os.path.join(root, '工具', '总站.py'))
-    Z = importlib.util.module_from_spec(sp); sp.loader.exec_module(Z)
-    文 = 文 if 文 is not None else 出页(root)
-    书 = open(os.path.join(root, 书脑), encoding='utf-8').read()
-    全标 = set(Z.标式.findall(书)) | set(re.findall(r'〔((?:伏|兑)·\d{3}·\d{2})〕', 书))
-    全标 |= set(re.findall(r'〔(脉·[^〕]*)〕', 文))
-    L = Z.链(全标, {})          # 归空＝诸标俱落书脑那一页（其页有全文之锚）
-    L.当 = '脉络'
-    行 = 文.split('\n')
-    toc = ''.join('<a class="%s" href="#%s">%s</a>' % ('s' if l.startswith('### ') else '',
-                  Z.锚(m.group(1)), Z.e(l.strip('# ').split(' 〔')[0]))
-                  for l in 行 for m in [re.search(r'〔(脉·[^〕]*)〕', l)] if m and l.startswith('#'))
-    体 = ('<header class="band"><div class="in"><div class="seal">脉络 · 逐章与诸脉</div>'
-          '<h1>《九鼎镇气》脉络</h1><p class="lede">机器自书脑扒出：逐章之脉、一伏之脉、一人之脉、一物之脉，并核其闭环。'
-          '⛔手改——改书脑，跑 <code>python3 工具/脉络.py</code>。</p><!--导--></div></header>'
-          '<main class="band"><div class="in main"><nav class="toc">%s</nav><div class="read wide">%s</div></div></main>') % (
-        toc, Z.md(行, L))
-    return Z.页('九鼎镇气脉络', '脉络', 体, '《九鼎镇气》脉络：逐章、伏、人、物与闭环之核')
-
-
 def 同步(root=ROOT):
     """→ (同否, 说)：脉络.md 与此刻之书脑是否同步。"""
     p = os.path.join(root, 出档)
@@ -382,11 +357,6 @@ def 同步(root=ROOT):
     新 = 出页(root)
     if 旧 != 新:
         return False, '%s 与书脑不同步（书脑改过而未重出：跑 python3 工具/脉络.py）' % 出档
-    h = os.path.join(root, 出网)
-    if not os.path.exists(h):
-        return False, '无 %s（跑 python3 工具/脉络.py）' % 出网
-    if open(h, encoding='utf-8').read() != 出网页(root, 新):
-        return False, '%s 未随书脑重生（跑 python3 工具/脉络.py）' % 出网
     return True, '同步'
 
 
@@ -456,10 +426,9 @@ def main():
         sys.exit(1 if 红 else 0)
     文 = 出页()
     open(os.path.join(ROOT, 出档), 'w', encoding='utf-8').write(文)
-    open(os.path.join(ROOT, 出网), 'w', encoding='utf-8').write(出网页(ROOT, 文))
     案 = 章案(); 脉 = 伏之脉(案, 卷界之()[0]); d = collections.Counter(x['档'] for x in 脉)
-    print('✓ %s、%s（章 %d／%d、逐条之埋 %d：甲 %d、乙 %d、丙 %d、待定 %d）'
-          % (出档, 出网, len(案), 总章数, len(脉), d['甲'], d['乙'], d['丙'], d['？']))
+    print('✓ %s（章 %d／%d、逐条之埋 %d：甲 %d、乙 %d、丙 %d、待定 %d）'
+          % (出档, len(案), 总章数, len(脉), d['甲'], d['乙'], d['丙'], d['？']))
     for x in 红: print('  ❌ ' + x)
     for x in 报: print('  ⚠ ' + x)
     sys.exit(1 if 红 else 0)

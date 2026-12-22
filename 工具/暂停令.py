@@ -120,8 +120,8 @@ def 已封之凭(n, root=ROOT):
 def _末章():
     """末一有正文之章（1203：自走 已删，其 末章 移此）。"""
     try:
-        from _章 import 诸章
-        return max(诸章() or [0])
+        from _章 import 末章
+        return 末章()
     except Exception:
         return 0
 

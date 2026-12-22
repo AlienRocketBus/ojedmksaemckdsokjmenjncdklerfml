@@ -8,7 +8,7 @@
   状：已守＝治已落，且有机器守（守中之档俱在、守它之全测之格在）｜已治未守＝治只在令或纸上，须有「计」且计带「限」｜
       未治＝须有计、计带限｜已汰＝其坑之境已不复存（须书「汰」：由与代之者——坑号或 法用#id；验免其守与格，--查 不列）。
   复踩＝守失效之证：须写其治（加强其守），⛔只记；1027 起之复踩须带「守：工具/…」或「格：<全测之格>」（其档在、其格在全测）。
-三入口档（README、交接、作者常令）之「坑之账」一行由 `--同步` 自本源生成（⛔手改）；`设定/虫洞法典.md` 须点到每一坑（坑必入法）。
+作者常令 之「坑之账」一行由 `--同步` 自本源生成（⛔手改）。
 **进化之律（1009 作者令·极要）**：方法进化之时先看曾经踩过的坑——踩过的坑⛔在新法里再现。故凡待立之新法之设计档
 （`设定/方法升级_*.md` 之档首书「状：待立」者；已立者档首书「状：已立」，其坑之检係史、⛔再验）须有「## 坑之检」一节，
 逐坑写新法如何排除之；新坑一入账，凡待立之法俱红，至补其排除方绿。
@@ -20,8 +20,8 @@
 
 用法：
   python3 工具/方法坑账.py --查                      # 各状之数；未守者及其计（已汰不列）
-  python3 工具/方法坑账.py --验                      # 闸（入全测）：缺根／缺治／守之档不在／未守无计无限、逾限／缺格／复踩无治、无守格／三档不同步／法典漏坑／待立之新法之「坑之检」漏坑 → 红
-  python3 工具/方法坑账.py --同步                    # 三入口档之坑之账一行照本源重生
+  python3 工具/方法坑账.py --验                      # 闸（入全测）：缺根／缺治／守之档不在／未守无计无限、逾限／缺格／复踩无治、无守格／不同步／待立之新法之「坑之检」漏坑 → 红
+  python3 工具/方法坑账.py --同步                    # 作者常令 之坑之账一行照本源重生
   python3 工具/方法坑账.py --立 名 根 治 计 [踩] [费]   # 新坑（状＝已治未守；计写「未治」二字则状＝未治）——计须带「限：…」
   python3 工具/方法坑账.py --守 号 档 [档…]           # 守已落：档俱在则状＝已守
   python3 工具/方法坑账.py --格 号 格 [格…]           # 点名守它的全测之格（须在读者可见之闸；器红级之坑许只在全测）
@@ -42,9 +42,7 @@ import os, sys, re, json, time, tempfile, shutil, glob
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 源 = os.path.join('设定', '方法坑账.json')
-法典 = os.path.join('设定', '虫洞法典.md')
-# 1027 线B（#48 #138）：「开卷第一读·GitHub 为准」之旧入口档已删（同功两处即废劣者：唯一入口係 00_总章.md）——四档改三档
-入口 = ['README.md', os.path.join('设定', '交接_续跑.md'), os.path.join('设定', '00_作者常令_不停之律.md')]
+入口 = [os.path.join('设定', '00_作者常令_不停之律.md')]
 头 = '> **坑之账（每开一法对一遍；新坑随踩随添；源 `设定/方法坑账.json`，`python3 工具/方法坑账.py --同步` 生成，⛔手改）**：'
 状s = ('已守', '已治未守', '未治', '已汰')
 限式 = re.compile(r'限[:：]\s*(?:(\d{3,4})\s*章|(\d{2})(\d{2})(?!\d))')
@@ -294,14 +292,6 @@ def 验(root=ROOT, 章=None, 今=None):
             坏.append('坑78 以外物为锚（对标）：%s:%d「%s」——%s（1210 作者令：本书自己那一套照本书自己的律分门；⛔对标、⛔仿造、⛔留「外头那一样」一栏）' % (p, i, 词, 片))
         else:
             坏.append('坑78 限写之规复立：%s:%d「%s」——%s（1203 作者令：限写书者一律删、永⛔复立；改书为正面之实）' % (p, i, 词, 片))
-    fp = os.path.join(root, 法典)
-    if os.path.exists(fp):
-        法 = open(fp, encoding='utf-8').read()
-        漏 = [圈(k['号']) for k in d['坑'] if 圈(k['号']) not in 法]
-        if 漏:
-            坏.append('法典漏坑（坑必入法）：%s' % ''.join(漏))
-    else:
-        坏.append('无 %s' % 法典)
     return not 坏, 坏
 
 
@@ -394,9 +384,8 @@ def 立(名, 根, 治, 计, 踩='', 费='', root=ROOT):
     print('✓ 立坑 %s（%s）——治落、守立之後：--守 %d <档>、--格 %d <全测之格>' % (圈(n), d['坑'][-1]['状'], n, n))
     if not 限式.search(计):
         print('  ⛔ 计无限：--计 %d "…；限：NNN章"（无限之计 --验 即红）' % n)
-    # ★1020 ㉞立後推前速检方逮二档之坑之检漏：立坑即当面列须补其排除之档与法典（⛔待推闸）；1027 只列待立之档
-    须 = [os.path.basename(f) for f in 待立之档(root)] + [os.path.basename(法典)]
-    print('  ★须补 %s：%s 之「坑之检」各添一行（待立之新法）；法典之坑表添一行（--查 绿方推）' % (圈(n), '、'.join(须)))
+    须 = [os.path.basename(f) for f in 待立之档(root)]
+    if 须: print('  ★须补 %s：%s 之「坑之检」各添一行（待立之新法）' % (圈(n), '、'.join(须)))
     return n
 
 
@@ -480,7 +469,6 @@ def 自测():
         for p in 入口:
             open(os.path.join(t, p), 'w', encoding='utf-8').write('一\n> **坑之账（旧）**：①旧\n三\n')
         写({'坑': [{'号': 1, '名': '甲坑', '根': '根', '治': '治', '守': ['工具/甲.py'], '状': '已守', '计': '', '复踩': [], '格': ['负测·甲']}]}, t)
-        open(os.path.join(t, 法典), 'w', encoding='utf-8').write('① 甲坑入法')
         import io, contextlib
         V = lambda: 验(t, 章=410, 今='1027')
         with contextlib.redirect_stdout(io.StringIO()):
@@ -488,8 +476,6 @@ def 自测():
             同步(t)
             r1 = V()[0]
             n = 立('乙坑', '根', '治', '二代改某档；限：420章', root=t)
-            r2 = V()                                           # 法典漏②
-            open(os.path.join(t, 法典), 'a', encoding='utf-8').write('② 乙坑')
             r3 = V()[0]
             r4 = 守(2, ['工具/无.py'], t)                      # 守之档不在 → 拒
             r5 = 守(2, ['工具/甲.py'], t)
@@ -499,9 +485,9 @@ def 自测():
             r7 = 复踩(1, '又踩了；治：加一道闸；守：工具/甲.py', t)
             r8 = V()[0]
         共 += 1; ok += (r0 is False and r1 is True)                               # 不同步即红，同步後绿
-        共 += 1; ok += (n == 2 and r2[0] is False and any('法典漏坑' in x for x in r2[1]) and r3 is True)
+        共 += 1; ok += (n == 2 and r3 is True)
         共 += 1; ok += (r4 is False and r5 is True and 读(t)['坑'][1]['状'] == '已守')
-        共 += 1; ok += (r6 is False and r6b is False and r7 is True and r8 is True and '复踩1' in open(os.path.join(t, 'README.md'), encoding='utf-8').read())
+        共 += 1; ok += (r6 is False and r6b is False and r7 is True and r8 is True and '复踩1' in open(os.path.join(t, 入口[0]), encoding='utf-8').read())
         d = 读(t); d['坑'][1]['状'] = '已治未守'; d['坑'][1]['计'] = ''; 写(d, t); 同步(t, d)
         共 += 1; ok += (V()[0] is False)                                       # 未守无计 → 红
         d = 读(t); d['坑'][1]['计'] = '某计；限：420章'; 写(d, t); 同步(t, d)
@@ -599,9 +585,7 @@ def 自测():
             查(t)
         共 += 1; ok += (m0 is False and m1 is True and m2 is True and m3 is False and m4 is True and m5 is True
                       and m6[0] is False and any('未书代之者' in x for x in m6[1]) and '②' not in _o.getvalue()
-                      and '已汰' in open(os.path.join(t, 'README.md'), encoding='utf-8').read())
-        # ★1027（#48 #138）：入口三档（第一铁律之档已删）；回灌：旧之四档表即红
-        共 += 1; ok += (len(入口) == 3 and not any('第一铁律' in p for p in 入口) and 'README.md' in 入口)
+                      and '已汰' in open(os.path.join(t, 入口[0]), encoding='utf-8').read())
         # ★1203 坑78：新书之档立禁即红（负测）；述「本书无禁用之词」「禁词机制废」⛔红；常令含禁字⛔扫
         os.makedirs(os.path.join(t, '九鼎镇气'), exist_ok=True); os.makedirs(os.path.join(t, '设定'), exist_ok=True)
         圣 = os.path.join(t, '九鼎镇气', '书脑.md')
@@ -646,7 +630,7 @@ def 自测():
                 os.makedirs(os.path.join(t2, '工具')); os.makedirs(os.path.join(t2, '设定'))
                 shutil.copy(os.path.join(ROOT, '工具', '全测.py'), os.path.join(t2, '工具', '全测.py'))
                 open(os.path.join(t2, 源), 'w', encoding='utf-8').write(旧.stdout)
-                for p in 入口 + [法典]:
+                for p in 入口:
                     if os.path.exists(os.path.join(ROOT, p)):
                         shutil.copy(os.path.join(ROOT, p), os.path.join(t2, p))
                 同步(t2)
@@ -667,10 +651,10 @@ if __name__ == '__main__':
     if a == ['--查']:
         查(); sys.exit(0)
     if a == ['--同步']:
-        同步(); print('✓ 三入口档之坑之账已同步'); sys.exit(0)
+        同步(); print('✓ 坑之账已同步'); sys.exit(0)
     if a == ['--验']:
         o, 坏 = 验()
-        print('✓ 方法坑账：俱有根有治，已守者守之档与格俱在，未守者计带限而未逾，复踩俱落於器，三档同步，法典不漏' if o else '⛔ 方法坑账：\n  ' + '\n  '.join(坏))
+        print('✓ 方法坑账：俱有根有治，已守者守之档与格俱在，未守者计带限而未逾，复踩俱落於器，坑之账已同步' if o else '⛔ 方法坑账：\n  ' + '\n  '.join(坏))
         sys.exit(0 if o else 1)
     if a[:1] == ['--立'] and 5 <= len(a) <= 7:
         立(*a[1:]); sys.exit(0)
