@@ -22,7 +22,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 录档 = os.path.join(正文, '封版录.json')
 书脑 = os.path.join(ROOT, '九鼎镇气', '书脑.md')
 出默 = os.path.join(ROOT, '九鼎镇气_小说.html')
-总章数 = 288
+总章数 = 279
 汉 = '一二三四五六七八九十'
 
 
