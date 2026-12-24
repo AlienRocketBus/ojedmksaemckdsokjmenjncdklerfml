@@ -337,6 +337,20 @@ def chk_luoji():
     return not red, msg
 
 
+def chk_zhunxie():
+    """准写（1224 作者令90：「你要经过我的允许才能干这件事情」「以后我没有交给你去做的事情，以后就不要去做」）：
+    正文/ 里有哪一章，九鼎镇气/正文/准写.json 里就得有那一章，并引作者亲口说写的那一句；没有，红，推不上去。
+    只管「叫没叫写」，一个字也不管怎么写。"""
+    import re as _re, glob as _g, json as _j
+    tx = os.path.join(ROOT, '九鼎镇气', '正文'); p = os.path.join(tx, '准写.json')
+    if not os.path.exists(p):
+        return False, '没有 准写.json'
+    d = _j.load(open(p, encoding='utf-8')); 准 = {int(x['章']) for x in d.get('准', []) if len(x.get('原话', '')) >= 4}; 搁 = {int(x['章']) for x in d.get('搁着', [])}
+    有 = {int(_re.match(r'第(\d{3})章_', os.path.basename(f)).group(1)) for f in _g.glob(os.path.join(tx, '第[0-9][0-9][0-9]章_*.md'))}
+    多 = sorted(有 - 准 - 搁)
+    return not 多, ('作者没有叫写的章：' + '、'.join(map(str, 多))) if 多 else '准写 %d 章，搁着 %d 章' % (len(准), len(搁))
+
+
 def chk_shoupai():
     """〔W919·坑66〕手排之检：本推（候之 HEAD^1 至 HEAD）把手排之 JSON 账整写即红（器红·只判本推之 diff·⛔延至下推）。见 工具/_手排.py。"""
     import subprocess as _sp
@@ -588,7 +602,7 @@ def _末章():
     # 〔1203 器之大汰〕作者令「伤书的……全都给我废掉」：检察官、质量三闸、分量闸、外声闸、FS闸、亮点诸器、净重对表、正文硬守，
     #   与旧流水线之 自走、接力、封版、续跑之守、承、段序之守、大审 俱删，其格随去。
     # 〔1203 器之二汰〕一稿正文、书脑之诸检（书级之检、管档之单、抄袭、引号、字数、含拍、数、约之到期）俱删——其所读係旧正文、旧圣经
-    '钩子挂载', '负测留字', '逻辑核查',   # 〔1215〕每章之逻辑核查录与书脑章录在否——红即拦（旧「写章之法」之格已删）
+    '钩子挂载', '负测留字', '准写', '逻辑核查',   # 〔1215〕每章之逻辑核查录与书脑章录在否——红即拦（旧「写章之法」之格已删）
     '网页随稿',   # 〔1210〕作者令：小说网页只收定稿、随封版自动更新；书脑网页随书脑——红即拦
     '脉络',       # 〔1210〕作者令：脉络即逻辑闭环，须随书脑重出、反复核查——不同步或有红即拦
     '书脑同步',   # 〔1222〕作者令70：设定与章案对不上即拦
@@ -838,7 +852,7 @@ def 诸项(quick):
     items = [('重名定义扫描', chk_dup_defs), ('钩子挂载', chk_hookspath)]
     # 1008 总编辑：快测须含设定层诸闸——否则改设定後快测全绿而推时被拦（1008 D3 之教）；〔1203 器之二汰〕一稿正文、书脑之诸闸俱删（其管档冻为参考）
     if quick:
-        items += [('链之检', chk_lianzhijian), ('坑账', chk_kengzhang), ('限写复立', chk_xianxie), ('逻辑核查', chk_luoji), ('暂停令', chk_zanting)]
+        items += [('链之检', chk_lianzhijian), ('坑账', chk_kengzhang), ('限写复立', chk_xianxie), ('逻辑核查', chk_luoji), ('准写', chk_zhunxie), ('暂停令', chk_zanting)]
         items.append(('网页随稿', chk_wangye))   # 〔1210〕
         items.append(('正版与改稿录', chk_zhengban))   # 〔1210〕作者令53
         items.append(('脉络', chk_mailuo))   # 〔1210〕作者令：脉络随书脑重出、反复核查
@@ -852,6 +866,7 @@ def 诸项(quick):
         items.append(('坑账', chk_kengzhang))
         items.append(('限写复立', chk_xianxie))   # 〔1203·坑78〕读者可见·红即拦
         items.append(('逻辑核查', chk_luoji))  # 〔1215〕每章之逻辑核查录与书脑章录
+        items.append(('准写', chk_zhunxie))    # 〔1224〕作者令90：没有他亲口说写，正文不许多一章
         items.append(('网页随稿', chk_wangye))     # 〔1210〕作者令：小说网页只收定稿、随封版自动更新
         items.append(('正版与改稿录', chk_zhengban))   # 〔1210〕作者令53：正文即最新稿、每版俱存俱记
         items.append(('脉络', chk_mailuo))             # 〔1210〕作者令：脉络即逻辑闭环，随书脑重出、反复核查
