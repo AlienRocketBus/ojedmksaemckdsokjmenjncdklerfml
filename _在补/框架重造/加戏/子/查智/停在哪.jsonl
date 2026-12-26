@@ -1,0 +1,8 @@
+{"type":"launched","inputSha256":"25fc1ca24b5b91436906dd4c54845e046b0ac262ff799d0ab4201943fd6aafa4"}
+{"type":"started","key":"v2:1f7743d41a299cb44a555a241ad5cb2d496d9fabff467dd1ba4684adedcb2a73","agentId":"a49ece02d985a67de","label":"读第1、2卷","phase":"通读"}
+{"type":"started","key":"v2:25e33a930daba913c8e86bdb0a42224cb2e136c9b6dec672216074348fbfa505","agentId":"acb9b3755e8fb2cc7","label":"读第3卷","phase":"通读"}
+{"type":"started","key":"v2:4a4898945e63a545cd3c2c57e934572689d75768f60e91b03e8a8cfc5d179668","agentId":"a68c882792c5c93c8","label":"读第4卷","phase":"通读"}
+{"type":"started","key":"v2:78557a852d60c8b6dbe7328117a035f108c634f91513281d7c827683cc38bfef","agentId":"af7f0b213e4435e79","label":"读第5、6卷","phase":"通读"}
+{"type":"started","key":"v2:cc494035f11aefc43e3fd91502522abb38281ca1bfc2528369311e348cab12dd","agentId":"a59ad50a1b01fa311","label":"读第7、8卷","phase":"通读"}
+{"type":"started","key":"v2:db8c9a661cf0564ca1b20638180ce3482e73b80e9ea234ba629f45aa63c2bb01","agentId":"ae4f748be3de8bb0a","label":"读第9卷","phase":"通读"}
+{"type":"started","key":"v2:258571cbc895a9eb33ca1beefecb7647285ad5d612975d7f283576a00da56ddb","agentId":"a119a5024a0e2f14c","label":"读第10卷","phase":"通读"}
